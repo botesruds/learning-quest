@@ -113,6 +113,8 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
     else if (ph === "train") train(key, o.n || 3);
     else if (ph === "challenge") challenge(key, o.replay);
     else if (ph === "brain") nightPrompt(key);
+    else if (ph === "read") readStep(key);
+    else if (ph === "write") writeStep(key);
     else if (ph === "invest") invest(key);
     else if (ph === "exp") expedition(key);
     else donePhase(key);
@@ -122,7 +124,11 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
     const tp = prog.topic(key);
     const T = tp.t, l = prog.L(key);
     const list = T.kind === "exp" ? [["learn", "📖 Lesson"], ["exp", "🧭 Expedition"]] : T.kind === "invest" ? [["learn", "📖 Lesson"], T.exp ? ["exp", "🧭 Expedition"] : ["invest", "🕵️ Investigate"]] : [["learn", "📖 Lesson"], ["train", "🏋️ Train"], ["challenge", "⚔️ Challenge"], T.exp ? ["exp", "🧭 Expedition"] : ["brain", "🧠 Brain check"]];
-    const doneSet = new Set(); if (S().learnDone[key]) doneSet.add("learn"); if (l.train) doneSet.add("train"); if (l.stars >= 2) doneSet.add("challenge"); if (l.stars >= 3) { doneSet.add("brain"); doneSet.add("invest"); doneSet.add("exp"); }
+    // science days read their Library dispatch after the lesson and send their royal report at the end (js/progress.js)
+    const onPath = !prog.isOld(key) && !S().unlockAll && !["exp"].includes(T.kind);
+    if (prog.hasRead(key) && (onPath || ph === "read")) list.splice(1, 0, ["read", "📜 Dispatch"]);
+    if (prog.hasWrite(key) && (onPath || ph === "write")) list.push(["write", "👑 Report"]);
+    const doneSet = new Set(); if (S().learnDone[key]) doneSet.add("learn"); if (prog.readDone(key)) doneSet.add("read"); if (prog.writeDone(key)) doneSet.add("write"); if (l.train) doneSet.add("train"); if (l.stars >= 2) doneSet.add("challenge"); if (l.stars >= 3) { doneSet.add("brain"); doneSet.add("invest"); doneSet.add("exp"); }
     const R = tp.region;
     head([h("div", { class: "row", style: "justify-content:space-between;align-items:flex-start;gap:8px" },
       h("div", { style: "min-width:0;flex:1" }, h("div", { class: "eyebrow" }, `${R ? R.emoji + " " + R.name + " · " : ""}${prog.dayName(key)}`), h("h2", {}, T.title)),
@@ -202,6 +208,22 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
     set(wrap); next();
   }
 
+  /* ---------- the day's reading and writing (science) ---------- */
+  function readStep(key) {
+    if (!libraryRef) return close("next");
+    set(celebrate(h("div", { class: "bigstars" }, "📜"), h("h2", {}, "A dispatch has arrived!"),
+      h("p", {}, "A short reading about today's idea. Read it, then answer 4 questions. Reading it now helps the rest of the day make sense."),
+      bigbtn("📜 Read the dispatch", () => libraryRef.runDispatch(key, () => open_(key))),
+      linkbtn("Stop here for today", () => close("stop"))));
+  }
+  function writeStep(key) {
+    if (!scribeRef) return close("next");
+    set(celebrate(h("div", { class: "bigstars" }, "👑"), h("h2", {}, "The King wants your report"),
+      h("p", {}, `One short piece of writing about ${prog.dayName(key)}. The fact card has everything you need. Send it, and the next day opens.`),
+      bigbtn("✍️ Write the report", () => scribeRef.runReport(key, () => close("next"))),
+      linkbtn("Stop here for today", () => close("stop"))));
+  }
+
   const nightButtons = key => [bigbtn("🔨 Build defences", () => { close("build"); onBuild && onBuild(); }, "blue"), bigbtn("🌙 Night falls", () => { close("night"); onNight && onNight(key); })];
   function nightPrompt(key) {
     set(celebrate(h("div", { class: "bigstars" }, "🌙"), h("h2", {}, "The night is coming"),
@@ -267,6 +289,7 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
       up = prog.giveStars(key, 3); nb = prog.checkBadges(); land = onLand ? onLand() : null;
       const i = prog.road.findIndex(n => n.t === "level" && n.key === key); const nxt = prog.road.slice(i + 1).find(n => n.t !== "chest");
       unlockTxt = !nxt ? "" : nxt.t === "level" ? `🔓 ${prog.dayName(nxt.key)}: ${prog.topic(nxt.key).t.short} is unlocked!` : nxt.t === "lord" ? `👹 ${cap(nxt.region.lord.name)} is gathering his army…` : "🐉 The Final Castle is open!";
+      if (prog.needWrite(key)) unlockTxt = "👑 Last step: send the King your report about today. Then " + (nxt && nxt.t === "level" ? `${prog.dayName(nxt.key)} opens.` : "the next part of the quest opens.");
     }
     paintHead(key, r.passed ? "done" : "brain");
     head([h("div", { class: "row", style: "justify-content:space-between;align-items:flex-start" }, h("div", {}, h("div", { class: "eyebrow" }, `☀️ Morning · ${prog.dayName(key)}`), h("h2", {}, tp.t.title)), closeBtn()), lootbar]);
@@ -280,7 +303,8 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
       land ? h("p", { class: "landnews" }, `🚩 New land claimed! Your fort can now be ${land} × ${land} squares.`) : null,
       unlockTxt ? h("p", { style: "font-weight:800" }, unlockTxt) : null, ...nb.map(b => h("p", {}, `🏅 New badge: ${b.e} ${b.n}`)),
       h("p", { class: "savedok" }, st.mode === "practice" ? "💾 Saved on this device" : "💾 Game saved"),
-      r.passed ? bigbtn("▶ Next day", () => close("next")) : bigbtn("📜 Read the briefing again", () => open(key, { ph: "learn", i: 0, back: "brain" })),
+      r.passed && valleyNews && valleyNews() ? bigbtn("🏡 Your valley grew! See it", () => { close("nav"); valleyOpen && valleyOpen(); }, "plain") : null,
+      r.passed ? (prog.needWrite(key) ? bigbtn("👑 Report to the King", () => open(key, { ph: "write" })) : bigbtn("▶ Next day", () => close("next"))) : bigbtn("📜 Read the briefing again", () => open(key, { ph: "learn", i: 0, back: "brain" })),
       r.passed ? null : bigbtn("🌙 Face the night again", () => { close("night"); onNight && onNight(key); }, "blue"),
       linkbtn("Stop here for today", () => close("stop"))));
     sfx(r.passed ? "star" : "rooster");
@@ -327,7 +351,8 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
       land ? h("p", { class: "landnews" }, `🚩 New land claimed! Your fort can now be ${land} × ${land} squares.`) : null,
       h("p", { style: "font-weight:800" }, unlockTxt), ...nb.map(b => h("p", {}, `🏅 New badge: ${b.e} ${b.n}`)),
       h("p", { class: "savedok" }, st.mode === "practice" ? "💾 Saved on this device" : "💾 Game saved"),
-      bigbtn("🔨 Build with your loot", () => { close("build"); onBuild && onBuild(); }),
+      valleyNews && valleyNews() ? bigbtn("🏡 Your valley grew! See it", () => { close("nav"); valleyOpen && valleyOpen(); }, "plain") : null,
+      prog.needWrite(key) ? bigbtn("👑 Report to the King", () => open(key, { ph: "write" })) : bigbtn("🔨 Build with your loot", () => { close("build"); onBuild && onBuild(); }),
       linkbtn("Stop here for today", () => close("stop"))));
   }
   const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -468,6 +493,6 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
   const kit = () => { if (!sheet) mountSheet(); ctx = { key: null, loot: {} }; paintLoot(); return { head, set, closeBtn, mission, celebrate, bigbtn, linkbtn, grant, lootbar }; };
 
   let report = null; const setReport = r => { report = r; };
-  let scribeRef = null;
-  return { setReport, setScribe: x => { scribeRef = x; }, kit, addParentSection: fn => extraParent.push(fn), open: open_, openChest, openMap, peekAhead, openShop, openParentGate, openParent, openRepair, morning, close, grant, get isOpen() { return !!sheet; }, paintLoot };
+  let scribeRef = null, libraryRef = null, valleyNews = null, valleyOpen = null;
+  return { setValley: (news, openV) => { valleyNews = news; valleyOpen = openV; }, setReport, setScribe: x => { scribeRef = x; }, setLibrary: x => { libraryRef = x; }, kit, addParentSection: fn => extraParent.push(fn), open: open_, openChest, openMap, peekAhead, openShop, openParentGate, openParent, openRepair, morning, close, grant, get isOpen() { return !!sheet; }, paintLoot };
 }

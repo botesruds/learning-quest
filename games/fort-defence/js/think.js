@@ -173,10 +173,13 @@ export function createMapRoom({ save, prog, day, toast, onChange }) {
   const news = () => regions().some(r => isOpen(r) && M(r).lv < 2);
   let K = null;
   const mount = t => { K = day.kit(); K.head([h("div", { class: "row", style: "justify-content:space-between;align-items:flex-start;gap:8px" }, h("div", { style: "min-width:0;flex:1" }, h("div", { class: "eyebrow" }, "🗺️ Map Room"), h("h2", {}, t)), K.closeBtn()), K.lootbar]); };
-  const backBtn = () => K.linkbtn("◂ Back to the Map Room", () => { sfx("click"); open(); });
+  /* on the daily path (js/main.js): level 1 comes before the land's demon lord, and "Carry on" returns to the path */
+  let ret = null;
+  const backBtn = () => ret ? K.bigbtn("Carry on ▸", () => { sfx("click"); const f = ret; ret = null; f(); }) : K.linkbtn("◂ Back to the Map Room", () => { sfx("click"); open(); });
   const LV = [["1", "Fill the branches", "The branches are there. Put each card on the right one."], ["2", "Build the layers", "Place the main branches first, then the cards."], ["3", "Name the links", "Say how each branch links to the big idea."], ["4", "My own map", "Build your own map. A grown-up reads it."]];
 
   function open() {
+    ret = null;
     if (!has()) { toast("The Map Room opens with the science quest."); return; }
     mount("Mind-maps: how ideas connect");
     const list = regions().map(r => {
@@ -258,7 +261,7 @@ export function createMapRoom({ save, prog, day, toast, onChange }) {
       const b = lv === 2 ? prog.award(prog.pack.keyPrefix + "map" + r.n) : null;
       K.set(h("div", { class: "stack" }, K.celebrate(h("div", { class: "bigstars" }, "🗺️"), h("h2", {}, `Level ${lv} done!`), h("p", {}, `${firstRight} of ${total} cards right first time.`),
         b ? h("p", {}, `🏅 New badge: ${b.e} ${b.n}`) : null,
-        K.bigbtn(`▶ Level ${lv + 1}`, () => play(r, lv + 1)), backBtn()), board(map, slots, placed)));
+        ret ? null : K.bigbtn(`▶ Level ${lv + 1}`, () => play(r, lv + 1)), backBtn()), board(map, slots, placed)));
     }
     K.set(h("div", { class: "stack" }, K.mission(lv === 1 ? "🗺️ Drag each card onto its branch, or tap the card and then the branch." : "🗺️ First drag the MAIN branches into the empty boxes. Watch out: some cards are from other lands. Then the details."), boardWrap, h("div", { class: "mmtrayw" }, h("div", { class: "small muted" }, "Your cards (3 at a time)"), trayEl), fb, backBtn()));
     paint();
@@ -338,5 +341,8 @@ export function createMapRoom({ save, prog, day, toast, onChange }) {
       t.vault.length ? h("p", { class: "small" }, h("b", {}, "📒 Word Vault: "), t.vault.map(v => v.w).join(", ")) : null);
   }
 
-  return { open, has, news, parentSection };
+  /* the path: does this region have a map whose level 1 isn't done yet? */
+  const needsMap = r => !!(r && maps()[r.n]) && M(r).lv < 1 && !S().unlockAll;
+  function runMap(r, then) { ret = then || null; play(r, 1); }
+  return { open, has, news, parentSection, needsMap, runMap };
 }

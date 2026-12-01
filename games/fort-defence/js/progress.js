@@ -55,10 +55,36 @@ export function createProgress(getS, commit, pack0 = activePack()) {
     return n - before;
   }
 
+  /* ---- the daily path: each science day reads its Library dispatch and sends its royal report ----
+     Read: after the lesson. Write: after the third star, and the next day opens once it is sent.
+     Days that already had 3 stars when this arrived (S.path.old) owe theirs as catch-up instead, so nothing open locks.
+     Open every day (unlockAll) skips both. */
+  const P_ = () => S().path || (S().path = { m: {}, old: {} });
+  const hasRead = key => { const tp = topic(key); return !!(tp && tp.pack.reading && (tp.pack.reading.dispatches || []).some(d => d.day === tp.t.id)); };
+  const hasWrite = key => { const tp = topic(key); return !!(tp && tp.pack.writing && (tp.pack.writing.reports || []).some(r => r.day === tp.t.id)); };
+  const readDone = key => { const r = S().lib && S().lib.rd && S().lib.rd[key]; return !!(r && r.done); };
+  const writeDone = key => { const r = S().wr && S().wr.rp && S().wr.rp[key]; return !!(r && (r.done || r.sent)); };
+  const isOld = key => !!P_().old[key];
+  const needRead = key => !S().unlockAll && !isOld(key) && hasRead(key) && !readDone(key);
+  const needWrite = key => !S().unlockAll && !isOld(key) && hasWrite(key) && !writeDone(key);
+  /* once per pack: days already mastered keep their reading and writing as catch-up, not as steps of the day */
+  function pathMigrate() {
+    const P = P_(); if (P.m[pack0.id]) return;
+    road.forEach(n => { if (n.t === "level" && stars(n.key) >= 3 && (hasRead(n.key) || hasWrite(n.key))) P.old[n.key] = 1; });
+    P.m[pack0.id] = Date.now(); commit();
+  }
+  /* catch-up owed from those days, oldest first: { kind: "read" | "write", key } */
+  function catchUp() {
+    if (S().unlockAll) return [];
+    const out = [];
+    road.forEach(n => { if (n.t !== "level" || !isOld(n.key)) return; if (hasRead(n.key) && !readDone(n.key)) out.push({ kind: "read", key: n.key }); if (hasWrite(n.key) && !writeDone(n.key)) out.push({ kind: "write", key: n.key }); });
+    return out;
+  }
+
   /* ---- the road ---- */
   function nodeDone(n) {
     if (n.t === "chest") return !!S().chests[chestKey(n.pack, n.region)];
-    if (n.t === "level") return stars(n.key) >= 3;
+    if (n.t === "level") return stars(n.key) >= 3 && !needWrite(n.key);
     if (n.t === "lord") { const b = S().bosses[lordKey(n.pack, n.region)]; return !!(b && b.won); }
     if (n.t === "final") { const b = S().bosses[finalKey(n.pack)]; return !!(b && b.won); }
   }
@@ -84,7 +110,7 @@ export function createProgress(getS, commit, pack0 = activePack()) {
     const days = new Set(bossDays(n)), out = [], P = n.pack;
     const rd = (S().lib && S().lib.rd) || {}, rp = (S().wr && S().wr.rp) || {};
     ((P.reading && P.reading.dispatches) || []).forEach(d => { const k = keyOf(P, d.day); if (days.has(k) && !(rd[k] && rd[k].done)) out.push({ kind: "read", key: k }); });
-    ((P.writing && P.writing.reports) || []).forEach(r => { const k = keyOf(P, r.day); if (days.has(k) && !(rp[k] && rp[k].done)) out.push({ kind: "write", key: k }); });
+    ((P.writing && P.writing.reports) || []).forEach(r => { const k = keyOf(P, r.day); if (days.has(k) && !(rp[k] && (rp[k].done || rp[k].sent))) out.push({ kind: "write", key: k }); });
     return out;
   }
   /* once per save: bosses that were already open when the tower rule arrived stay free, so nothing he has open locks */
@@ -100,6 +126,13 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   }
   /* which step of a topic comes next (same order as Algebra Quest) */
   function nextPhase(key) {
+    const ph = basePhase(key);
+    if (S().repair[key] || ph === "learn") return ph;
+    if (needRead(key)) return "read";
+    if (ph === "done" && needWrite(key)) return "write";
+    return ph;
+  }
+  function basePhase(key) {
     const T = topic(key).t, l = L(key);
     if (S().repair[key]) return "challenge";
     if (!S().learnDone[key]) return "learn";
@@ -138,5 +171,5 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   }
 
   return { pack: pack0, finalKey, bossKey, road, regions, topics, topic, keyOf, regionOf, chestKey, lordKey, L, stars, mastered, masteredCount, totalStars, giveStars,
-    nodeDone, nodeOpen, lordReady, towerTodo, towerMigrate, bossDays, currentNode, nextPhase, dayNo, dayName, record, streak, award, checkBadges, allBadges };
+    nodeDone, nodeOpen, lordReady, towerTodo, towerMigrate, pathMigrate, catchUp, isOld, needRead, needWrite, hasRead, hasWrite, readDone, writeDone, bossDays, currentNode, nextPhase, dayNo, dayName, record, streak, award, checkBadges, allBadges };
 }

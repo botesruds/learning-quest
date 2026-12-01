@@ -91,12 +91,17 @@ export function createScribe({ save, prog, day, toast, onChange }) {
   /* ---------------- the sheet ---------------- */
   let K = null;
   const mount = title => { K = day.kit(); K.head([h("div", { class: "row", style: "justify-content:space-between;align-items:flex-start;gap:8px" }, h("div", { style: "min-width:0;flex:1" }, h("div", { class: "eyebrow" }, "✍️ Scribe's Tower"), h("h2", {}, title)), K.closeBtn()), K.lootbar]); };
-  const backBtn = () => K.linkbtn("◂ Back to the Scribe's Tower", () => { sfx("click"); open(); });
+  /* on the daily path (js/main.js) a task returns to the path instead of the tower: ret is where "Carry on" goes */
+  let ret = null;
+  const carry = () => { const f = ret; ret = null; f && f(); };
+  const backBtn = () => ret ? K.bigbtn("Carry on ▸", () => { sfx("click"); carry(); }) : K.linkbtn("◂ Back to the Scribe's Tower", () => { sfx("click"); open(); });
+  const tower = btn => ret ? null : btn;   // a "next thing in the tower" button: hidden on the path
   const gift = (r, el) => { if (r === "own") K.grant(LOOT.own, el); else if (r === "help") K.grant(LOOT.help, el); else sfx("wrong"); };
   const toolkit = f => h("details", { class: "kitcard" }, h("summary", {}, `🧰 ${f.icon} ${f.name}: the toolkit`), h("ol", {}, ...f.card.map(c => h("li", {}, c))));
   const factCard = facts => facts && facts.length ? h("details", { class: "kitcard facts", open: true }, h("summary", {}, "📜 Fact card"), h("ul", {}, ...facts.map(t => h("li", {}, t)))) : null;
 
   function open() {
+    ret = null;
     if (!has()) { toast("The Scribe's Tower opens with the science quest."); return; }
     mount("Writing like a scientist");
     const cur = curFloor(), un = learnedN() > 0 ? unwritten() : [];
@@ -140,7 +145,7 @@ export function createScribe({ save, prog, day, toast, onChange }) {
       LearnView(f.lesson, i, j => lesson(f, j), () => { const fl = F(f.k), first = !fl.lesson; fl.lesson = true; if (fl.stars < 1) fl.stars = 1; if (first) { S().gold += 20; sfx("star"); } save.commit(); onChange && onChange();
         K.set(K.celebrate(h("div", { class: "bigstars" }, "⭐"), h("h2", {}, `${f.icon} ${f.name}: learned!`), h("p", {}, "It's in your 🧰 writing toolkit now."),
           h("div", { class: "toolkit" }, h("ol", {}, ...f.card.map(c => h("li", {}, c)))),
-          K.bigbtn(`${f.icon} Challenge: 3 right on your own`, () => challenge(f)), backBtn())); },
+          tower(K.bigbtn(`${f.icon} Challenge: 3 right on your own`, () => challenge(f))), backBtn())); },
         null, "Finish the lesson", (ok, tries, card) => { if (ok && !F(f.k).lesson) K.grant({ wood: 1 }, card); })));
   }
 
@@ -170,9 +175,9 @@ export function createScribe({ save, prog, day, toast, onChange }) {
       let card; card = PracCard(f, draw(f), r => { prog.record("wr:" + f.k, r); if (r === "own") hits++; else misses++; gift(r, card); paint(); }, next); area.replaceChildren(card); };
     const win = () => { const fl = F(f.k), up = fl.stars < 2; if (up) { fl.stars = 2; S().gold += 20; } save.commit(); sfx("star"); onChange && onChange();
       K.set(K.celebrate(h("div", { class: "bigstars" }, "⭐⭐"), h("h2", {}, up ? "Second star!" : "Challenge won!"), h("p", {}, "Last step for this floor: write it yourself. The coach will check it with you."),
-        K.bigbtn("✍️ Write it yourself", () => task(f)), backBtn())); };
+        tower(K.bigbtn("✍️ Write it yourself", () => task(f))), backBtn())); };
     const lose = () => K.set(K.celebrate(h("div", { class: "bigstars" }, "📖"), h("h2", {}, "Not yet. Let's look at the lesson again!"), h("p", {}, "Read the Scribe's example, then try the Challenge again. Every writer practises."),
-      K.bigbtn("📖 Read the lesson", () => lesson(f)), K.bigbtn("Try again", () => challenge(f), "plain"), backBtn()));
+      tower(K.bigbtn("📖 Read the lesson", () => lesson(f))), tower(K.bigbtn("Try again", () => challenge(f), "plain")), backBtn()));
     K.set(h("div", { class: "stack" }, K.mission(`${f.icon} Get 3 right on your own. Right first time earns stone and iron.`), meter, area)); next();
   }
 
@@ -279,8 +284,8 @@ export function createScribe({ save, prog, day, toast, onChange }) {
         let after;
         if (m.met) { const fl = F(f.k), up = fl.stars < 3; if (up) { fl.stars = 3; S().gold += 30; } save.commit(); onChange && onChange(); sfx("star"); const nx = FLOORS[f.n];
           after = [h("div", { class: "bigstars" }, "⭐⭐⭐"), h("h2", {}, `Floor ${f.n} mastered!`), h("p", {}, nx ? `🔓 Floor ${nx.n}: ${nx.icon} ${nx.name} is open!` : "🏆 You've mastered every floor of the Scribe's Tower!"),
-            modelBox(it), nx ? K.bigbtn(`${nx.icon} Learn ${nx.name.toLowerCase()}`, () => lesson(nx)) : null, backBtn()];
-        } else if (res.away) after = [K.bigbtn("◂ Back to the Scribe's Tower", () => open(), "plain")];
+            modelBox(it), tower(nx ? K.bigbtn(`${nx.icon} Learn ${nx.name.toLowerCase()}`, () => lesson(nx)) : null), backBtn()];
+        } else if (res.away) after = [ret ? backBtn() : K.bigbtn("◂ Back to the Scribe's Tower", () => open(), "plain")];
         else after = [K.bigbtn("🔧 Fix it and send again", () => task(f, { it, val: piece.draft, notes: piece.notes })), backBtn()];
         K.set(h("div", { class: "stack" }, m.el, ...after));
         void entry;
@@ -299,12 +304,21 @@ export function createScribe({ save, prog, day, toast, onChange }) {
       onDone: (res, piece) => {
         const m = marks(res, piece); toDesk({ ...piece, report: rkey(r), status: res.away ? "waiting" : m.met ? "met" : "notyet", verdict: res.away ? null : { lines: res.lines, praise: res.praise || "", fix: res.fix || "" } });
         let after;
-        if (m.met) { const rp = wr().rp[rkey(r)] || (wr().rp[rkey(r)] = { done: false }); const first = !rp.done; rp.done = true; rp.t = Date.now(); if (first) S().gold += 25; save.commit(); onChange && onChange(); sfx("star");
+        const rp = wr().rp[rkey(r)] || (wr().rp[rkey(r)] = { done: false });
+        rp.tries = (rp.tries || 0) + 1;
+        if (m.met) { const first = !rp.done; rp.done = true; rp.sent = true; rp.t = Date.now(); if (first) S().gold += 25; save.commit(); onChange && onChange(); sfx("star");
           const more = unwritten()[0];
           after = [h("div", { class: "bigstars" }, "👑✨"), h("h2", {}, "The King is pleased!"), h("p", {}, first ? "🪙 +25 gold for your report." : "Great practice."), modelBox({ model: lv === "stem" ? r.stem.replace(/…$/, " " + r.end) : r.model }),
-            more ? K.bigbtn(`👑 Next report: Day ${prog.dayNo(rkey(more))}`, () => report(more)) : null, backBtn()];
-        } else if (res.away) after = [backBtn()];
-        else after = [K.bigbtn("🔧 Fix it and send again", () => report(r, { lv, val: piece.draft, notes: piece.notes })), backBtn()];
+            tower(more ? K.bigbtn(`👑 Next report: Day ${prog.dayNo(rkey(more))}`, () => report(more)) : null), backBtn()];
+        } else if (res.away) {
+          // the coach can't mark it (offline, practice, the daily cap): it counts as sent and waits on the Writing desk
+          const first = !rp.sent; rp.sent = true; rp.t = Date.now(); if (first) S().gold += 25; save.commit(); onChange && onChange();
+          after = [h("p", { style: "font-weight:800" }, "👑 Report sent to the King." + (first ? " 🪙 +25 gold." : "")), backBtn()];
+        } else if (draft) {
+          // second "not yet": it counts as sent, a grown-up reads it on the Writing desk, and he moves on
+          const first = !rp.sent; rp.sent = true; rp.t = Date.now(); if (first) S().gold += 25; save.commit(); onChange && onChange();
+          after = [h("p", { style: "font-weight:800" }, "👑 Report sent. A grown-up will read it on the Writing desk." + (first ? " 🪙 +25 gold." : "")), modelBox({ model: lv === "stem" ? r.stem.replace(/…$/, " " + r.end) : r.model }), backBtn()];
+        } else { save.commit(); after = [K.bigbtn("🔧 Fix it and send again", () => report(r, { lv, val: piece.draft, notes: piece.notes })), tower(backBtn())]; }
         K.set(h("div", { class: "stack" }, m.el, ...after));
       } };
     const what = lv === "stem" ? "Finish the King's sentence about this day." : lv === "pe" ? "Answer the King with a Point and your Evidence." : "Answer the King with a full PEEL paragraph.";
@@ -346,5 +360,21 @@ export function createScribe({ save, prog, day, toast, onChange }) {
       ...d.slice().reverse().slice(0, 20).map(piece));
   }
 
-  return { open, news, has, curFloor, fstars, unwritten, reportLevel, parentSection, coach, toDesk, task, report, lesson, challenge };
+  /* ---------------- the daily path ---------------- */
+  const reportOf = key => reports().find(r => rkey(r) === String(key)) || null;
+  /* sent = met by the coach, marked on the Writing desk, or sent after one fix / while the coach was away */
+  const isSent = key => { const rp = wr().rp[String(key)]; return !!(rp && (rp.done || rp.sent)); };
+  /* write one day's royal report as a step of the path. The very first one starts with floor 1's short lesson. */
+  function runReport(key, then) {
+    const r = reportOf(key); if (!r) return then && then();
+    if (!learnedN()) { ret = () => { ret = then || null; report(r); }; return lesson(FLOORS[0]); }
+    ret = then || null; report(r);
+  }
+  /* the next piece of floor work (lesson, Challenge or writing task), or null when every floor is mastered */
+  function floorStep() {
+    if (!has()) return null; const f = curFloor(); if (!f) return null;
+    const st = fstars(f.k), lab = !F(f.k).lesson ? `${f.icon} Scribe floor ${f.n}: ${f.name}` : st < 2 ? `${f.icon} Scribe floor ${f.n}: Challenge` : `${f.icon} Scribe floor ${f.n}: write it yourself`;
+    return { label: lab, go: then => { ret = then || null; if (!F(f.k).lesson) lesson(f); else if (st < 2) challenge(f); else task(f); } };
+  }
+  return { open, news, has, curFloor, fstars, unwritten, reportLevel, parentSection, coach, toDesk, task, report, lesson, challenge, reportOf, isSent, runReport, floorStep };
 }
