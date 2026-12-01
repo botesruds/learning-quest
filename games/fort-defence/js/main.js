@@ -18,6 +18,7 @@ import { createValley } from "./valley.js";
 import { createStorms } from "./storms.js";
 import { MATS, PIECES } from "./pieces.js";
 import { createBuilder } from "./builder.js";
+import { startLog, logScreen, logTask, logBattle } from "./log.js";
 
 const ui = document.getElementById("ui");
 const h = (tag, attrs, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "html") el.innerHTML = v; else el.setAttribute(k, v); } kids.flat().forEach(c => c != null && c !== false && el.append(c.nodeType ? c : document.createTextNode(String(c)))); return el; };
@@ -190,7 +191,7 @@ function extraStep() {
     : { label: `👑 Catch-up: ${dn} report`, sub: `The King is still waiting for your report on ${dn}. One catch-up a day until they're done.`, go: () => scribe.runReport(c.key, () => { done(); backToPath(); }) };
 }
 function dawnScreen() {
-  let sub0 = "";
+  let sub0 = ""; logScreen(visiting ? "visit fort" : "dawn");
   showRegion(regionShown()); hangBanners();
   if (visiting) return visitScreen();
   if (builder) builder.unmount();
@@ -198,7 +199,7 @@ function dawnScreen() {
   stage.setShift(0, 0); rig.autoSpin = 0.03; stage.flyTo(DAWN_VIEW, 1.4);
   prog.towerMigrate(); prog.pathMigrate();
   const cur = prog.currentNode(), todo = prog.towerTodo(cur), t0 = todayStr(), P = pathState();
-  const go = (label, fn, cls = "") => h("button", { class: "btn pulse go-day " + cls, type: "button", onclick: () => { sfx("whoosh"); fn(); } }, label);
+  const go = (label, fn, cls = "") => h("button", { class: "btn pulse go-day " + cls, type: "button", onclick: () => { sfx("whoosh"); logTask("start", label, { via: "dawn" }); fn(); } }, label);
   let main, sub = "";
   const due = cards ? cards.patrolWaiting() : 0;
   const storm = storms ? storms.status() : null;
@@ -278,6 +279,39 @@ function visitScreen() {
 }
 function visitFort(r) { visiting = r === regionNow() ? null : r; if (day && day.isOpen) day.close("nav"); stage.flyTo(DAWN_VIEW, 1.2); dawnScreen(); }
 
+/* ---------- the activity log (js/log.js): which screens he opens, what he starts and finishes ---------- */
+function logHooks() {
+  const wrap = (obj, name, label) => { const f = obj && obj[name]; if (typeof f !== "function") return; obj[name] = (...a) => { try { logScreen(typeof label === "function" ? label(...a) : label); } catch (e) {} return f.apply(obj, a); }; };
+  const k = x => (x && typeof x === "object" ? x.key || x.topic || (x.region && x.region.n) || "" : x);
+  wrap(day, "open", key => "day " + key); wrap(day, "openRepair", c => "repair " + k(c)); wrap(day, "openChest", (pk, r) => "scout " + (r && r.n));
+  wrap(day, "openMap", "quest map"); wrap(day, "openShop", "hero shop"); wrap(day, "openParent", "parent corner");
+  wrap(library, "open", "library"); wrap(library, "runDispatch", key => "dispatch " + key);
+  wrap(scribe, "open", "scribe"); wrap(scribe, "runReport", key => "report " + key);
+  wrap(maproom, "open", "map room"); wrap(maproom, "runMap", r => "map room " + (r && r.n));
+  wrap(report, "openReport", (pk, o) => (o && o.grown ? "what he knows" : "my report")); wrap(valley, "open", "valley");
+  wrap(patrol, "openPatrol", "patrol"); wrap(storms, "face", "storm"); wrap(night, "start", key => "night " + key); wrap(night, "startSiege", n => "lord " + k(n));
+  const skip = patrol.skipPatrol; patrol.skipPatrol = (...a) => { logTask("skip", "patrol"); return skip.apply(patrol, a); };
+  // finished tasks: what moved forward at each save (stars, lessons, dispatches, reports, floors, maps, lords)
+  const snap = () => { const s = S(), o = {}; try {
+    for (const [key, v] of Object.entries(s.lv || {})) o["stars " + key] = (v && v.stars) || 0;
+    for (const key of Object.keys(s.learnDone || {})) o["lesson " + key] = 1;
+    for (const [key, v] of Object.entries((s.lib && s.lib.rd) || {})) o["dispatch " + key] = v && v.done ? 1 : 0;
+    for (const [key, v] of Object.entries((s.lib && s.lib.fl) || {})) o["library floor " + key] = (v && v.stars) || 0;
+    for (const [key, v] of Object.entries((s.wr && s.wr.rp) || {})) o["report " + key] = v && v.done ? 2 : v && v.sent ? 1 : 0;
+    for (const [key, v] of Object.entries((s.wr && s.wr.fl) || {})) o["scribe floor " + key] = (v && v.stars) || 0;
+    for (const [key, v] of Object.entries((s.think && s.think.maps) || {})) o["map " + key] = (v && v.lv) || 0;
+    for (const [key, v] of Object.entries(s.bosses || {})) o["lord " + key] = v && v.won ? 1 : 0;
+    for (const key of Object.keys(s.repair || {})) o["repair owed " + key] = 1;
+  } catch (e) {} return o; };
+  let before = snap(); const commit = save.commit;
+  save.commit = (...a) => { const r = commit.apply(save, a); try { const now = snap(); for (const [key, v] of Object.entries(now)) if (v > (before[key] || 0)) logTask("done", key, { v }); for (const key of Object.keys(before)) if (key.startsWith("repair owed ") && !now[key]) logTask("done", "repair " + key.slice(12)); before = now; } catch (e) {} return r; };
+  startLog(save);
+}
+function battleLog(r) {
+  try { logBattle({ key: r.key || (r.lord && r.region ? "lord " + r.region.n : ""), pack: r.pack && r.pack.id, siege: r.siege ? 1 : 0, fin: r.fin ? 1 : 0, won: r.won ? 1 : 0, hits: r.hits, need: r.need, total: r.total,
+    brain: r.brain ? { right: r.brain.right, total: r.brain.total } : undefined, passed: r.passed ? 1 : 0, wrong: (r.wrong || []).slice(0, 20) }); } catch (e) {}
+}
+
 /* a demon lord attacks */
 function startSiege(node) {
   if (prog.towerTodo(node).length) { toast("Finish the reading and reports for this land first."); dawnScreen(); return; }
@@ -301,6 +335,7 @@ function landCheck() {
 }
 
 function buildScreen() {
+  logScreen("build");
   const { mats, tray } = builder.mount();
   const back = h("button", { class: "chip icon", type: "button", "aria-label": "Finish building", title: "Finish building", onclick: () => { sfx("click"); dawnScreen(); } }, "◀");
   const done = h("button", { class: "chip", type: "button", onclick: () => { sfx("click"); dawnScreen(); } }, "✓ Done building");
@@ -396,12 +431,13 @@ function demoFort() {
     h("p", { class: "small muted" }, `${cards.patrolWaiting()} review cards are waiting. Skipping moves them to tomorrow.`),
     h("button", { class: "btn small skip-patrol", type: "button", onclick: () => { sfx("click"); patrol.skipPatrol(); toast("Today's patrol is skipped."); day.openParent(); } }, "Skip today's patrol")) : null);
   day.addParentSection((dots, when, repaint) => storms.parentSection(dots, when, repaint));
-  night = createNight({ stage, fx, fort, island, save, prog, cards, ui, toast, hud, onMorning: r => day.morning(r), onLeave: () => { playMusic("day"); dawnScreen(); } });
+  night = createNight({ stage, fx, fort, island, save, prog, cards, ui, toast, hud, onMorning: r => { battleLog(r); day.morning(r); }, onLeave: () => { playMusic("day"); dawnScreen(); } });
   showRegion(regionNow());
   titleScreen();
   const wake = () => { if (unlockAudio() && S().music && !builder.selected) playMusic("title"); removeEventListener("pointerdown", wake); };
   addEventListener("pointerdown", wake);
   if (new URLSearchParams(location.search).has("valley")) { inGame = true; unlockAudio(); valley.open(); }   // the home page's Valley card
   if (DEV && save.practice) bench();   // the test bench never touches a real save
+  logHooks();
   window.__fd = { stage, save, fx, fort, builder, prog, day, night, library, scribe, valley, storms, cards, patrol, report, maproom, THREE, dawnScreen, startNight, startSiege, demoFort, setLook, dressHero, showRegion, visitFort };
 })();
