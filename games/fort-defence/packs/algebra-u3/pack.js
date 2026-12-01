@@ -4,6 +4,9 @@ import { STEPS, PREVIEWS, EXAM_STEPS, BADGES, Investigation } from "./topics.js"
 import { UNDERSTANDING } from "./understanding.js";
 import { PATTERN_EXPEDITION, PATTERN_CHECKS } from "./expedition.js";
 import { SCRIBES_SLATE, SLATE_CHECKS, MARKET_DAY, MARKET_CHECKS } from "./slate.js";
+import { ANOTHER } from "./another.js";
+import { NOTES } from "./notes.js";
+import { attachNotes } from "../../js/mistakes.js";
 
 /* day 21 is now the Pattern Expedition (js/expedition.js): three rounds, a rung ladder, and review cards */
 const T21 = STEPS.find(t => t.id === 21);
@@ -23,6 +26,12 @@ STEPS.push({ id: 25, stage: 5, kind: "exp", title: "Market Day: maths in real li
   { t: "show", h: "Profit", b: `<p><b>Profit</b> is the money you earn, take away the money you spend.</p><p>Sell something for 5 AED that cost 2 AED to make: you keep 3 AED from each one. Then take away fees you pay once, like the stall fee.</p>`, rule: "Profit = (price − cost) × number sold − fees." },
   howItWorks("a new market stall"),
 ] });
+
+/* mistake help: a second explanation for each day, and a note for each wrong choice (see js/mistakes.js) */
+for (const t of STEPS) {
+  if (ANOTHER[t.id]) t.another = ANOTHER[t.id];
+  attachNotes(t.checks, NOTES[t.id]); attachNotes(UNDERSTANDING[t.id], NOTES[t.id]);
+}
 
 export default {
   id: "algebra-u3",

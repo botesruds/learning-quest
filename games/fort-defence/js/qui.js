@@ -2,6 +2,7 @@
    LearnView, MiniQ, SymKeys, QuestionCard, AnswerBox, runSteps and runOwn are Algebra Quest's code, unchanged apart from
    MiniQ reporting whether it was right. UnderstandCard (the four understanding formats) is new. */
 import { h, H, esc, N, shuffle, checkAns, checkEq, equiv, SayBtn } from "./qcore.js";
+import { missHelp, choiceNote } from "./mistakes.js";
 
 /* ================= learn (chunks) ================= */
 function LearnView(cards,i,goto,done,seen,doneLabel,onTry){
@@ -31,11 +32,11 @@ function MiniQ(q,onDone){
   if(q.ask) box.append(h("div",{class:"qs"},H(q.ask)));
   if(q.gap){ box.append(AnswerBox({gap:q.gap},"",(t)=>{ tries=t; finish(true); },(t,f)=>{ tries=t; f.className="verdict bad"; f.textContent="Not quite. The red gap needs another word."; },()=>{ tries=2; finish(false); })); box.append(fb); return box; }
   if(q.choices){ const opts=h("div",{class:"opts"+(q.choices.some(c=>c.length>18)?" col":"")});
-    q.choices.forEach((c,k)=>opts.append(h("button",{class:"opt",type:"button",onclick:e=>{ const b=e.currentTarget; if(k===q.ans){ b.classList.add("ok"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); finish(true); } else { b.classList.add("no"); b.disabled=true; tries++; if(tries>=2){ opts.children[q.ans].classList.add("ok"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); finish(false); } else { fb.className="verdict bad"; fb.textContent="Not quite. Have another look."; } } }},c)));
+    q.choices.forEach((c,k)=>opts.append(h("button",{class:"opt",type:"button",onclick:e=>{ const b=e.currentTarget; if(k===q.ans){ b.classList.add("ok"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); finish(true); } else { b.classList.add("no"); b.disabled=true; tries++; const note=choiceNote(q,k); if(tries>=2){ opts.children[q.ans].classList.add("ok"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); finish(false); if(note) fb.prepend(h("div",{class:"missnote",html:"🔎 "+note})); } else { fb.className="verdict bad"; if(note) fb.innerHTML="🔎 "+note; else fb.textContent="Not quite. Have another look."; } } }},c)));
     box.append(opts);
   } else {
     const inp=h("input",{class:"ans",type:"text",autocomplete:"off",spellcheck:"false","aria-label":"Your answer"});
-    const go2=()=>{ const r=(q.eq||q.a.eq)?checkEq(q.a.expr,inp.value):checkAns(q.a,inp.value); if(r.empty) return; if(r.ok){ inp.classList.add("ok"); inp.disabled=true; btn.disabled=true; finish(true); } else { inp.classList.add("no"); tries++; if(tries>=2){ inp.disabled=true; btn.disabled=true; finish(false); } else { fb.className="verdict bad"; fb.textContent=r.msg||"Not quite. Try once more."; } } };
+    const go2=()=>{ const r=(q.eq||q.a.eq)?checkEq(q.a.expr,inp.value):checkAns(q.a,inp.value); if(r.empty) return; if(r.ok){ inp.classList.add("ok"); inp.disabled=true; btn.disabled=true; finish(true); } else { inp.classList.add("no"); tries++; const extra=(q.eq||q.a.eq)?null:missHelp(q.a,inp.value); if(tries>=2){ inp.disabled=true; btn.disabled=true; finish(false); } else { fb.className="verdict bad"; fb.textContent=r.msg||"Not quite. Try once more."; } if(extra) fb.append(extra); } };
     const btn=h("button",{class:"btn primary",type:"button",onclick:go2},"Check");
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go2(); }); inp.addEventListener("input",()=>inp.classList.remove("no"));
     box.append(h("div",{class:"ansrow"},inp,btn),SymKeys(inp));
@@ -87,7 +88,9 @@ function AnswerBox(spec,label,onOk,onWrong,onReveal,opts={}){
     if(r.ok){ inp.classList.remove("no"); inp.classList.add("ok"); inp.disabled=true; btn.disabled=true; fb.replaceChildren(); if(r.spell){ inp.value=r.spell; fb.className="verdict mid"; fb.textContent="Right! Check the spelling: "+r.spell; } onOk(tries); return; }
     inp.classList.add("no"); if(!r.close) tries++;
     if(r.msg){ fb.className="verdict mid"; fb.textContent=r.msg; }
-    if(!r.close){ onWrong&&onWrong(tries,fb,r); if(tries>=max){ inp.value=ans; inp.disabled=true; btn.disabled=true; onReveal&&onReveal(fb,ans); } } };
+    if(!r.close){ const typed=inp.value, extra=r.msg?null:missHelp(spec,typed); r.typed=typed; r.known=!!(extra&&extra.dataset.known);
+      onWrong&&onWrong(tries,fb,r); if(tries>=max){ inp.value=ans; inp.disabled=true; btn.disabled=true; onReveal&&onReveal(fb,ans); }
+      if(extra) fb.append(extra); if(opts.onMiss) opts.onMiss(typed,r,fb,tries>=max); } };
   btn.addEventListener("click",doCheck); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") doCheck(); }); inp.addEventListener("input",()=>inp.classList.remove("no"));
   el.append(h("div",{class:"ansrow"},inp,btn)); if(spec.expr!=null) el.append(SymKeys(inp)); el.append(fb);
   setTimeout(()=>{ try{ inp.focus({preventScroll:true}); }catch(e){} },30);
@@ -213,18 +216,18 @@ function UnderstandCard(u, onResult, onNext, opts = {}) {
   const fb = h("div"), nx = h("button", { class: "btn primary hide", type: "button", onclick: () => onNext && onNext() }, opts.nextLabel || "Next ▸");
   let tries = 0, done = false;
   const finish = (r, extra) => { if (done) return; done = true; fb.className = "verdict " + (r === "wrong" ? "mid" : "good"); fb.innerHTML = (r === "wrong" ? "<b>Here's why:</b> " : r === "first" ? "<b>Yes, first time!</b> " : "<b>Yes!</b> ") + (extra || "") + u.why; onResult && onResult(r); if (onNext) nx.classList.remove("hide"); };
-  const choices = (list, ans, onRight, max = 2) => {
+  const choices = (list, ans, onRight, max = 2, notes = []) => {
     const box = h("div", { class: "opts" + (list.some(x => x.length > 16) ? " col" : "") });
     list.forEach((t, i) => box.append(h("button", { class: "opt", type: "button", html: t, onclick: e => {
       const b = e.currentTarget;
       if (i === ans) { b.classList.add("ok"); box.querySelectorAll("button").forEach(x => (x.disabled = true)); onRight(tries); }
-      else { b.classList.add("no"); b.disabled = true; tries++; if (tries >= max) { box.children[ans].classList.add("ok"); box.querySelectorAll("button").forEach(x => (x.disabled = true)); finish("wrong"); } else { fb.className = "verdict bad"; fb.textContent = "Not quite. Think about why, and have another go."; } }
+      else { b.classList.add("no"); b.disabled = true; tries++; const note = notes[i] || ""; if (tries >= max) { box.children[ans].classList.add("ok"); box.querySelectorAll("button").forEach(x => (x.disabled = true)); finish("wrong", note ? `🔎 ${note}<br>` : ""); } else { fb.className = "verdict bad"; if (note) fb.innerHTML = `🔎 ${note} Have another go.`; else fb.textContent = "Not quite. Think about why, and have another go."; } }
     } })));
     return box;
   };
   if (u.k === "why" || u.k === "method") {
     const order = shuffle(u.c.map((t, i) => i)); const list = order.map(i => u.c[i]);
-    card.append(choices(list, order.indexOf(u.a), t => finish(t ? "second" : "first")));
+    card.append(choices(list, order.indexOf(u.a), t => finish(t ? "second" : "first"), 2, order.map(i => choiceNote(u, i))));
   } else if (u.k === "mistake") {
     const lines = h("div", { class: "worked" }); let step = 0;
     card.append(h("p", { class: "small muted" }, "A goblin apprentice worked this out and made a mistake. Tap the first line that goes wrong."), lines);
@@ -237,7 +240,7 @@ function UnderstandCard(u, onResult, onNext, opts = {}) {
       if (!missed) { fb.className = ""; fb.textContent = ""; }
       const t0 = tries; const order = shuffle(u.fixes.map((t, i) => i));
       card.insertBefore(h("div", { style: "font-weight:700" }, `What should line ${u.bad + 1} say?`), fb);
-      card.insertBefore(choices(order.map(i => u.fixes[i]), order.indexOf(u.fix), t => finish(missed || t > t0 ? "second" : "first"), t0 + 2), fb);
+      card.insertBefore(choices(order.map(i => u.fixes[i]), order.indexOf(u.fix), t => finish(missed || t > t0 ? "second" : "first"), t0 + 2, order.map(i => choiceNote(u, i, "fn"))), fb);
     }
   } else if (u.k === "build") {
     const slot = h("div", { class: "eqslot", "aria-live": "polite" }), tray = h("div", { class: "eqtiles" }); const used = [];
@@ -292,4 +295,19 @@ function confNote(conf,right,review){
   return h("div",{class:"confnote "+T[0]},T[1]);
 }
 
-export { ConfidenceRow, attachConfidence, confNote, GapAnswer, TapAnswer, SortAnswer, OrderAnswer, LearnView, MiniQ, SymKeys, QuestionCard, AnswerBox, runSteps, runOwn, UnderstandCard, UQ_LABEL };
+/* ---------- "Another way": a day's idea explained a second, different way (t.another, from packs/<pack>/another.js).
+   Shown when he is stuck: after a lost Challenge, at the forge, before a repair, on Practise now. ---------- */
+function AnotherWay(t, opts = {}) {
+  const a = t && t.another; if (!a) return null;
+  const card = h("div", { class: "card stack pop another" });
+  card.append(h("div", { class: "row", style: "justify-content:space-between" }, h("div", { class: "eyebrow" }, opts.eyebrow || "🔄 Another way to see it"), SayBtn(() => a.h + ". " + (a.b || "") + " " + (a.after || "") + " " + (a.rule || ""))));
+  card.append(h("h2", {}, a.h));
+  if (a.b) card.append(H(a.b, "body"));
+  if (a.v) { try { card.append(a.v()); } catch (e) {} }
+  if (a.after) card.append(H(a.after, "body"));
+  if (a.rule) card.append(h("div", { class: "rule" }, a.rule));
+  if (opts.go) card.append(h("button", { class: "btn primary", type: "button", onclick: opts.go }, opts.goLabel || "Got it ▸"));
+  return card;
+}
+
+export { AnotherWay, ConfidenceRow, attachConfidence, confNote, GapAnswer, TapAnswer, SortAnswer, OrderAnswer, LearnView, MiniQ, SymKeys, QuestionCard, AnswerBox, runSteps, runOwn, UnderstandCard, UQ_LABEL };
