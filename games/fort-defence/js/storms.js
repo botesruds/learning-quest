@@ -93,9 +93,9 @@ export function createStorms({ h, save, prog, cards = null, valley, toast, sfx =
     if (sNow && sNow.state === "storm") return h("p", { class: "vgrew vstorm" }, `${K.e} A ${K.name.toLowerCase()} is coming to your valley!`, h("button", { class: "btn small", type: "button", onclick: () => { sfx("horn"); face(); } }, "Face it"));
     const tk = tarpKeys();
     if (tk.length) return h("p", { class: "vgrew vtarp" }, `🧰 ${tk.length} roof${tk.length > 1 ? "s" : ""} in your valley need${tk.length > 1 ? "" : "s"} mending.`, h("button", { class: "btn small", type: "button", onclick: () => { sfx("click"); valley.open({ then: () => valley.showTarp && valley.showTarp(tk[0]) }); } }, "Mend"));
-    if (sNow && sNow.state === "warn") return h("p", { class: "vgrew vwarn" }, `🔭 Wren the weather-watcher: "${K.coming} It reaches the valley next time you play."`);
-    return null;
+    return warnLine(sNow);
   }
+  function warnLine(sNow = status()) { const K = sNow && KINDS[sNow.kind]; return sNow && sNow.state === "warn" ? h("p", { class: "vgrew vwarn" }, `🔭 Wren the weather-watcher: "${K.coming} It reaches the valley next time you play."`) : null; }
 
   /* ---------- facing the storm ---------- */
   let Q = null, ov = null;
@@ -214,5 +214,5 @@ export function createStorms({ h, save, prog, cards = null, valley, toast, sfx =
       h("button", { class: "btn small", type: "button", onclick: () => { s.pending = { kind: ORDER[(s.count || 0) % ORDER.length], at: today() }; save.commit(); repaint(); toast("A storm is waiting on his fort screen."); } }, "Send a storm now"));
   }
 
-  return { status, dawnLine, face, mend, parentSection, pool, chooseKeys, get running() { return !!Q; }, state: st };
+  return { status, dawnLine, tarps: tarpKeys, warnLine, kind: k => KINDS[k], face, mend, parentSection, pool, chooseKeys, get running() { return !!Q; }, state: st };
 }

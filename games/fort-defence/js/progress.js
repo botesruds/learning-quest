@@ -135,7 +135,7 @@ export function createProgress(getS, commit, pack0 = activePack()) {
     return ph;
   }
   function basePhase(key) {
-    const T = topic(key).t, l = L(key);
+    const T = topic(key).t, l = S().lv[key] || { stars: 0, train: false };   // read only: asking about a day never adds an empty entry to the save
     if (S().repair[key]) return "challenge";
     if (!S().learnDone[key]) return "learn";
     if (T.kind === "invest") return l.stars >= 3 ? "done" : T.exp ? "exp" : "invest";

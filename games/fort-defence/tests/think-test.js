@@ -17,7 +17,7 @@ const log=(...a)=>console.log(...a); const SHOTS=process.env.SHOTS||'';
  const clickT=(sel,txt)=>p.evaluate(([s,t])=>{ const el=[...document.querySelectorAll(s)].filter(e=>e.textContent.includes(t)&&!e.disabled).pop(); if(!el) throw new Error('no '+s+' '+t); el.click(); },[sel,txt]);
  await p.goto('http://localhost:8850/games/fort-defence/?practice&lowgfx&subject=science'); await p.waitForSelector('.logo',{timeout:30000});
  await p.click('.btn.pulse'); await p.waitForSelector('.dawn .go-day');
- log('1 dawn map room button:', await p.locator('.mapbtn').count(), '| dot (no lessons yet):', await p.locator('.mapbtn .dot').count());
+ log('1 dawn main button:', await p.locator('.dawn .go-day').textContent());
 
  // ---- Day 1 lesson: the gap card is last ----
  await p.evaluate(()=>__fd.day.open('sci2:1')); await p.waitForSelector('.sheet .chunk');
@@ -93,8 +93,9 @@ const log=(...a)=>console.log(...a); const SHOTS=process.env.SHOTS||'';
 
  // ---- Map Room ----
  await p.evaluate(()=>{ const S=__fd.save.state; [1,2,3,4,5].forEach(i=>S.learnDone['sci2:'+i]=true); __fd.save.commit(); __fd.dawnScreen(); });
- log('9 map room dot after Cell City lessons:', await p.locator('.mapbtn .dot').count());
- await p.click('.mapbtn'); await p.waitForSelector('.sheet .mmlv'); log('   levels:', (await p.locator('.sheet .mmlv').allTextContents()).map(t=>t.slice(0,24)).join(' | ')); await shot('maproom');
+ await p.evaluate(()=>document.querySelector('.dawn .rpbtn').click()); await p.waitForSelector('.rp-more');   // the Map Room moved to the Report's "More places"
+ log('9 map room in More places:', await p.locator('.rp-more .mapbtn').count());
+ await p.click('.rp-more .mapbtn'); await p.waitForSelector('.sheet .mmlv'); log('   levels:', (await p.locator('.sheet .mmlv').allTextContents()).map(t=>t.slice(0,24)).join(' | ')); await shot('maproom');
  await p.locator('.sheet .mmlv').first().click(); await p.waitForSelector('.sheet .mm');
  const map=await p.evaluate(()=>__fd.prog.pack.think.maps[1]);
  const owner={}; map.branches.forEach((b,i)=>b.cards.forEach(c=>owner[c]=i));
