@@ -5,6 +5,7 @@ import { UNDERSTANDING } from "./understanding.js";
 import { PATTERN_EXPEDITION, PATTERN_CHECKS } from "./expedition.js";
 import { SCRIBES_SLATE, SLATE_CHECKS, MARKET_DAY, MARKET_CHECKS } from "./slate.js";
 import { ANOTHER } from "./another.js";
+import { EXPLAIN_BACK } from "./explain.js";
 import { NOTES } from "./notes.js";
 import { attachNotes } from "../../js/mistakes.js";
 
@@ -29,7 +30,7 @@ STEPS.push({ id: 25, stage: 5, kind: "exp", title: "Market Day: maths in real li
 
 /* mistake help: a second explanation for each day, and a note for each wrong choice (see js/mistakes.js) */
 for (const t of STEPS) {
-  if (ANOTHER[t.id]) t.another = ANOTHER[t.id];
+  if (ANOTHER[t.id]) t.another = ANOTHER[t.id]; if (EXPLAIN_BACK[t.id]) t.explainBack = EXPLAIN_BACK[t.id];
   attachNotes(t.checks, NOTES[t.id]); attachNotes(UNDERSTANDING[t.id], NOTES[t.id]);
 }
 

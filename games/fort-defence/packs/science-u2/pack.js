@@ -38,7 +38,7 @@ STEPS.push({ id: 15, kind: "exp", title: "The Healer's Case: science in the real
 BADGES.push({ k: "sci2:map1", e: "🗺️", n: "Cell City Mapmaker", d: "Build the Cell City mind-map" });
 
 /* mistake help: a note under each wrong choice, and an "Another way" card per day (js/mistakes.js, js/qui.js AnotherWay) */
-for (const t of STEPS) { if (ANOTHER[t.id]) t.another = ANOTHER[t.id]; attachNotes(t.checks, NOTES[t.id]); attachNotes(UNDERSTANDING[t.id], NOTES[t.id]); }
+for (const t of STEPS) { if (ANOTHER[t.id]) t.another = ANOTHER[t.id]; if (EXPLAIN[t.id]) t.explainBack = EXPLAIN[t.id]; attachNotes(t.checks, NOTES[t.id]); attachNotes(UNDERSTANDING[t.id], NOTES[t.id]); }
 
 export default {
   id: "science-u2",

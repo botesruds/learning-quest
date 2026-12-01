@@ -14,6 +14,7 @@ import { PACKS } from "../packs/index.js";
 import { METALS, CAP } from "./cards.js";
 import { sfx } from "./audio.js";
 import { RUNGS, Ladder, peekCrit, CRIT_WORDS } from "./expedition.js";
+import { guessLog, pretty } from "./mistakes.js";
 
 const LIGHT = {
   green: { w: "I can do this", c: "good" }, amber: { w: "Getting there", c: "warn" }, red: { w: "Needs practice", c: "bad" }, grey: { w: "Coming up", c: "grey" },
@@ -146,9 +147,18 @@ export function createReport({ save, prog, cards, day, patrol, toast }) {
     if (cells) parts.splice(1, 0, critStrip(pack, cells, o));
     if (cells && grown) parts.push(critGrown(pack, cells));
     if (grown) parts.splice(1, 0, ...grownCards(pack, R, days));
+    if (grown) { const g = guessList(); if (g) parts.push(g); }
     else parts.push(h("div", { class: "row", style: "gap:8px;justify-content:center;flex-wrap:wrap" }, h("button", { class: "btn", type: "button", onclick: () => { sfx("click"); patrol.openArmoury(); } }, "⚔️ My armoury")));
     k.set(h("div", { class: "stack rp" + (grown ? " grown" : "") }, ...parts));
     window.__fdr = { pack: pack.id, grown, lights: Object.fromEntries(days.map(x => [x.key, light(x)])), crit: cells ? Object.fromEntries(cells.map(x => [x.L, x.light + "|" + x.s])) : null };
+  }
+
+  /* wrong maths answers that matched no known mistake, with the coach's guess (js/mistakes.js; this device only) */
+  function guessList() {
+    const log = guessLog(); if (!log.length) return null;
+    const when = t => new Date(t).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+    return h("details", { class: "card stack" }, h("summary", {}, h("b", {}, `🤖 New kinds of slip (${log.length})`), h("span", { class: "small muted" }, " · wrong answers the game had no note for, on this device")),
+      ...log.slice(0, 20).map(x => h("p", { class: "small" }, h("b", {}, when(x.t) + ": "), `${x.question} He typed ${x.typed} (the answer is ${pretty(x.answer)}).`, x.guess ? h("i", {}, ` Coach's guess: ${x.guess}`) : null)));
   }
 
   /* the grown-up lines for the four criteria: band, parts on his own and with help, his write-up */

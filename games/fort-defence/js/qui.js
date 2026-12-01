@@ -2,7 +2,7 @@
    LearnView, MiniQ, SymKeys, QuestionCard, AnswerBox, runSteps and runOwn are Algebra Quest's code, unchanged apart from
    MiniQ reporting whether it was right. UnderstandCard (the four understanding formats) is new. */
 import { h, H, esc, N, shuffle, checkAns, checkEq, equiv, SayBtn } from "./qcore.js";
-import { missHelp, choiceNote } from "./mistakes.js";
+import { missHelp, choiceNote, coachGuess } from "./mistakes.js";
 
 /* ================= learn (chunks) ================= */
 function LearnView(cards,i,goto,done,seen,doneLabel,onTry){
@@ -195,7 +195,9 @@ function runOwn(q,body,report){
   let switched=false;
   const box=AnswerBox(q.final.a,q.final.p,(tries)=>{ stepsBtn.remove(); area.append(h("div",{class:"verdict good",html:`<b>${tries?"Got it on the second try.":"Right, on your own!"}</b> ${q.why||""}`})); report(tries?"help":"own"); },
     (tries,fb)=>{ fb.className="verdict bad"; fb.textContent="Not quite. Try once more, or use steps."; },
-    (fb,ans)=>{ stepsBtn.remove(); fb.className="verdict mid"; fb.innerHTML=`<b>The answer is ${esc(ans||"shown above")}.</b> ${q.why||""}`; report("wrong"); });
+    (fb,ans)=>{ stepsBtn.remove(); fb.className="verdict mid"; fb.innerHTML=`<b>The answer is ${esc(ans||"shown above")}.</b> ${q.why||""}`; report("wrong"); },
+    /* no known slip matched: ask the coach for a guess (js/mistakes.js; capped, paired devices only, never the answer) */
+    { onMiss:(typed,r,fb)=>{ if(!r.known) coachGuess(q.final.a,typed,fb,[q.q,q.final.p].filter(Boolean).join(" ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()); } });
   stepsBtn.addEventListener("click",()=>{ if(switched) return; switched=true; area.replaceChildren(); box.remove(); stepsBtn.remove(); runSteps(q,area,(r)=>report(r==="steps"?"help":r==="help"?"help":"wrong")); });
   body.append(box,stepsBtn,area);
 }

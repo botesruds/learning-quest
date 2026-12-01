@@ -7,6 +7,10 @@
      what the answer should give. Free, and works for mistakes nobody predicted.
    - Choice notes: a why/method/check question may carry n (one note per choice, same order as c) and fn (one per fix
      in a spot-the-mistake question). packs/<pack>/notes.js fills these in by the choice's own words.
+   - Coach's guess (api/diagnose.js): for a typed wrong answer that matches no known mistake, on a paired family device,
+     the AI guesses the slip in one sentence and gives one nudge. At most 10 a day (kept in this browser), never in a
+     practice save, and never shown if it contains the answer (checked again here with the game's own parser).
+     If anything fails, nothing extra is shown and the free help above stays.
    Nothing here touches the save. */
 import { h, parse, evalT, varsOf, stripLHS, numVal, equiv, N, esc } from "./qcore.js";
 
@@ -77,4 +81,61 @@ function attachNotes(items, notes) {
   }
 }
 
-export { knownMiss, numberTest, missHelp, choiceNote, attachNotes, pretty };
+/* ---------- the coach's guess ---------- */
+const GUESS_PER_DAY = 10;
+const gday = () => new Date().toISOString().slice(0, 10);
+function guessCount(add) {
+  let c = { d: gday(), n: 0 };
+  try { const j = JSON.parse(localStorage.getItem("fd-guess") || "null"); if (j && j.d === c.d) c = j; } catch (e) {}
+  if (add) { c.n++; try { localStorage.setItem("fd-guess", JSON.stringify(c)); } catch (e) {} }
+  return c.n;
+}
+/* does this text contain the answer? each run of maths-looking words (numbers, single letters, signs, brackets)
+   is parsed piece by piece and compared with the answer by value */
+function revealsAnswer(text, spec) {
+  const toks = String(text).replace(/[−–]/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/([+*/=])/g, " $1 ").split(/\s+/)
+    .map(w => w.replace(/[,;:!?]+$/, "").replace(/\.$/, ""));
+  const mathy = w => w && /^[-+*/^()0-9.a-z]+$/i.test(w) && (/[0-9+*/^()-]/.test(w) || /^[a-z]$/i.test(w));
+  const runs = []; let cur = [];
+  for (const w of toks) { if (mathy(w)) cur.push(w); else { if (cur.length) runs.push(cur); cur = []; } }
+  if (cur.length) runs.push(cur);
+  for (const run of runs) for (let i = 0; i < run.length; i++) for (let j = i; j < run.length && j < i + 9; j++) {
+    const r = run.slice(i, j + 1).join(""); if (!/[0-9]/.test(r) && spec.num != null) continue;
+    try { if (spec.expr != null && equiv(r, spec.expr)) return true; } catch (e) {}
+    if (spec.num != null) { const v = numVal(r); if (v != null && Math.abs(v - spec.num) < 1e-9) return true; }
+  }
+  return false;
+}
+/* the grown-ups' list of wrong answers that matched no known mistake, with the coach's guess when there was one.
+   Kept in this browser only (40 newest), not in the save. guessLog() reads it; guessLog(entry) adds; guessLog(entry, more) updates */
+function guessLog(entry, more) {
+  let log = []; try { log = JSON.parse(localStorage.getItem("fd-guess-log") || "[]"); if (!Array.isArray(log)) log = []; } catch (e) {}
+  if (!entry) return log;
+  if (more) { const e = log.find(x => x.t === entry.t && x.typed === entry.typed); if (e) Object.assign(e, more); }
+  else log.unshift(entry);
+  try { localStorage.setItem("fd-guess-log", JSON.stringify(log.slice(0, 40))); } catch (e) {}
+  return entry;
+}
+/* ask for a guess and add it under the wrong answer. question = the words of the question; topic = the day's idea */
+async function coachGuess(spec, typed, fb, question, topic) {
+  if (!spec || (spec.expr == null && spec.num == null) || !String(typed || "").trim()) return null;
+  const answer = spec.expr != null ? spec.expr : String(spec.num);
+  const entry = guessLog({ t: Date.now(), question: String(question || "").slice(0, 200), typed: String(typed).slice(0, 60), answer, guess: "" });
+  if (guessCount() >= GUESS_PER_DAY) return null;
+  let res = null;
+  if (window.__fdGuess) { guessCount(true); res = await window.__fdGuess({ question, answer, typed, topic }); }
+  else {
+    const pass = (window.Family && window.Family.pass) || null;
+    if (!pass || new URLSearchParams(location.search).has("practice")) return null;
+    guessCount(true);
+    try { const r = await fetch("/api/diagnose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pass, question, answer, typed, topic }) }); res = r.ok ? await r.json() : null; } catch (e) { res = null; }
+  }
+  if (!res || !res.guess || revealsAnswer(res.guess + " " + (res.nudge || ""), spec)) return null;
+  if (!fb.isConnected) return null;
+  const box = h("div", { class: "misshelp coachguess" }, h("div", { class: "missnote" }, h("b", {}, "🤖 Coach's guess: "), h("span", {}, res.guess + (res.nudge ? " " + res.nudge : ""))));
+  fb.append(box);
+  guessLog(entry, { guess: res.guess, nudge: res.nudge || "" });
+  return box;
+}
+
+export { coachGuess, guessLog, revealsAnswer, knownMiss, numberTest, missHelp, choiceNote, attachNotes, pretty };

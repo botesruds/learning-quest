@@ -1,7 +1,7 @@
 {
   "name": "learning-quest",
   "private": true,
-  "description": "Oliver's learning site. Static pages, plus one function (api/coach.js) for the Scribe's Tower writing coach.",
+  "description": "Oliver's learning site. Static pages, plus two functions: api/coach.js (the writing coach) and api/diagnose.js (the coach's guess at a maths slip).",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0"
   }
