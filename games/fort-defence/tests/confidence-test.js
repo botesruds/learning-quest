@@ -12,6 +12,10 @@ const log=(...a)=>console.log(...a);
 const ANSWER=`(function(spec, root, wrong){
   const fill=(inp,v)=>{ inp.value=v; inp.dispatchEvent(new Event('input')); inp.parentElement.querySelector('button').click(); };
   const tidy=t=>String(t).replace(/<[^>]+>/g,'');
+  if(spec.gap){ const G=spec.gap, ins=[...root.querySelectorAll('.gapin:not(:disabled)')]; const chk=()=>[...root.querySelectorAll('button.btn.primary')].filter(b=>b.textContent==='Check'&&!b.disabled).pop()?.click();
+    const bad=G.bank.filter(w=>!G.ans.includes(w)), ws=wrong?G.ans.map((a,k)=>bad[k%bad.length]):G.ans;
+    if(ins.length) ins.forEach((i,k)=>{ i.value=ws[k]; i.dispatchEvent(new Event('input')); }); else ws.forEach(w=>{ const b=[...root.querySelectorAll('.gapbank button:not(:disabled)')].find(x=>x.textContent===w); b&&b.click(); });
+    chk(); if(wrong) chk(); return 'gap'; }
   if(spec.choice){ const bs=[...root.querySelectorAll('.opts button:not(:disabled)')]; const want=tidy(spec.choice[spec.ans]); const b=bs.find(x=>wrong? x.textContent!==want : x.textContent===want); b.click(); return 'choice'; }
   if(spec.tap){ const parts=[...root.querySelectorAll('.tappic [data-part]')]; const t=wrong? parts.find(x=>x.getAttribute('data-part')!==spec.tap.ans) : parts.find(x=>x.getAttribute('data-part')===spec.tap.ans); t.dispatchEvent(new MouseEvent('click',{bubbles:true})); return 'tap:'+t.getAttribute('data-part'); }
   if(spec.sort){ const S=spec.sort; [...root.querySelectorAll('.sortrow')].forEach(r=>{ const txt=r.querySelector('.sortit').innerHTML; const it=S.items.find(i=>i[0]===txt); const k=wrong?(it[1]+1)%S.bins.length:it[1]; r.querySelectorAll('.binb')[k].click(); });
@@ -52,7 +56,7 @@ const ANSWER=`(function(spec, root, wrong){
    if(conf){ await p.locator(`.runecard .conf-b[data-conf="${conf}"]`).click(); }
    const dimAfter=await p.evaluate(()=>!!document.querySelector('.runecard .conf-wait'));
    if(Q.type==='brain'){ const i= wrong? (Q.obj.a+1)%Q.obj.c.length : Q.obj.a; await p.locator('.runecard .opts button').nth(i).click(); }
-   else { const r=await p.evaluate(([src,spec,wrong])=>{ const f=eval(src); const root=[...document.querySelectorAll('.runecard')].pop(); const a=f(spec,root,wrong); if(wrong&&a!=='choice'){ const inp=[...root.querySelectorAll('input.ans:not(:disabled)')].pop(); if(inp){ inp.value='998'; inp.dispatchEvent(new Event('input')); inp.parentElement.querySelector('button').click(); } } return a; },[ANSWER,Q.obj.final.a,wrong]); }
+   else { const r=await p.evaluate(([src,spec,wrong])=>{ const f=eval(src); const root=[...document.querySelectorAll('.runecard')].pop(); const a=f(spec,root,wrong); if(wrong&&a!=='choice'&&a!=='gap'){ const inp=[...root.querySelectorAll('input.ans:not(:disabled)')].pop(); if(inp){ inp.value='998'; inp.dispatchEvent(new Event('input')); inp.parentElement.querySelector('button').click(); } } return a; },[ANSWER,Q.obj.final.a,wrong]); }
    await p.waitForTimeout(250);
    const note=await p.evaluate(()=>{ const n=document.querySelector('.runecard .confnote'); return n?n.textContent:''; });
    await p.evaluate(()=>[...document.querySelectorAll('.runecard button.btn.primary:not(.hide)')].pop()?.click());
