@@ -29,8 +29,9 @@ const log=(...a)=>console.log(...a); const SHOTS=process.env.SHOTS||'';
 
  await p.goto('http://localhost:8849/games/fort-defence/?practice&lowgfx&subject=science'); await p.waitForSelector('.logo',{timeout:30000});
  await p.click('.btn.pulse'); await p.waitForSelector('.dawn .go-day');
- log('1 dawn library button:', await p.locator('.libbtn').count(), '| dot:', await p.locator('.libbtn .dot').count());
- await clickJS('.libbtn'); await p.waitForSelector('.sheet .qregion');
+ await clickJS('.dawn .rpbtn'); await p.waitForSelector('.rp-more');   // the Library moved from the dawn screen to the Report's "More places"
+ log('1 library button in More places:', await p.locator('.rp-more .libbtn').count());
+ await clickJS('.rp-more .libbtn'); await p.waitForSelector('.sheet .qregion');
  log('2 library opens. next:', (await p.locator('.sheet .bigbtn').first().textContent()), '| floors:', (await p.locator('.sheet .qregion').first().locator('.qtile .nm').allTextContents()).join(', '));
  log('   dispatches locked:', await p.locator('.sheet .qregion').nth(1).locator('.qtile.locked').count(), 'of', await p.locator('.sheet .qregion').nth(1).locator('.qtile').count()); await shot('home');
  // floor 1 lesson
@@ -78,5 +79,6 @@ const log=(...a)=>console.log(...a); const SHOTS=process.env.SHOTS||'';
  log('   science stars unchanged by reading:', before===await p.evaluate(()=>JSON.stringify(window.__fd.save.state.lv)), '| reading answers saved:', await p.evaluate(()=>Object.keys(window.__fd.save.state.hist).filter(k=>k.startsWith('lib:')).join(',')));
  // maths has no library
  await p.goto('http://localhost:8849/games/fort-defence/?practice&lowgfx'); await p.waitForSelector('.logo'); await p.click('.btn.pulse'); await p.waitForSelector('.dawn .go-day');
- log('11 maths dawn library button:', await p.locator('.libbtn').count());
+ await p.evaluate(()=>document.querySelector('.dawn .rpbtn').click()); await p.waitForSelector('.rp-more');
+ log('11 maths More places library button:', await p.locator('.rp-more .libbtn').count());
  log('ERRORS', errs.length?errs.join('\n'):'none'); await b.close(); srv.close(); })().catch(e=>{ console.log('FAIL', e.message.split('\n').slice(0,4).join(' ')); process.exit(1); });

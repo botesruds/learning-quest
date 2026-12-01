@@ -204,20 +204,25 @@ function dawnScreen() {
   const due = cards ? cards.patrolWaiting() : 0;
   const storm = storms ? storms.status() : null;
   const cracks = fort.crackList().filter(c => !S().repair[c.topic]), crack = P.ck !== t0 ? cracks[0] : null;   // a demon lord's cracks are fixed by the repair day
+  const tarps = !crack && P.ck !== t0 && storms && valley ? storms.tarps() : [];
   const chest = cur.t === "level" && !cur.repair && cur.region ? prog.road.find(n => n.t === "chest" && n.region === cur.region && !prog.nodeDone(n)) : null;
   const landNew = chest && cur.region.topics.every(id => { const k = prog.keyOf(cur.pack, id); return !S().learnDone[k] && !prog.stars(k); });
-  const extra = due || (storm && storm.state === "storm") || crack || landNew ? null : extraStep();
+  const extra = due || (storm && storm.state === "storm") || crack || tarps.length || landNew ? null : extraStep();
   const isBoss = cur.t === "lord" || cur.t === "final";
   if (due) {
     // the morning patrol comes first: today's review cards from every subject
     main = go(`🛡️ Patrol first: ${due} card${due > 1 ? "s" : ""}`, () => patrol.openPatrol(), "patrolbtn");
     sub = `Check the weapons in your armoury: ideas you already know. About ${Math.max(2, Math.round(due * 0.7))} minutes.`;
   } else if (storm && storm.state === "storm") {
-    main = go("⛈️ A storm is coming: defend your valley", () => storms.face(), "stormbtn");
+    const K = storms.kind(storm.kind) || { e: "⛈️", name: "storm" };
+    main = go(`${K.e} A ${K.name.toLowerCase()} is coming: defend your valley`, () => storms.face(), "stormbtn");
     sub = "Mixed questions from everything you've mastered. Nothing you've earned can be lost.";
   } else if (crack) {
     main = go(`🔧 Fix a crack in your ${crack.cell === "keep" ? "keep" : "wall"}`, () => day.openRepair(crack), "crackbtn");
     sub = `2 right answers on "${(prog.topic(crack.topic) || { t: { short: "an earlier day" } }).t.short}" make it strong again.`;
+  } else if (tarps.length) {
+    main = go(`🧰 Mend ${tarps.length > 1 ? "a roof" : "the roof"} in your valley`, () => { P.ck = t0; save.commit(); valley.open({ then: () => valley.showTarp && valley.showTarp(tarps[0]) }); }, "tarpbtn");
+    sub = `A storm left ${tarps.length} roof${tarps.length > 1 ? "s" : ""} with a tarp. 2 right answers on your own mend one.`;
   } else if (landNew) {
     main = go(`🎁 Scout report: ${cur.region.emoji} ${cur.region.name}`, () => day.openChest(chest.pack, chest.region), "scoutbtn");
     sub = `A new land! First a quick look at what's coming up in ${cur.region.name}, so the lessons (and class) make more sense.`;
@@ -249,6 +254,7 @@ function dawnScreen() {
   const back = h("button", { class: "chip icon", type: "button", "aria-label": "Back to the title", title: "Back", onclick: () => { sfx("click"); stage.flyTo(TITLE_VIEW, 1.4); setTimeout(() => (rig.autoSpin = 0.05), 1400); stopMusic(); setTimeout(() => playMusic("title"), 300); titleScreen(); } }, "◀");
   const card = h("div", { class: "dawn panel fade-in" },
     h("p", { class: "dsub" }, sub), main,
+    storm && storm.state === "warn" ? storms.warnLine(storm) : null,
     h("div", { class: "drow" },
       h("button", { class: "btn small blue", type: "button", onclick: () => { sfx("click"); rig.autoSpin = 0; stage.flyTo(BUILD_VIEW, 1.2); buildScreen(); } }, "🔨 Build"),
       h("button", { class: "btn small plain rpbtn", type: "button", onclick: () => { sfx("click"); report.openReport(); } }, "📊 Report")));
