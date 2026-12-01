@@ -342,7 +342,8 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
   function complete(key) {
     const nb = prog.checkBadges(); save.commit(); sfx("star"); onChange && onChange(); paintHead(key, "done");
     const i = prog.road.findIndex(n => n.t === "level" && n.key === key); const nxt = prog.road.slice(i + 1).find(n => n.t !== "chest");
-    const unlockTxt = !nxt ? "" : nxt.t === "level" ? `🔓 ${prog.dayName(nxt.key)}: ${prog.topic(nxt.key).t.short} is unlocked!` : nxt.t === "lord" ? `👹 ${cap(nxt.region.lord.name)} is gathering his army…` : "🐉 The Final Castle is open!";
+    const unlockTxt = prog.needWrite(key) ? "👑 Last step: send the King your report about today. Then " + (nxt && nxt.t === "level" ? `${prog.dayName(nxt.key)} opens.` : "the next part of the quest opens.")
+      : !nxt ? "" : nxt.t === "level" ? `🔓 ${prog.dayName(nxt.key)}: ${prog.topic(nxt.key).t.short} is unlocked!` : nxt.t === "lord" ? `👹 ${cap(nxt.region.lord.name)} is gathering his army…` : "🐉 The Final Castle is open!";
     const land = onLand ? onLand() : null;
     const lootRow = h("div", { class: "lootsum" }, ...Object.entries(ctx ? ctx.loot : {}).map(([m, n]) => h("span", { class: "lm" }, m.startsWith("plan:") ? "📜 " + PIECES[m.slice(5)].name + (n > 1 ? " ×" + n : "") : MATS[m].icon + " " + n)));
     const st = save.status();

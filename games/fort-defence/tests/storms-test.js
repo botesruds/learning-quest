@@ -35,13 +35,15 @@ const ANSWER=`(function(spec, root, wrong){
  const shot=async n=>{ if(SHOTS){ await p.waitForTimeout(1200); await p.screenshot({path:SHOTS+n+'.png'}); } };
  const go=async()=>{ await p.goto('http://localhost:8854/games/fort-defence/?practice'+GFX); await p.waitForSelector('.logo',{timeout:30000}); };
  const toDawn=async()=>{ await p.evaluate(()=>document.querySelector('.btn.pulse').click()); await p.waitForSelector('.dawn'); };
- const line=()=>p.evaluate(()=>{ const l=document.querySelector('.dawn .vgrew'); return l?l.className+' | '+l.textContent:''; });
+ const line=()=>p.evaluate(()=>{ const l=document.querySelector('.dawn .vgrew')||document.querySelector('.dawn .stormbtn')||document.querySelector('.dawn .tarpbtn'); return l?l.className+' | '+l.textContent+' | '+((document.querySelector('.dawn .dsub')||{}).textContent||''):''; });
  const dateAgo=n=>{ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); };
  await go(); await p.evaluate(()=>{ __fd.save.resetPractice(); }); await go(); await toDawn();
+ const noPatrol=()=>p.evaluate(()=>{ __fd.patrol.skipPatrol(); });   // the patrol would come first on the new dawn path
+ await noPatrol();
 
  log('1. new save (Camp)');
  await p.evaluate(()=>{ const S=__fd.save.state; S.days=[]; __fd.dawnScreen(); });
- check(!/vstorm|vwarn/.test(await line()),'no storm or warning in the Camp era');
+ check(!/stormbtn|vwarn/.test(await line()),'no storm or warning in the Camp era');
  check(await p.evaluate(()=>__fd.storms.status())===null,'status: nothing');
 
  log('2. Village era: the schedule');
@@ -54,25 +56,25 @@ const ANSWER=`(function(spec, root, wrong){
  let s=await p.evaluate(()=>__fd.save.state.storm);
  check(s&&s.from===new Date().toISOString().slice(0,10)&&!s.pending,'first Village visit only starts the count');
  await p.evaluate(([a])=>{ const S=__fd.save.state; S.storm.from=a; S.days=[]; __fd.dawnScreen(); },[dateAgo(5)]);
- check(!/vstorm|vwarn/.test(await line()),'1 play day since: nothing yet');
+ check(!/stormbtn|vwarn/.test(await line()),'1 play day since: nothing yet');
  await p.evaluate(([a,b1])=>{ const S=__fd.save.state; S.storm.from=a; S.days=[b1]; __fd.dawnScreen(); },[dateAgo(5),dateAgo(2)]);
  const warn=await line(); check(/vwarn/.test(warn)&&/weather-watcher/.test(warn)&&/next time you play/.test(warn),'2 play days: the warning: '+warn.slice(0,120));
  await shot('storm-warning');
  // a demon lord waiting: no storm
  await p.evaluate(([a,b1,b2])=>{ const S=__fd.save.state; S.storm.from=a; S.days=[b1,b2]; S._lv10=S.lv['10']; S.lv['10']={stars:3,train:true}; for(let i=11;i<=13;i++) S.lv[String(i)]={stars:3,train:true}; __fd.dawnScreen(); },[dateAgo(5),dateAgo(3),dateAgo(2)]);
  const cur=await p.evaluate(()=>__fd.prog.currentNode().t);
- check(cur!=='lord'||!/vstorm/.test(await line()),'no storm while a demon lord waits (current: '+cur+')');
+ check(cur!=='lord'||!/stormbtn/.test(await line()),'no storm while a demon lord waits (current: '+cur+')');
  check(await p.evaluate(()=>!__fd.save.state.storm.pending)||cur!=='lord','nothing saved while a lord waits');
  await p.evaluate(()=>{ const S=__fd.save.state; S.lv['10']=S._lv10; delete S._lv10; for(let i=11;i<=14;i++) delete S.lv[String(i)]; __fd.save.commit(); __fd.dawnScreen(); });
- const storm=await line(); check(/vstorm/.test(storm)&&/thunderstorm/i.test(storm)&&/Face it/.test(storm),'3 play days: a storm waits: '+storm.slice(0,90));
+ const storm=await line(); check(/stormbtn/.test(storm)&&/storm is coming/i.test(storm)&&/defend your valley/.test(storm),'3 play days: a storm waits: '+storm.slice(0,90));
  check(await p.evaluate(()=>__fd.save.state.storm.pending.kind)==='storm','pending storm saved');
  await shot('storm-dawn');
- await go(); await toDawn();
- check(/vstorm/.test(await line()),'still waiting after a reload (ignoring it does nothing)');
+ await go(); await toDawn(); await noPatrol(); await p.evaluate(()=>__fd.dawnScreen());
+ check(/stormbtn/.test(await line()),'still waiting after a reload (ignoring it does nothing)');
 
  log('3. face it: 5 right, 3 missed');
  const gold0=await p.evaluate(()=>__fd.save.state.gold);
- await p.evaluate(()=>document.querySelector('.dawn .vstorm .btn').click());
+ await p.evaluate(()=>document.querySelector('.dawn .stormbtn').click());
  await p.waitForSelector('.vstormcard',{timeout:30000});
  check(/Defend your valley/.test(await p.locator('.vstormcard').textContent()),'intro card');
  check(await p.evaluate(()=>!__fd.valley.stage.paused&&__fd.stage.paused),'valley showing, fort paused');
@@ -136,12 +138,12 @@ const ANSWER=`(function(spec, root, wrong){
  check(!(await p.evaluate(k=>!!__fd.save.state.storm.tarps[k],k0)),'2 right on his own takes the tarp off');
  await p.evaluate(()=>__fd.valley.close());
  await p.waitForSelector('.dawn');
- const tl=await line(); check(/vtarp/.test(tl)&&new RegExp((missed.length-1)+' roof').test(tl),'fort screen: '+tl.slice(0,80));
+ const tl=await line(); check(/tarpbtn/.test(tl)&&new RegExp((missed.length-1)+' roof').test(tl),'fort screen: '+tl.slice(0,80));
 
  log('5. a second storm, all right');
  await p.evaluate(()=>{ const S=__fd.save.state.storm; S.pending={kind:'flood',at:new Date().toISOString().slice(0,10)}; __fd.save.commit(); __fd.dawnScreen(); });
  check(/flood/.test(await line()),'flood waiting');
- await p.evaluate(()=>document.querySelector('.dawn .vstorm .btn').click()); await p.waitForSelector('.vstormcard',{timeout:30000});
+ await p.evaluate(()=>document.querySelector('.dawn .stormbtn').click()); await p.waitForSelector('.vstormcard',{timeout:30000});
  await p.evaluate(()=>[...document.querySelectorAll('.vstormcard .btn.primary')].pop().click());
  for(let i=0;i<8;i++){
    await p.waitForFunction(()=>window.__fdq&&window.__fdq.type==='pick'&&document.querySelector('.vstormcard .ideas'),null,{timeout:20000});
@@ -171,7 +173,7 @@ const ANSWER=`(function(spec, root, wrong){
  await p.evaluate(()=>{ const sec=[...document.querySelectorAll('.pc-region')].find(s=>/Valley storms/.test(s.textContent)); sec.querySelector('input[value="0"]').click(); });
  s=await p.evaluate(()=>__fd.save.state.storm); check(s.every===0&&!s.pending,'off clears the waiting storm');
  await p.evaluate(()=>{ __fd.day.close(); __fd.dawnScreen(); });
- check(!/vstorm|vwarn/.test(await line()),'no storm line when off');
+ check(!/stormbtn|vwarn/.test(await line()),'no storm line when off');
 
  log('ERRORS '+(errs.length?errs.join('\n'):'none')); if(errs.length) fails++;
  log(fails?`${fails} FAILED`:'ALL PASSED');
