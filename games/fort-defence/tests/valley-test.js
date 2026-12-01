@@ -18,9 +18,10 @@ const log=(...a)=>console.log(...a); let fails=0; const check=(ok,msg)=>{ log((o
  await go(); await p.evaluate(()=>{ __fd.save.resetPractice(); }); await go();
  await p.evaluate(()=>document.querySelector('.btn.pulse').click()); await p.waitForSelector('.dawn .go-day');
  log('1. new save');
- check(await p.locator('.dawn .valleybtn').count()===1,'dawn has a Valley button');
+ const more=async()=>{ await p.evaluate(()=>document.querySelector('.dawn .rpbtn').click()); await p.waitForSelector('.rp-more'); };   // the Valley button moved to the Report's "More places"
+ await more(); check(await p.locator('.rp-more .valleybtn').count()===1,'More places has a Valley button');
  check(await p.locator('.dawn .vgrew').count()===0,'no "valley grew" line before anything is mastered');
- await p.evaluate(()=>document.querySelector('.dawn .valleybtn').click()); await p.waitForSelector('.vnamebox');
+ await p.evaluate(()=>document.querySelector('.rp-more .valleybtn').click()); await p.waitForSelector('.vnamebox');
  check(await p.evaluate(()=>__fd.stage.paused),'the fort stage pauses while the valley is open');
  const nm=await p.inputValue('.vnamebox input'); check(nm==='My Valley','name box suggests "'+nm+'"');
  await p.fill('.vnamebox input','Oakhollow'); await p.click('.vnamebox .btn:not(.plain)');
@@ -40,9 +41,8 @@ const log=(...a)=>console.log(...a); let fails=0; const check=(ok,msg)=>{ log((o
    S.bosses['1']={won:true,best:8}; for(let i=1;i<=3;i++){ S.lv['sci2:'+i]={stars:3,train:true}; S.learnDone['sci2:'+i]=true; }
    S.lv['10']={stars:1,train:false}; S.lib=S.lib||{fl:{},rd:{}}; S.lib.fl.predict={stars:3,lesson:true}; S.repair['3']=true; __fd.save.commit(); __fd.dawnScreen();
    return JSON.stringify({lv:S.lv,b:S.bosses,r:S.repair,g:S.gold,m:S.mats,lib:S.lib}); });
- const grew=await p.locator('.dawn .vgrew').textContent().catch(()=>''); check(/14 new buildings/.test(grew),'dawn: '+grew);
- check(await p.locator('.dawn .valleybtn .dot').count()===1,'Valley button has a dot');
- await p.evaluate(()=>document.querySelector('.dawn .vgrew .btn').click()); await p.waitForSelector('.vbar');
+ const grew=await p.evaluate(()=>__fd.valley.news().n); check(grew===14,'valley news (shown after a day now, not at dawn): '+grew);
+ await more(); await p.evaluate(()=>document.querySelector('.rp-more .valleybtn').click()); await p.waitForSelector('.vbar');
  await p.waitForSelector('.vcaption'); const cap=await p.locator('.vcaption').textContent(); check(/Your valley grew!|grew into a Village/.test(cap),'caption: '+cap);
  await shot('valley-village');
  st=await p.evaluate(()=>{ const m=__fd.valley.model(); const built=__fd.valley.pickables.filter(o=>o.userData.item&&o.userData.item.done);
@@ -62,13 +62,13 @@ const log=(...a)=>console.log(...a); let fails=0; const check=(ok,msg)=>{ log((o
  const after=await p.evaluate(()=>{ const S=__fd.save.state; return JSON.stringify({lv:S.lv,b:S.bosses,r:S.repair,g:S.gold,m:S.mats,lib:S.lib}); });
  check(before===after,'progress, gold and materials unchanged by the valley');
  await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForSelector('.dawn .go-day');
- check(await p.locator('.dawn .vgrew').count()===0&&await p.locator('.dawn .valleybtn .dot').count()===0,'after the visit, nothing new at dawn');
+ check(await p.evaluate(()=>__fd.valley.news().n)===0,'after the visit, nothing new');
 
  log('3. everything mastered');
  await p.evaluate(()=>{ const S=__fd.save.state; for(let i=1;i<=22;i++){ S.lv[String(i)]={stars:3,train:true}; S.learnDone[String(i)]=true; } for(let i=1;i<=13;i++){ S.lv['sci2:'+i]={stars:3,train:true}; S.learnDone['sci2:'+i]=true; }
    ['1','2','3','final','sci2:1','sci2:2','sci2:3','sci2:final'].forEach(k=>S.bosses[k]={won:true,best:9}); S.repair={};
    S.lib.fl={}; ['predict','clarify','question','evidence','summarise','infer'].forEach(k=>S.lib.fl[k]={stars:3,lesson:true}); S.wr=S.wr||{fl:{},rp:{},desk:[]}; ['bbs','think','command','pe','el','plan'].forEach(k=>S.wr.fl[k]={stars:3,lesson:true}); __fd.save.commit(); __fd.dawnScreen(); });
- await p.evaluate(()=>document.querySelector('.dawn .valleybtn').click()); await p.waitForSelector('.vbar'); await p.waitForTimeout(800);
+ await more(); await p.evaluate(()=>document.querySelector('.rp-more .valleybtn').click()); await p.waitForSelector('.vbar'); await p.waitForTimeout(800);
  st=await p.evaluate(()=>({ m:__fd.valley.model(), bar:document.querySelector('.vbar').textContent, meshes:(()=>{ let n=0; __fd.valley.stage.scene.traverse(o=>{ if(o.isMesh) n++; }); return n; })() }));
  check(st.m.era===4&&st.m.done===55&&st.m.total===55,'Great City, 55 of 55');
  check(/Every era reached/.test(st.bar),'bar: '+st.bar.replace(/\s+/g,' ')); log('     meshes in the valley:', st.meshes);
