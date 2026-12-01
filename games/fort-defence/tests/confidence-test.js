@@ -1,10 +1,9 @@
 // Confidence check and command-word runes (science track, practice save):
 // 1. 30 builds of the Muscle Mountain lord: exactly one command-word rune each, never first, same number of runes as before
 //    (it replaces a quick question); the final boss has none.
-// 2. A real Day 10 night: before each rune he taps sure / think so / guessing, the answers dim until he does, the note under
-//    the answer matches (sure + wrong = "surprise"), and the tap is saved with the answer (hist, and the card log for patrol runes).
+// 2. A real Day 10 night: no confidence tap on the runes any more (engagement update 5, choice D: the tap lives on patrol cards).
 // 3. A real Muscle Mountain fight: a wrong command-word rune never marks a day for repair.
-// 4. The daily patrol: a guessed right answer is saved as "helped" with conf "guess" and says it won't move up a box.
+// 4. The daily patrol: the tap comes first (answers wait for it); a guessed right answer is saved as "helped" with conf "guess" and says it won't move up a box.
 const path=require('path');
 const {chromium}=require('playwright');const {serve}=require('./mock');
 const ARGS={args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']};
@@ -61,7 +60,7 @@ const ANSWER=`(function(spec, root, wrong){
 
  // 2. a real Day 10 night
  await p.evaluate(()=>{ __fd.night.timeScale=14; __fd.startNight('sci2:10'); }); await p.waitForFunction(()=>__fd.night.running,null,{timeout:60000});
- const auto={b:[['sure',true],['guess',false],['think',false],['guess',true]],o:[['sure',false],[null,false],['think',false]],bi:0,oi:0};
+ const auto={b:[[null,true],[null,false]],o:[[null,false]],bi:0,oi:0};   // no tap on night runes
  const n=await p.evaluate(()=>__fd.night.state.runes.length); const seen=[];
  for(let r=0;r<n;r++){ await p.waitForFunction(()=>document.querySelector('.runebtn.ready'),null,{timeout:150000,polling:300}).catch(async e=>{ log('   STUCK', JSON.stringify(await p.evaluate(()=>{ const N=__fd.night.state; return { card:!!document.querySelector('.runecard'), btns:[...document.querySelectorAll('.runecard button')].map(b=>b.textContent+(b.classList.contains('hide')?'(hidden)':'')), seg:N&&N.seg, frozen:N&&N.frozen, ready:N&&N.runeReady, done:N&&N.runeDone, demons:N&&N.demons.length, time:N&&N.time, running:__fd.night.running }; }))); await p.screenshot({path:'conf-stuck.png'}); throw e; });
    await p.evaluate(()=>document.querySelector('.runebtn.ready').click()); await p.waitForSelector('.runecard');
@@ -69,12 +68,12 @@ const ANSWER=`(function(spec, root, wrong){
    if(r===0) await p.screenshot({path:'conf-rune.png'}).catch(()=>{});
    await p.waitForFunction(()=>!document.querySelector('.runecard'),null,{timeout:10000}).catch(()=>{}); }
  seen.forEach(a=>log('   ', a.label, '| dimmed before tap:', a.dim, '| after:', a.dimAfter, '|', a.note||'(no note)'));
- check(seen.filter(a=>!a.typed).every(a=>a.dim&&(a.label.includes('/')?!a.dimAfter:true)),'answers dim until the tap');
- check(seen.filter(a=>a.label.includes('✗/sure')).every(a=>/surprise/i.test(a.note)),'sure + wrong says surprise');
- check(seen.filter(a=>!a.typed&&!a.label.includes('/')).every(a=>!a.note),'no tap, no note');
+ check(seen.length>0&&seen.filter(a=>!a.typed).every(a=>!a.dim),'night runes: nothing waits for a tap');
+ check(seen.every(a=>!a.note),'no tap, no note');
+ check(await p.evaluate(()=>document.querySelectorAll('.runecard .conf-b').length)===0,'no confidence buttons on a rune');
  const saved=await p.evaluate(()=>{ const S=__fd.save.state; const h=Object.values(S.hist).flat().filter(x=>x.conf); const cl=Object.values(S.cards||{}).flatMap(c=>(c.log||[]).filter(l=>l.conf)); return { hist:h.length, kinds:[...new Set(h.map(x=>x.conf))], cardLogs:cl.map(l=>l.r+'/'+l.conf+(l.surprise?'/surprise':'')) }; });
  log('   saved with answers:', saved.hist, 'hist entries with a tap', JSON.stringify(saved.kinds), '| card logs:', saved.cardLogs.join(' ')||'(none)');
- check(saved.hist>=4,'confidence saved in hist');
+ check(saved.hist===0,'night answers are saved without a tap');
  await p.waitForFunction(()=>document.querySelector('.sheet .celebrate h1'),null,{timeout:120000,polling:500}).catch(()=>{});
 
  // 3. a real Muscle Mountain fight: answer the command rune wrong, everything else right
@@ -86,7 +85,7 @@ const ANSWER=`(function(spec, root, wrong){
    await p.evaluate(()=>document.querySelector('.runebtn.ready').click()); await p.waitForSelector('.runecard');
    const isCmd=await p.evaluate(()=>!!(window.__fdq&&window.__fdq.obj&&window.__fdq.obj.cmd));
    if(isCmd){ cmdWrongBefore=await p.evaluate(()=>__fd.night.state.wrong.size); await p.screenshot({path:'conf-command.png'}).catch(()=>{}); }
-   const a=await answerRune(isCmd,'think'); siegeSeen.push(a.label);
+   const a=await answerRune(isCmd,null); siegeSeen.push(a.label);   // no confidence tap on runes (Release 2)
    if(isCmd) cmdWrongAfter=await p.evaluate(()=>__fd.night.state.wrong.size);
    await p.waitForFunction(()=>!document.querySelector('.runecard'),null,{timeout:10000}).catch(()=>{}); }
  await p.waitForFunction(()=>document.querySelector('.sheet .celebrate h1'),null,{timeout:120000,polling:500}).catch(()=>{});
@@ -99,10 +98,11 @@ const ANSWER=`(function(spec, root, wrong){
  const due=await p.evaluate(()=>{ const S=__fd.save.state, C=S.cards||{}, t=__fd.cards.today(); const want=Object.keys(C).filter(id=>/\|g\d+$/.test(id)).slice(0,3);
    Object.keys(C).forEach(id=>{ C[id].due=want.includes(id)?t:'2099-01-01'; }); delete S.patrol; __fd.save.commit(); __fd.dawnScreen(); return want; });
  await p.waitForSelector('.dawn .go-day'); const goText=await p.locator('.go-day').textContent();
- let patrolNote='', patrolLog=null;
+ let patrolNote='', patrolLog=null, mustSeen=false;
  if(/Patrol/i.test(goText)){ await p.click('.go-day'); await p.waitForTimeout(800);
    for(let k=0;k<3;k++){ const Q=await p.evaluate(()=>window.__fdq); if(Q && Q.type==='pick'){ await p.evaluate(k=>document.querySelector('.sheet .ideas button[data-k="'+k+'"]')?.click(),Q.obj.ans); await p.evaluate(()=>[...document.querySelectorAll('.sheet button.btn.primary:not(.hide)')].pop()?.click()); await p.waitForTimeout(300); } }
    const Q=await p.evaluate(()=>window.__fdq); const has=await p.locator('.sheet .conf-b[data-conf="guess"]').count();
+   if(has){ mustSeen=await p.locator('.sheet .conf.must').count()>0; }
    if(has){ await p.locator('.sheet .conf-b[data-conf="guess"]').first().click();
      if(Q.type==='own'){ await p.evaluate(([src,spec])=>{ const f=eval(src); f(spec,document.querySelector('.sheet'),false); },[ANSWER,Q.obj.final.a]); }
      else if(Q.obj && Q.obj.c){ const i=Q.obj.a; const want=Q.obj.c[i]; await p.evaluate(w=>[...document.querySelectorAll('.sheet .opts button')].find(b=>b.textContent===w).click(), want); }
@@ -110,6 +110,7 @@ const ANSWER=`(function(spec, root, wrong){
      patrolNote=await p.evaluate(()=>{ const n=document.querySelector('.sheet .confnote'); return n?n.textContent:''; });
      patrolLog=await p.evaluate(()=>{ const all=Object.values(__fd.save.state.cards).map(c=>(c.log||[]).slice(-1)[0]).filter(l=>l&&l.conf); return all.map(l=>l.r+'/'+l.conf); }); } }
  log('4 patrol:', goText.trim(), '| note:', patrolNote||'(none)', '| card log:', JSON.stringify(patrolLog));
+ check(mustSeen,'patrol card asks for the tap first');
  check(/won't move up/.test(patrolNote) && patrolLog && patrolLog.includes('helped/guess'),'patrol guess saved as helped');
  // reload keeps the taps
  await p.reload(); await p.waitForSelector('.logo',{timeout:30000});

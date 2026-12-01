@@ -77,6 +77,7 @@
     async family(){ return call("fl_dev_family","fl_family",{}); },
     async load(game){ return call("fl_dev_load","fl_load",{p_player:player,p_game:game}); },
     async save(game,state,updated,keepalive){ return call("fl_dev_save","fl_save",{p_player:player,p_game:game,p_state:state,p_updated:Math.round(updated||0)},keepalive); },
+    async log(game,events,keepalive){ return call("fl_dev_log","fl_log",{p_player:player,p_game:game,p_events:events},keepalive); },   // the activity log (supabase/20261201_activity_log.sql)
     async addPlayer(nick,avatar){ return call("fl_dev_add_player","fl_add_player",{p_nickname:nick,p_avatar:avatar||"🦊"}); },
     // pairing
     async pairCode(){ return call("fl_dev_pair_start","fl_pair_start",{}); },

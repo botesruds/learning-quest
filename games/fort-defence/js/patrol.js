@@ -67,7 +67,7 @@ export function createPatrol({ save, prog, cards, day, toast, onLeave }) {
       const nx = () => { const m = moves[id]; i++; save_(); if (!retry && m && m.k === "wrong") reteach(d, next); else next(); };
       if (v.type === "own") { peek("own", v.q); card = QuestionCard(v.q, "own", done, nx); }
       else { peek("uq", v.u); card = UnderstandCard(v.u, done, nx, { nextLabel: "Next ▸", label: d.kind === "why" ? "🛡️ Why does it work?" : undefined }); }
-      cf = attachConfidence(card);
+      cf = attachConfidence(card, true);   // required on patrol cards (one tap before answering)
       k.set(h("div", { class: "stack" }, intro ? k.mission(intro) : null, progEl, head, card));
     }
     function pickIdea(id, d, head, then) {

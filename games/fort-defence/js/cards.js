@@ -17,7 +17,7 @@ export const METALS = [
   { n: "Forge", e: "🔥", c: "forge" }, { n: "Bronze", e: "🥉", c: "bronze" }, { n: "Iron", e: "⚙️", c: "iron" }, { n: "Steel", e: "🔩", c: "steel" },
   { n: "Silver", e: "🥈", c: "silver" }, { n: "Gold", e: "🥇", c: "gold" }, { n: "Legendary", e: "🌟", c: "legend" },
 ];
-export const CAP = 8, MAX_STRUGGLING = 2;
+export const CAP = 8, MAX_STRUGGLING = 2, MAX_NEW = 3;   // at most 3 never-reviewed cards join a patrol each day
 const KIND_NAME = { skill: "Sword", why: "Shield", uq: "Bow" }, KIND_ICON = { skill: "⚔️", why: "🛡️", uq: "🏹" };
 
 /* local calendar dates (Oliver's own day, not UTC) */
@@ -101,8 +101,17 @@ export function createCards(getS, commit, prog) {
   /* today's patrol: at most CAP cards, at most MAX_STRUGGLING struggling ones, and never two from the same day side by side */
   function pickPatrol() {
     const out = []; let hard = 0;
-    for (const id of dueList()) { if (out.length >= CAP) break; const s = struggling(C()[id]); if (s && hard >= MAX_STRUGGLING) continue; if (s) hard++; out.push(id); }
+    let fresh = 0;
+    for (const id of dueList()) { if (out.length >= CAP) break; const c = C()[id], s = struggling(c), nw = !c.n; if (s && hard >= MAX_STRUGGLING) continue; if (nw && fresh >= MAX_NEW) continue; if (s) hard++; if (nw) fresh++; out.push(id); }
     return spread(out);
+  }
+  /* after a break the due pile can be bigger than a patrol: what didn't fit today is spread over the next days so
+     no day has more than CAP due. Only the review date moves; a card's box changes only when he answers it. */
+  function respread(picked) {
+    const t0 = today(), left = dueList().filter(id => !picked.includes(id)); if (!left.length) return 0;
+    const load = {}; Object.values(C()).forEach(c => { if (c.due > t0) load[c.due] = (load[c.due] || 0) + 1; });
+    let d = 1; left.forEach(id => { while ((load[addDays(t0, d)] || 0) >= CAP) d++; const k = addDays(t0, d); C()[id].due = k; load[k] = (load[k] || 0) + 1; });
+    return left.length;
   }
   function spread(ids) {
     const left = ids.slice(), res = [];
@@ -113,7 +122,7 @@ export function createCards(getS, commit, prog) {
   function patrol() {
     const t0 = today(), P = S().patrol;
     if (P && P.d === t0) return P;
-    const ids = pickPatrol();
+    const ids = pickPatrol(); respread(ids);
     S().patrol = { d: t0, ids, i: 0, again: [], res: {}, fin: !ids.length, skip: false }; commit();
     return S().patrol;
   }
@@ -143,5 +152,5 @@ export function createCards(getS, commit, prog) {
   /* the next 7 days of reviews (anything overdue counts as today) */
   function week() { const t0 = today(); return Array.from({ length: 7 }, (_, i) => { const d = addDays(t0, i); return { d, n: Object.values(C()).filter(c => i ? c.due === d : c.due <= d).length }; }); }
 
-  return { cat, byTopic, def, rec, cardsOf, nameOf, iconOf, ensure, seed, answer, dueList, pickPatrol, patrol, patrolWaiting, nightPicks, idea, struggling, minBox, avgBox, week, today, daysBetween };
+  return { respread, cat, byTopic, def, rec, cardsOf, nameOf, iconOf, ensure, seed, answer, dueList, pickPatrol, patrol, patrolWaiting, nightPicks, idea, struggling, minBox, avgBox, week, today, daysBetween };
 }

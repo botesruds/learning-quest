@@ -61,7 +61,7 @@ const log=(...a)=>console.log(...a); let fails=0; const ok=(c,m)=>{ if(!c){ fail
  ok(await p.evaluate(()=>!!document.querySelector('.sheet .explain')),'a cracked-wall repair asks him to explain it back');
  for(let t=0;t<2;t++){ await p.fill('.sheet textarea.exin','I am not really sure about it'); await p.click('.sheet .explain button.btn.primary'); await p.waitForTimeout(300); }
  const miss6=await p.evaluate(()=>document.querySelector('.sheet .explain').textContent); log('6 a miss:', miss6.slice(-160));
- ok(/strong answer/.test(miss6),'a miss shows a strong answer');
+ ok(/strong answer|coach is away/.test(miss6)&&/A model answer|strong answer/.test(miss6),'a miss shows a strong answer (Release 2: with the coach away it counts and goes to the Writing desk, still showing the model answer)');
  await p.evaluate(()=>[...document.querySelectorAll('.sheet .bigbtn')].find(b=>/Carry on/.test(b.textContent)).click()); await p.waitForTimeout(300);
  ok(await p.evaluate(()=>/Crack fixed/.test(document.querySelector('.sheet').textContent)),'and he still carries on to "Crack fixed!"');
  // 7 not again within 3 days

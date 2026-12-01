@@ -114,6 +114,8 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
     else if (ph === "challenge") challenge(key, o.replay);
     else if (ph === "brain") nightPrompt(key);
     else if (ph === "read") readStep(key);
+    else if (ph === "explain") explainStep(key);
+    else if (ph === "riddle") riddleStep(key);
     else if (ph === "write") writeStep(key);
     else if (ph === "invest") invest(key);
     else if (ph === "exp") expedition(key);
@@ -214,6 +216,36 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
     if (aw) set(h("div", { class: "stack" }, mission("🔧 This is a weak spot. First, a different way to see it."), aw)); else { set(wrap); next(); }
   }
 
+  /* ---------- the third star's understanding steps (engagement update 3) ---------- */
+  /* won the night: the third star, or the step that still stands between him and it */
+  function starOrOwe(key, exMissed) {
+    const c = S().checks[key] || (S().checks[key] = {});
+    if (exMissed) { c.owe = "explain"; save.commit(); return "explain"; }
+    if (prog.needRiddle(key)) { c.owe = "riddle"; save.commit(); return "riddle"; }
+    delete c.owe; save.commit(); return null;
+  }
+  function award(key) { const c = S().checks[key]; if (c) delete c.owe; prog.giveStars(key, 3); complete(key); }
+  function explainStep(key, fails = 0) {
+    const tp = prog.topic(key), E = tp.pack.think && tp.pack.think.explain && tp.pack.think.explain[tp.t.id];
+    if (!E) { const o = starOrOwe(key, false); return o ? open(key, { ph: o }) : award(key); }
+    const wrap = h("div", { class: "stack" }, mission("🧠 Last step for the third star: explain it in your own words. Your 🧠 Brain check was strong, but the third star needs the WHY."));
+    const nx = h("div");
+    wrap.append(ExplainCard(E, save, res => {
+      prog.record(key, res === "right" ? "own" : "wrong");
+      if (res === "right") { const o = starOrOwe(key, false); if (!o) prog.giveStars(key, 3);   // the star is his the moment it's earned
+        nx.replaceChildren(bigbtn(o ? "Next: one riddle ▸" : "⭐ Claim the third star", () => o ? open(key, { ph: o }) : award(key))); }
+      else nx.replaceChildren(bigbtn("📜 Read the briefing again", () => open(key, { ph: "learn", i: 0, back: "explain" }), "plain"), bigbtn("✍️ Try again", () => explainStep(key, fails + 1)));
+    }, { label: "✍️ Explain it", key, noModel: fails < 2 }), nx);
+    set(wrap); peek("explain", E);
+  }
+  function riddleStep(key) {
+    riddle(key, () => {
+      if (!prog.needRiddle(key)) { const c = S().checks[key]; if (c) delete c.owe; return award(key); }
+      set(celebrate(h("div", { class: "bigstars" }, "💎"), h("h2", {}, "Not yet. Try another riddle!"), h("p", {}, "Read the reason above carefully: it's the key to the next one."),
+        bigbtn("💎 Another riddle", () => riddleStep(key)), linkbtn("Stop here for today", () => close("stop"))));
+    }, "💎 Last step for the third star: get one riddle right. It shows you understand WHY.");
+  }
+
   /* ---------- the day's reading and writing (science) ---------- */
   function readStep(key) {
     if (!libraryRef) return close("next");
@@ -303,7 +335,20 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
   function morning(r) {
     if (r.siege) return siegeMorning(r);
     const key = r.key, tp = prog.topic(key); if (!sheet) mountSheet(); ctx = { key, loot: {} };
-    let up = 0, nb = [], land = null, unlockTxt = "";
+    let up = 0, nb = [], land = null, unlockTxt = "", owe = null;
+    if (r.passed) owe = starOrOwe(key, r.exMissed);
+    if (owe) {
+      paintHead(key, "brain");
+      head([h("div", { class: "row", style: "justify-content:space-between;align-items:flex-start" }, h("div", {}, h("div", { class: "eyebrow" }, `☀️ Morning · ${prog.dayName(key)}`), h("h2", {}, tp.t.title)), closeBtn()), lootbar]);
+      onChange && onChange(); paintLoot();
+      set(celebrate(h("div", { class: "bigstars" }, "🌅"), h("h1", {}, "You survived the night!"),
+        h("div", { class: "nightstats" }, h("span", { class: "lm" }, `👾 ${r.kills} defeated`), h("span", { class: "lm" }, `🧠 Brain check ${r.brain.right} of ${r.brain.total}`), r.gold ? h("span", { class: "lm" }, `🪙 +${r.gold}`) : null),
+        h("p", {}, owe === "explain" ? "Your Brain check passed, but the ✍️ Explain it rune didn't. The third star needs you to explain WHY in your own words. One more go:" : "Your Brain check passed! One last thing for the third star: get one 💎 riddle right, to show you understand WHY."),
+        r.cracks.length ? h("p", { class: "cracknews" }, `💜 ${r.cracks.length} weak spot${r.cracks.length > 1 ? "s" : ""} cracked.`) : null,
+        bigbtn(owe === "explain" ? "✍️ Explain it again" : "💎 Answer a riddle", () => open(key, { ph: owe })),
+        linkbtn("Stop here for today", () => close("stop"))));
+      sfx("rooster"); return;
+    }
     if (r.passed) {
       up = prog.giveStars(key, 3); nb = prog.checkBadges(); land = onLand ? onLand() : null;
       const i = prog.road.findIndex(n => n.t === "level" && n.key === key); const nxt = prog.road.slice(i + 1).find(n => n.t !== "chest");

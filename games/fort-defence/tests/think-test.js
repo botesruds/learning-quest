@@ -1,7 +1,7 @@
 // Thinking tasks play-test (?subject=science): the Day 1 lesson's fill-the-gap card (one miss), Sentence, Phrase, Word
 // (the "watch me first" lesson the first time, an expert sentence, a phrase by first and last word, a word, reasons,
 // the Word Vault), a fill-the-gap question typed once the day is mastered (with a spelling slip), Explain it (keyword
-// pass; a missing idea gets a hint; then the coach stand-in; coach away), the Map Room's four levels (a real drag,
+// pass; a missing idea gets a hint; then the coach stand-in; coach away counts as passed and goes to the Writing desk), the Map Room's four levels (a real drag,
 // a wrong drop, a card from another land, link words, a cross-link, his own map on the Writing desk), the parent
 // corner section, and that it all survives a reload. Practice save, fake database. `ipad` runs at iPad size.
 const path=require('path');

@@ -4,6 +4,7 @@
    - The next topic opens only when the one before has 3 stars (or the parent opened the region, or unlocked everything).
    - Demon-lord misses mark topics for repair; repairs come first, and every repair must pass before a rematch.
    Topic keys are the pack's keyPrefix + the topic id, so Algebra Quest's saves ("1".."23") carry straight over. */
+import { logAnswer } from "./log.js";
 import { PACKS, activePack } from "../packs/index.js";
 
 const BASE_BADGES = [
@@ -128,6 +129,8 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   function nextPhase(key) {
     const ph = basePhase(key);
     if (S().repair[key] || ph === "learn") return ph;
+    // the night was won but the third star waits for Explain it or one riddle right (js/day.js morning)
+    if (ph === "brain" && S().checks[key] && S().checks[key].owe) return S().checks[key].owe;
     if (needRead(key)) return "read";
     if (ph === "done" && needWrite(key)) return "write";
     return ph;
@@ -148,12 +151,16 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   const dayNo = key => { const tp = topic(key); if (!tp) return 0; if (tp.t.kind === "exp") return "🧭"; return tp.pack.topics.filter(t => t.kind !== "exam" && t.kind !== "exp").findIndex(t => t.id === tp.t.id) + 1; };
   const dayName = key => { const tp = topic(key); return tp && tp.t.kind === "exp" ? "Expedition" : "Day " + dayNo(key); };
 
+  /* the third star needs at least one "why" riddle right on that day, when the day has riddles */
+  const needRiddle = key => { const tp = topic(key); if (!tp || !((tp.pack.understanding || {})[tp.t.id] || []).length) return false; const u = S().uq[key]; return !(u && u.right >= 1); };
+
   /* ---- answers and streaks ---- */
   /* o.conf (optional): the confidence tap, "sure" | "think" | "guess", kept with the answer */
   function record(key, r, o) {
     key = String(key);
     const a = S().hist[key] || (S().hist[key] = []); a.push(o && o.conf ? { r, t: Date.now(), conf: o.conf } : { r, t: Date.now() }); if (a.length > 40) a.splice(0, a.length - 40);
     S().last[key] = Date.now();
+    try { const ph = /^(lib|wr):/.test(key) || !topic(key) ? undefined : nextPhase(key); logAnswer(key, r, o && o.src, { ph, conf: o && o.conf }); } catch (e) {}   // the activity log: which answer, where from
     const d = today(); if (!S().days.includes(d)) { S().days.push(d); if (S().days.length > 60) S().days.shift(); }
     commit();
   }
@@ -171,5 +178,5 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   }
 
   return { pack: pack0, finalKey, bossKey, road, regions, topics, topic, keyOf, regionOf, chestKey, lordKey, L, stars, mastered, masteredCount, totalStars, giveStars,
-    nodeDone, nodeOpen, lordReady, towerTodo, towerMigrate, pathMigrate, catchUp, isOld, needRead, needWrite, hasRead, hasWrite, readDone, writeDone, bossDays, currentNode, nextPhase, dayNo, dayName, record, streak, award, checkBadges, allBadges };
+    nodeDone, nodeOpen, lordReady, towerTodo, towerMigrate, pathMigrate, catchUp, isOld, needRiddle, needRead, needWrite, hasRead, hasWrite, readDone, writeDone, bossDays, currentNode, nextPhase, dayNo, dayName, record, streak, award, checkBadges, allBadges };
 }
