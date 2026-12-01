@@ -38,7 +38,7 @@ const ANSWER=`(function(spec, root, wrong){
    const clickOpt=t=>[...card.querySelectorAll('.opts button')].find(b=>b.innerHTML===t).click();
    if(u.k==='why'||u.k==='method') clickOpt(u.c[u.a]);
    else if(u.k==='mistake'){ card.querySelectorAll('.wline')[u.bad].click(); clickOpt(u.fixes[u.fix]); }
-   else { const tiles=[...card.querySelectorAll('.eqtiles button')]; let s=u.ans.replace(/-/g,'−').replace(/\\*/g,'×'); while(s.length){ const t=tiles.filter(b=>s.startsWith(b.textContent)).sort((a,b)=>b.textContent.length-a.textContent.length)[0]; if(!t) break; t.click(); s=s.slice(t.textContent.length); } [...card.querySelectorAll('button')].find(b=>b.textContent==='Check').click(); }
+   else { const tiles=[...card.querySelectorAll('.eqtiles button')]; let s=u.ans.replace(/-/g,'−').replace(/\*/g,'×'); while(s.length){ const t=tiles.filter(b=>s.startsWith(b.textContent)).sort((a,b)=>b.textContent.length-a.textContent.length)[0]; if(!t) break; t.click(); s=s.slice(t.textContent.length); } [...card.querySelectorAll('button')].find(b=>b.textContent==='Check').click(); }
  },u); await p.waitForTimeout(200); const v=await p.locator('.sheet .uq .verdict').last().textContent(); await nextQ(); return u.k+': '+v.slice(0,40); };
  const c0=await p.evaluate(()=>__fd.save.state.mats.crystal); log('4 riddle', await doRiddle(), 'crystal', c0,'->',await p.evaluate(()=>__fd.save.state.mats.crystal));
  await clickText('Start the Challenge');
