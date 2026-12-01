@@ -123,10 +123,15 @@ export function createLibrary({ save, prog, day, toast, onChange }) {
   /* ---------------- screens ---------------- */
   let K = null;   // the sheet helpers from the day screen
   const mount = title => { K = day.kit(); K.head([h("div", { class: "row", style: "justify-content:space-between;align-items:flex-start;gap:8px" }, h("div", { style: "min-width:0;flex:1" }, h("div", { class: "eyebrow" }, "📚 Library tower"), h("h2", {}, title)), K.closeBtn()), K.lootbar]); };
-  const backBtn = () => K.linkbtn("◂ Back to the Library", () => { sfx("click"); open(); });
+  /* on the daily path (js/main.js) a task returns to the path instead of the tower: ret is where "Carry on" goes */
+  let ret = null;
+  const carry = () => { const f = ret; ret = null; f && f(); };
+  const backBtn = () => ret ? K.bigbtn("Carry on ▸", () => { sfx("click"); carry(); }) : K.linkbtn("◂ Back to the Library", () => { sfx("click"); open(); });
+  const tower = btn => ret ? null : btn;   // a "next thing in the tower" button: hidden on the path
   const gift = (r, el) => { if (r === "own") K.grant(LOOT.own, el); else if (r === "help") K.grant(LOOT.help, el); else sfx("wrong"); };
 
   function open() {
+    ret = null;
     if (!has()) { toast("The Library opens with the science quest."); return; }
     mount("Reading like a scientist");
     const cur = curFloor(), un = unread();
@@ -171,7 +176,7 @@ export function createLibrary({ save, prog, day, toast, onChange }) {
       LearnView(s.lesson, i, j => lesson(s, j), () => { const f = F(s.k), first = !f.lesson; f.lesson = true; if (f.stars < 1) f.stars = 1; if (first) { S().gold += 20; sfx("star"); } save.commit(); onChange && onChange();
         K.set(K.celebrate(h("div", { class: "bigstars" }, "⭐"), h("h2", {}, `${s.icon} ${s.name}: learned!`), h("p", {}, "It's in your 🧰 toolkit now. Open it from any reading question."),
           h("div", { class: "toolkit" }, h("ol", {}, ...s.card.map(c => h("li", {}, c)))),
-          K.bigbtn(`${s.icon} Challenge: 3 right on your own`, () => challenge(s)), backBtn())); },
+          tower(K.bigbtn(`${s.icon} Challenge: 3 right on your own`, () => challenge(s))), backBtn())); },
         null, "Finish the lesson", (ok, tries, card) => { if (ok && !F(s.k).lesson) K.grant({ wood: 1 }, card); })));
   }
 
@@ -184,9 +189,9 @@ export function createLibrary({ save, prog, day, toast, onChange }) {
       const x = draw(s.k); let card; card = ReadCard(x.item, x.q, r => { prog.record("lib:" + s.k, r); if (r === "own") hits++; else misses++; gift(r, card); paint(); }, next); area.replaceChildren(card); };
     const win = () => { const f = F(s.k), up = f.stars < 2; if (up) { f.stars = 2; S().gold += 20; } save.commit(); sfx("star"); onChange && onChange();
       K.set(K.celebrate(h("div", { class: "bigstars" }, "⭐⭐"), h("h2", {}, up ? "Second star!" : "Challenge won!"), h("p", {}, "Last step for this floor: the mixed check. You'll pick which strategy each question needs."),
-        K.bigbtn("🧭 Mixed check", () => mixed(s)), backBtn())); };
+        tower(K.bigbtn("🧭 Mixed check", () => mixed(s))), backBtn())); };
     const lose = () => K.set(K.celebrate(h("div", { class: "bigstars" }, "📖"), h("h2", {}, "Not yet. Let's look at the lesson again!"), h("p", {}, "Read the Librarian's example, then try the Challenge again. Every reader practises."),
-      K.bigbtn("📖 Read the lesson", () => lesson(s)), K.bigbtn("Try again", () => challenge(s), "plain"), backBtn()));
+      tower(K.bigbtn("📖 Read the lesson", () => lesson(s))), tower(K.bigbtn("Try again", () => challenge(s), "plain")), backBtn()));
     K.set(h("div", { class: "stack" }, K.mission(`${s.icon} Use ${s.name.toLowerCase()} to get 3 right on your own. Right first time earns stone and iron.`), meter, area)); next();
   }
 
@@ -203,7 +208,7 @@ export function createLibrary({ save, prog, day, toast, onChange }) {
       const nx = STRATEGIES[s.n];
       K.set(K.celebrate(h("div", { class: "bigstars" }, pass ? "⭐⭐⭐" : "🧭"), h("h2", {}, pass ? `Floor ${s.n} mastered!` : `${right} of 4. 3 are needed.`),
         h("p", {}, pass ? (nx ? `🔓 Floor ${nx.n}: ${nx.icon} ${nx.name} is open!` : "🏆 You've mastered every floor of the Library!") : "Open the 🧰 toolkit when you're not sure, then try again."),
-        pass ? (nx ? K.bigbtn(`${nx.icon} Learn ${nx.name.toLowerCase()}`, () => lesson(nx)) : null) : K.bigbtn("🧭 Try the mixed check again", () => mixed(s)), backBtn())); };
+        tower(pass ? (nx ? K.bigbtn(`${nx.icon} Learn ${nx.name.toLowerCase()}`, () => lesson(nx)) : null) : K.bigbtn("🧭 Try the mixed check again", () => mixed(s))), backBtn())); };
     K.set(h("div", { class: "stack" }, K.mission(s.n > 1 ? "🧭 Mixed check: for each question, first pick the strategy it needs, then answer it. 3 of 4 answers right on your own wins the third star." : "🧭 Final check for this floor: 3 of 4 right on your own wins the third star."), progEl, area)); next();
   }
 
@@ -219,9 +224,21 @@ export function createLibrary({ save, prog, day, toast, onChange }) {
       if (first) S().gold += 20; save.commit(); onChange && onChange(); sfx("star");
       const more = unread()[0];
       K.set(K.celebrate(h("div", { class: "bigstars" }, own >= 3 ? "📜✨" : "📜"), h("h2", {}, `Dispatch read! ${own} of ${d.qs.length} on your own.`), h("p", {}, first ? "🪙 +20 gold for your first read." : "Great practice."),
-        more ? K.bigbtn(`📜 Next dispatch: ${prog.dayName(dkey(more))}`, () => readDispatch(more)) : null, backBtn())); };
+        tower(more ? K.bigbtn(`📜 Next dispatch: ${prog.dayName(dkey(more))}`, () => readDispatch(more)) : null), backBtn())); };
     K.set(h("div", { class: "stack" }, K.mission(`📜 A dispatch about Day ${no}. Read it (tap 🔊 to hear it, or tap an underlined word for its meaning), then answer the questions. Each question shows the strategy to use.`), progEl, area)); next();
   }
 
-  return { open, news, has, curFloor, fstars, unread, pool, ReadCard };
+  /* ---------------- the daily path ---------------- */
+  /* the dispatch for a day (or null), and whether it is read */
+  const dispatchOf = key => dispatches().find(d => dkey(d) === String(key)) || null;
+  const isRead = key => { const r = lib().rd[String(key)]; return !!(r && r.done); };
+  /* read one day's dispatch as a step of the path; then() runs after "Carry on" */
+  function runDispatch(key, then) { const d = dispatchOf(key); if (!d) return then && then(); ret = then || null; readDispatch(d); }
+  /* the next piece of floor work (one lesson, one Challenge or one mixed check), or null when every floor is mastered */
+  function floorStep() {
+    if (!has()) return null; const s = curFloor(); if (!s) return null;
+    const st = fstars(s.k), lab = !F(s.k).lesson ? `${s.icon} Library floor ${s.n}: learn to ${s.name.toLowerCase()}` : st < 2 ? `${s.icon} Library floor ${s.n}: Challenge` : `${s.icon} Library floor ${s.n}: mixed check`;
+    return { label: lab, go: then => { ret = then || null; if (!F(s.k).lesson) lesson(s); else if (st < 2) challenge(s); else mixed(s); } };
+  }
+  return { open, news, has, curFloor, fstars, unread, pool, ReadCard, dispatchOf, isRead, runDispatch, floorStep };
 }

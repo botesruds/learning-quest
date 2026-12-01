@@ -27,8 +27,9 @@ const ok=(c,m)=>{ if(!c){ fails++; console.log('   ✗ FAIL:',m); } };
  await p.goto('http://localhost:8851/games/fort-defence/?practice&lowgfx&subject=science'); await p.waitForSelector('.logo',{timeout:30000});
  await p.click('.btn.pulse'); await p.waitForSelector('.dawn .go-day');
  const sciBefore=await p.evaluate(()=>JSON.stringify(window.__fd.save.state.lv||{}));
- log('1 dawn scribe button:', await p.locator('.scribebtn').count(), '| dot:', await p.locator('.scribebtn .dot').count()); ok(await p.locator('.scribebtn').count()===1,'scribe button');
- await clickJS('.scribebtn'); await p.waitForSelector('.sheet .qregion');
+ await clickJS('.dawn .rpbtn'); await p.waitForSelector('.rp-more');   // the Scribe's Tower moved from the dawn screen to the Report's "More places"
+ log('1 More places scribe button:', await p.locator('.rp-more .scribebtn').count()); ok(await p.locator('.rp-more .scribebtn').count()===1,'scribe button');
+ await clickJS('.rp-more .scribebtn'); await p.waitForSelector('.sheet .qregion');
  log('2 tower opens. next:', await p.locator('.sheet .bigbtn').first().textContent(), '| floors:', (await p.locator('.sheet .qregion').first().locator('.qtile .nm').allTextContents()).join(', '));
  log('   reports locked:', await p.locator('.sheet .qregion').nth(1).locator('.qtile.locked').count(), 'of', await p.locator('.sheet .qregion').nth(1).locator('.qtile').count()); await shot('home');
  // floor 1 lesson

@@ -147,8 +147,12 @@ export function createReport({ save, prog, cards, day, patrol, toast }) {
     if (cells) parts.splice(1, 0, critStrip(pack, cells, o));
     if (cells && grown) parts.push(critGrown(pack, cells));
     if (grown) parts.splice(1, 0, ...grownCards(pack, R, days));
+    else {
+      parts.push(h("div", { class: "row", style: "gap:8px;justify-content:center;flex-wrap:wrap" }, h("button", { class: "btn", type: "button", onclick: () => { sfx("click"); patrol.openArmoury(); } }, "⚔️ My armoury")));
+      const more = morePlaces ? morePlaces() : [];
+      if (more.length) parts.push(h("section", { class: "card stack rp-more" }, h("h3", {}, "More places"), h("div", { class: "row", style: "gap:8px;flex-wrap:wrap" }, ...more)));
+    }
     if (grown) { const g = guessList(); if (g) parts.push(g); }
-    else parts.push(h("div", { class: "row", style: "gap:8px;justify-content:center;flex-wrap:wrap" }, h("button", { class: "btn", type: "button", onclick: () => { sfx("click"); patrol.openArmoury(); } }, "⚔️ My armoury")));
     k.set(h("div", { class: "stack rp" + (grown ? " grown" : "") }, ...parts));
     window.__fdr = { pack: pack.id, grown, lights: Object.fromEntries(days.map(x => [x.key, light(x)])), crit: cells ? Object.fromEntries(cells.map(x => [x.L, x.light + "|" + x.s])) : null };
   }
@@ -208,5 +212,6 @@ export function createReport({ save, prog, cards, day, patrol, toast }) {
     return [how, cov, st, week];
   }
 
-  return { openReport, rows, lightOf, openGrown: pack => openReport(pack || prog.pack, { grown: true }) };
+  let morePlaces = null;
+  return { setMore: fn => { morePlaces = fn; }, openReport, rows, lightOf, openGrown: pack => openReport(pack || prog.pack, { grown: true }) };
 }

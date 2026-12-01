@@ -19,7 +19,7 @@ const ANSWER=`(function(spec, root, wrong){
  await p.goto('http://localhost:8845/games/fort-defence/?practice&lowgfx'); await p.waitForSelector('.logo',{timeout:30000}); await p.click('.btn.pulse');
  await p.waitForSelector('.dawn .go-day'); log('1 dawn button:', await p.locator('.go-day').textContent());
  const mats0=await p.evaluate(()=>JSON.stringify(__fd.save.state.mats));
- await p.click('.go-day'); await p.waitForSelector('.daysheet');
+ await p.evaluate(()=>__fd.day.open('1')); await p.waitForSelector('.daysheet');   // a new land's first button is now its scout report (tested below)
  // ---- lesson ----
  const learn=await p.evaluate(()=>__fd.prog.topic('1').t.learn.map(c=>c.t==='try'?{choices:c.q.choices,ans:c.q.ans,a:c.q.a}:null));
  for(let i=0;i<learn.length;i++){ const c=learn[i]; const card=p.locator('.sheet .chunk');
@@ -52,7 +52,7 @@ const ANSWER=`(function(spec, root, wrong){
  await clickText('Build defences'); await p.waitForSelector('.tray .item'); log('7 build screen after the day:', await p.locator('.tray').count(), '| night button there:', await p.locator('button',{hasText:'Night falls'}).count());
  await p.click('[aria-label="Finish building"]'); await p.waitForSelector('.dawn .go-day'); log('8 dawn now says:', await p.locator('.go-day').textContent());
  // ---- quest map ----
- await p.click('text=📜 Quest map'); await p.waitForSelector('.qtile'); await p.screenshot({path:'st4-map.png'});
+ await p.evaluate(()=>__fd.day.openMap()); await p.waitForSelector('.qtile');   // the Quest map moved to the Report's "More places" await p.screenshot({path:'st4-map.png'});
  log('9 map tile 1:', await p.locator('.qtile').nth(1).textContent(), '| tile 6 locked:', await p.locator('.qtile').nth(6).evaluate(e=>e.classList.contains('locked')));
  await p.locator('.qtile').nth(6).click(); await p.waitForSelector('.sheet .peek'); log('   locked tap opens peek:', await p.locator('.sheet .eyebrow').first().textContent());
  await p.evaluate(()=>__fd.day.openMap()); await p.waitForSelector('.qtile.chest');

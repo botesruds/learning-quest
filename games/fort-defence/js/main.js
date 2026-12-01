@@ -165,6 +165,30 @@ function matsChips() {
   return h("div", { class: "mats", "aria-label": "Your materials" }, ...["wood", "stone", "iron", "crystal", "gold"].map(m => h("span", { class: "mat", title: MATS[m].name }, h("span", { class: "mi" }, MATS[m].icon), h("b", {}, m === "gold" ? S().gold : (S().mats[m] || 0)))),
     h("span", { class: "mat", title: "Tower plans" }, h("span", { class: "mi" }, "📜"), h("b", {}, Object.keys(PIECES).filter(k => PIECES[k].bp).reduce((a, k) => a + (S().blueprints[k] || 0), 0))));
 }
+/* the daily path (see the plan "seven engagement updates"): the glowing button walks him through, in order,
+   the patrol, a valley storm, one crack, a new land's scout report, one extra a day (a tower floor step every third
+   play day, else catch-up reading or writing owed from days mastered before the path), the lord's reading and
+   writing, the Map Room before a lord, then the day or the demon lord. Only Build and Report sit beside it. */
+const FLOOR_EVERY = 3;
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const pathState = () => S().path || (S().path = { m: {}, old: {} });
+const playDaysSince = from => { const d = new Set(S().days || []); d.add(new Date().toISOString().slice(0, 10)); return [...d].filter(x => x > from).length; };
+const backToPath = () => { if (day && day.isOpen) day.close("x"); else dawnScreen(); };
+/* today's extra: a floor step when one is due, else the oldest catch-up task. null when done for today. */
+function extraStep() {
+  const P = pathState(), t0 = todayStr(); if (P.x === t0) return null;
+  const done = floor => { const Q = pathState(); Q.x = t0; if (floor) { Q.fl = new Date().toISOString().slice(0, 10); Q.fn = floor === "lib" ? "wr" : "lib"; } save.commit(); };
+  if (!P.fl) { P.fl = new Date().toISOString().slice(0, 10); save.commit(); }
+  if (playDaysSince(P.fl) >= FLOOR_EVERY) {
+    const order = P.fn === "wr" ? ["wr", "lib"] : ["lib", "wr"];
+    for (const t of order) { const f = t === "lib" ? library && library.floorStep() : scribe && scribe.floorStep(); if (f) return { label: f.label, sub: t === "lib" ? "📚 Today's Library lesson: a reading strategy that helps with every dispatch." : "✍️ Today's Scribe lesson: a writing move that makes your reports stronger.", go: () => f.go(() => { done(t); backToPath(); }) }; }
+  }
+  const c = prog.catchUp()[0]; if (!c) return null;
+  const dn = prog.dayName(c.key);
+  return c.kind === "read"
+    ? { label: `📜 Catch-up: ${dn} dispatch`, sub: `A dispatch from ${dn} you haven't read yet. One catch-up a day until they're done.`, go: () => library.runDispatch(c.key, () => { done(); backToPath(); }) }
+    : { label: `👑 Catch-up: ${dn} report`, sub: `The King is still waiting for your report on ${dn}. One catch-up a day until they're done.`, go: () => scribe.runReport(c.key, () => { done(); backToPath(); }) };
+}
 function dawnScreen() {
   let sub0 = "";
   showRegion(regionShown()); hangBanners();
@@ -172,57 +196,81 @@ function dawnScreen() {
   if (builder) builder.unmount();
   if (day && day.isOpen) day.close("nav");
   stage.setShift(0, 0); rig.autoSpin = 0.03; stage.flyTo(DAWN_VIEW, 1.4);
-  prog.towerMigrate();
-  const cur = prog.currentNode(), todo = prog.towerTodo(cur);
-  let main, sub = "", skip = null;
+  prog.towerMigrate(); prog.pathMigrate();
+  const cur = prog.currentNode(), todo = prog.towerTodo(cur), t0 = todayStr(), P = pathState();
+  const go = (label, fn, cls = "") => h("button", { class: "btn pulse go-day " + cls, type: "button", onclick: () => { sfx("whoosh"); fn(); } }, label);
+  let main, sub = "";
   const due = cards ? cards.patrolWaiting() : 0;
+  const storm = storms ? storms.status() : null;
+  const cracks = fort.crackList().filter(c => !S().repair[c.topic]), crack = P.ck !== t0 ? cracks[0] : null;   // a demon lord's cracks are fixed by the repair day
+  const tarps = !crack && P.ck !== t0 && storms && valley ? storms.tarps() : [];
+  const chest = cur.t === "level" && !cur.repair && cur.region ? prog.road.find(n => n.t === "chest" && n.region === cur.region && !prog.nodeDone(n)) : null;
+  const landNew = chest && cur.region.topics.every(id => { const k = prog.keyOf(cur.pack, id); return !S().learnDone[k] && !prog.stars(k); });
+  const extra = due || (storm && storm.state === "storm") || crack || tarps.length || landNew ? null : extraStep();
+  const isBoss = cur.t === "lord" || cur.t === "final";
   if (due) {
-    // the morning patrol comes first: today's review cards from every subject (the day can still be played)
-    main = h("button", { class: "btn pulse go-day patrolbtn", type: "button", onclick: () => { sfx("whoosh"); patrol.openPatrol(); } }, `🛡️ Patrol first: ${due} card${due > 1 ? "s" : ""}`);
+    // the morning patrol comes first: today's review cards from every subject
+    main = go(`🛡️ Patrol first: ${due} card${due > 1 ? "s" : ""}`, () => patrol.openPatrol(), "patrolbtn");
     sub = `Check the weapons in your armoury: ideas you already know. About ${Math.max(2, Math.round(due * 0.7))} minutes.`;
-    skip = h("button", { class: "link skip-patrol", type: "button", onclick: () => { sfx("click"); patrol.skipPatrol(); dawnScreen(); } }, "Skip the patrol for today");
+  } else if (storm && storm.state === "storm") {
+    const K = storms.kind(storm.kind) || { e: "⛈️", name: "storm" };
+    main = go(`${K.e} A ${K.name.toLowerCase()} is coming: defend your valley`, () => storms.face(), "stormbtn");
+    sub = "Mixed questions from everything you've mastered. Nothing you've earned can be lost.";
+  } else if (crack) {
+    main = go(`🔧 Fix a crack in your ${crack.cell === "keep" ? "keep" : "wall"}`, () => day.openRepair(crack), "crackbtn");
+    sub = `2 right answers on "${(prog.topic(crack.topic) || { t: { short: "an earlier day" } }).t.short}" make it strong again.`;
+  } else if (tarps.length) {
+    main = go(`🧰 Mend ${tarps.length > 1 ? "a roof" : "the roof"} in your valley`, () => { P.ck = t0; save.commit(); valley.open({ then: () => valley.showTarp && valley.showTarp(tarps[0]) }); }, "tarpbtn");
+    sub = `A storm left ${tarps.length} roof${tarps.length > 1 ? "s" : ""} with a tarp. 2 right answers on your own mend one.`;
+  } else if (landNew) {
+    main = go(`🎁 Scout report: ${cur.region.emoji} ${cur.region.name}`, () => day.openChest(chest.pack, chest.region), "scoutbtn");
+    sub = `A new land! First a quick look at what's coming up in ${cur.region.name}, so the lessons (and class) make more sense.`;
+  } else if (extra) {
+    main = go(extra.label, extra.go, "extrabtn"); sub = extra.sub;
   } else if (todo.length) {   // the demon lord waits until this land's reading and royal reports are done
-    const lord = cur.t === "final" ? cur.region.final : cur.region.lord, nr = todo.filter(t => t.kind === "read").length, nw = todo.length - nr;
-    const go = nr ? () => library.open() : () => scribe.open();
-    main = h("button", { class: "btn pulse go-day", type: "button", onclick: () => { sfx("whoosh"); go(); } }, nr ? `📚 Read for the battle (${todo.length} to go)` : `✍️ Write for the battle (${todo.length} to go)`);
-    sub = `${lord.name[0].toUpperCase() + lord.name.slice(1)} is coming! First get ready: ${[nr ? `read ${nr} dispatch${nr > 1 ? "es" : ""} in the 📚 Library` : "", nw ? `send ${nw} report${nw > 1 ? "s" : ""} to the King in the ✍️ Scribe's Tower` : ""].filter(Boolean).join(" and ")}.`;
+    const lord = cur.t === "final" ? cur.region.final : cur.region.lord, t = todo[0], dn = prog.dayName(t.key);
+    main = t.kind === "read" ? go(`📜 Read for the battle: ${dn} dispatch`, () => library.runDispatch(t.key, backToPath)) : go(`👑 Write for the battle: ${dn} report`, () => scribe.runReport(t.key, backToPath));
+    sub = `${lord.name[0].toUpperCase() + lord.name.slice(1)} is coming! First get ready: ${todo.length} reading and writing task${todo.length > 1 ? "s" : ""} to go.`;
+  } else if (isBoss && maproom && maproom.needsMap(cur.region)) {
+    main = go(`🗺️ Map ${cur.region.name} before the battle`, () => maproom.runMap(cur.region, backToPath), "mapbtn");
+    sub = "Put every idea of this land on one mind-map. Seeing how they connect is the best way to get ready for the demon lord.";
   } else if (cur.t === "level" && !cur.repair && prog.nextPhase(cur.key) === "brain") {
     const tp = prog.topic(cur.key);
     main = h("button", { class: "btn pulse go-day night", type: "button", onclick: () => startNight(cur.key) }, `🌙 Night of ${prog.dayName(cur.key)}: ${tp.t.short}`);
     sub = "⭐⭐ so far. Build your defences, then face the night. The Brain check is in the runes.";
   } else if (cur.t === "level") {
-    const tp = prog.topic(cur.key), st = prog.stars(cur.key);
-    main = h("button", { class: "btn pulse go-day", type: "button", onclick: () => { sfx("whoosh"); day.open(cur.key); } }, cur.repair ? `🔧 Repair: ${tp.t.short}` : `☀️ ${prog.dayName(cur.key)}: ${tp.t.short}`);
+    const tp = prog.topic(cur.key), st = prog.stars(cur.key), ph = cur.repair ? "" : prog.nextPhase(cur.key);
+    const label = cur.repair ? `🔧 Repair: ${tp.t.short}` : ph === "read" ? `📜 ${prog.dayName(cur.key)}: read the dispatch` : ph === "write" ? `👑 ${prog.dayName(cur.key)}: report to the King` : `☀️ ${prog.dayName(cur.key)}: ${tp.t.short}`;
+    main = go(label, () => day.open(cur.key));
     if (!cur.repair && fort.count() === 0 && cur.region && cur.region.n > 1) sub0 = `A new land! Tap 🔨 Build to start your ${cur.region.name} fort.`;
-    sub = sub0 ? sub0 : cur.repair ? "A demon lord found a weak spot. Fix it to make the wall strong again." : `${tp.region ? tp.region.emoji + " " + tp.region.name + " · " : ""}${st ? "⭐".repeat(st) + " so far" : "A new day"}`;
+    sub = sub0 ? sub0 : cur.repair ? "A demon lord found a weak spot. Fix it to make the wall strong again." : ph === "write" ? "⭐⭐⭐ Mastered! One last step: send the King your report, then the next day opens." : `${tp.region ? tp.region.emoji + " " + tp.region.name + " · " : ""}${st ? "⭐".repeat(st) + " so far" : "A new day"}`;
   } else {
     const lord = cur.t === "final" ? cur.region.final : cur.region.lord;
     main = h("button", { class: "btn pulse go-day", type: "button", onclick: () => { if (cur.t === "lord" && !prog.lordReady(cur.pack, cur.region)) { toast("Repair the weak spots first."); return; } startSiege(cur); } }, `${cur.t === "final" ? "🐉" : "👹"} ${lord.name[0].toUpperCase() + lord.name.slice(1)}`);
     const b = S().bosses[prog.bossKey(cur)];
     sub = b && b.won ? "You beat this demon lord! Fight again for practice and gold." : b ? `Best so far: ${b.best} hits. ${lord.need || 8} win. Your fort is ready!` : `Every day in ${cur.region.name} is mastered. The demon lord is coming! ${lord.need || 8} hits win.`;
   }
-  const chest = prog.road.find(n => n.t === "chest" && !prog.nodeDone(n) && n.region === (cur.region || {}));
-  const cracks = fort.crackList().filter(c => !S().repair[c.topic]), crack = cracks[0];   // a demon lord's cracks are fixed by the repair day
   const back = h("button", { class: "chip icon", type: "button", "aria-label": "Back to the title", title: "Back", onclick: () => { sfx("click"); stage.flyTo(TITLE_VIEW, 1.4); setTimeout(() => (rig.autoSpin = 0.05), 1400); stopMusic(); setTimeout(() => playMusic("title"), 300); titleScreen(); } }, "◀");
-  const vn = valley ? valley.news() : null, vNew = vn && (vn.first || vn.n > 0);
-  const grew = vn && vn.n > 0 ? h("p", { class: "vgrew" }, `🏡 Your valley grew: ${vn.n} new building${vn.n > 1 ? "s" : ""}!`, h("button", { class: "btn small", type: "button", onclick: () => { sfx("whoosh"); valley.open(); } }, "See it"))
-    : vn && vn.first ? h("p", { class: "vgrew" }, "🏡 Everything you've learned has built a valley!", h("button", { class: "btn small", type: "button", onclick: () => { sfx("whoosh"); valley.open(); } }, "See it")) : null;
-  const sl = storms ? storms.dawnLine() : null, news = sl && sl.classList.contains("vstorm") ? sl : (grew || sl);   // one valley line: a storm first, then news, tarps, a warning
   const card = h("div", { class: "dawn panel fade-in" },
-    h("p", { class: "dsub" }, sub), main, skip, news,
+    h("p", { class: "dsub" }, sub), main,
+    storm && storm.state === "warn" ? storms.warnLine(storm) : null,
     h("div", { class: "drow" },
       h("button", { class: "btn small blue", type: "button", onclick: () => { sfx("click"); rig.autoSpin = 0; stage.flyTo(BUILD_VIEW, 1.2); buildScreen(); } }, "🔨 Build"),
-      h("button", { class: "btn small plain", type: "button", onclick: () => { sfx("click"); day.openMap(); } }, "📜 Quest map"),
-      h("button", { class: "btn small plain rpbtn", type: "button", onclick: () => { sfx("click"); report.openReport(); } }, "📊 Report"),
-      valley ? h("button", { class: "btn small plain valleybtn", type: "button", onclick: () => { sfx("click"); valley.open(); } }, "🏡 Valley", vNew ? h("i", { class: "dot", "aria-label": "something new" }) : null) : null,
-      h("button", { class: "btn small plain", type: "button", onclick: () => { sfx("click"); day.openShop(); } }, "🛡️ Hero shop"),
-      library && library.has() ? h("button", { class: "btn small plain libbtn" + (library.news() ? " new" : ""), type: "button", onclick: () => { sfx("click"); library.open(); } }, "📚 Library", library.news() ? h("i", { class: "dot", "aria-label": "something new" }) : null) : null,
-      scribe && scribe.has() ? h("button", { class: "btn small plain scribebtn" + (scribe.news() ? " new" : ""), type: "button", onclick: () => { sfx("click"); scribe.open(); } }, "✍️ Scribe", scribe.news() ? h("i", { class: "dot", "aria-label": "something new" }) : null) : null,
-      maproom && maproom.has() ? h("button", { class: "btn small plain mapbtn" + (maproom.news() ? " new" : ""), type: "button", onclick: () => { sfx("click"); maproom.open(); } }, "🗺️ Map Room", maproom.news() ? h("i", { class: "dot", "aria-label": "something new" }) : null) : null,
-      chest ? h("button", { class: "btn small gold", type: "button", onclick: () => { sfx("click"); day.openChest(chest.pack, chest.region); } }, "🎁 New scout report") : null,
-      crack ? h("button", { class: "btn small crackbtn", type: "button", onclick: () => { sfx("click"); day.openRepair(crack); } }, `🔧 Fix a crack (${cracks.length})`) : null));
+      h("button", { class: "btn small plain rpbtn", type: "button", onclick: () => { sfx("click"); report.openReport(); } }, "📊 Report")));
   ui.replaceChildren(hud([back]), matsChips(), h("div", { class: "grow" }), card);
   setTimeout(() => main.focus({ preventScroll: true }), 60);
+}
+/* everything that left the dawn screen: a "More places" row at the bottom of the Report (js/report.js) */
+function morePlaces() {
+  const b = (label, fn, cls = "") => h("button", { class: "btn small plain " + cls, type: "button", onclick: () => { sfx("click"); fn(); } }, label);
+  return [
+    b("📜 Quest map", () => day.openMap(), "mp-map"),
+    valley ? b("🏡 Valley", () => { day.close("nav"); valley.open(); }, "valleybtn") : null,
+    b("🛡️ Hero shop", () => day.openShop(), "mp-shop"),
+    library && library.has() ? b("📚 Library", () => library.open(), "libbtn") : null,
+    scribe && scribe.has() ? b("✍️ Scribe's Tower", () => scribe.open(), "scribebtn") : null,
+    maproom && maproom.has() ? b("🗺️ Map Room", () => maproom.open(), "mapbtn") : null,
+  ].filter(Boolean);
 }
 
 /* visiting an older fort: he can look and build there, then head home to today's fort */
@@ -326,12 +374,12 @@ function demoFort() {
   fort = createFort({ scene, state: S, region: 1, island, onFrameObjects: live });
   builder = createBuilder({ stage, fort, fx, save, toast });
   prog = createProgress(S, () => save.commit());
-  prog.towerMigrate();
+  prog.towerMigrate(); prog.pathMigrate();
   document.title = "Fort Defence · " + prog.pack.subject;
   day = createDay({ save, prog, stage, toast, onLand: landCheck,
     onBuild: () => { rig.autoSpin = 0; stage.flyTo(BUILD_VIEW, 1.2); buildScreen(); },
     onNight: key => startNight(key),
-    onFixCrack: cell => { fort.fixCrack(cell); save.commit(); },
+    onFixCrack: cell => { fort.fixCrack(cell); pathState().ck = todayStr(); save.commit(); },
     onHero: () => dressHero(),
     onVisit: r => visitFort(r),
     onFixTopic: key => { fort.crackList().filter(c => c.topic === key).forEach(c => fort.fixCrack(c.cell)); save.commit(); },
@@ -340,14 +388,19 @@ function demoFort() {
   cards = createCards(S, () => save.commit(), prog);
   patrol = createPatrol({ save, prog, cards, day, toast });
   report = createReport({ save, prog, cards, day, patrol, toast });
-  day.setReport && day.setReport(report);
+  day.setReport && day.setReport(report); report.setMore(morePlaces);
   scribe = createScribe({ save, prog, day, toast, onChange: () => {} });
-  day.setScribe(scribe);
+  day.setScribe(scribe); day.setLibrary(library);
   day.addParentSection((dots, when, repaint) => scribe.has() ? scribe.parentSection(dots, when, repaint) : null);
   maproom = createMapRoom({ save, prog, day, toast, onChange: () => {} });
   day.addParentSection((dots, when) => maproom.parentSection(dots, when));
   valley = createValley({ ui, h, save, prog, day, library, scribe, toast, sfx, mainStage: stage, onClose: () => { if (inGame) dawnScreen(); else titleScreen(); } });
   storms = createStorms({ h, save, prog, cards, valley, toast, sfx }); valley.setStorms(storms);
+  day.setValley(() => { const n = valley.news(); return n.first || n.n > 0; }, () => valley.open());
+  // the patrol skip moved off the dawn screen into the parent corner
+  day.addParentSection(() => cards.patrolWaiting() ? h("div", { class: "card small stack" }, h("b", {}, "🛡️ Today's patrol"),
+    h("p", { class: "small muted" }, `${cards.patrolWaiting()} review cards are waiting. Skipping moves them to tomorrow.`),
+    h("button", { class: "btn small skip-patrol", type: "button", onclick: () => { sfx("click"); patrol.skipPatrol(); toast("Today's patrol is skipped."); day.openParent(); } }, "Skip today's patrol")) : null);
   day.addParentSection((dots, when, repaint) => storms.parentSection(dots, when, repaint));
   night = createNight({ stage, fx, fort, island, save, prog, cards, ui, toast, hud, onMorning: r => day.morning(r), onLeave: () => { playMusic("day"); dawnScreen(); } });
   showRegion(regionNow());
