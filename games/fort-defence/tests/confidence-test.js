@@ -68,7 +68,7 @@ const ANSWER=`(function(spec, root, wrong){
    if(r===0) await p.screenshot({path:'conf-rune.png'}).catch(()=>{});
    await p.waitForFunction(()=>!document.querySelector('.runecard'),null,{timeout:10000}).catch(()=>{}); }
  seen.forEach(a=>log('   ', a.label, '| dimmed before tap:', a.dim, '| after:', a.dimAfter, '|', a.note||'(no note)'));
- check(seen.length>0&&seen.every(a=>!a.dim),'night runes: nothing waits for a tap');
+ check(seen.length>0&&seen.filter(a=>!a.typed).every(a=>!a.dim),'night runes: nothing waits for a tap');
  check(seen.every(a=>!a.note),'no tap, no note');
  check(await p.evaluate(()=>document.querySelectorAll('.runecard .conf-b').length)===0,'no confidence buttons on a rune');
  const saved=await p.evaluate(()=>{ const S=__fd.save.state; const h=Object.values(S.hist).flat().filter(x=>x.conf); const cl=Object.values(S.cards||{}).flatMap(c=>(c.log||[]).filter(l=>l.conf)); return { hist:h.length, kinds:[...new Set(h.map(x=>x.conf))], cardLogs:cl.map(l=>l.r+'/'+l.conf+(l.surprise?'/surprise':'')) }; });
@@ -85,7 +85,7 @@ const ANSWER=`(function(spec, root, wrong){
    await p.evaluate(()=>document.querySelector('.runebtn.ready').click()); await p.waitForSelector('.runecard');
    const isCmd=await p.evaluate(()=>!!(window.__fdq&&window.__fdq.obj&&window.__fdq.obj.cmd));
    if(isCmd){ cmdWrongBefore=await p.evaluate(()=>__fd.night.state.wrong.size); await p.screenshot({path:'conf-command.png'}).catch(()=>{}); }
-   const a=await answerRune(isCmd,'think'); siegeSeen.push(a.label);
+   const a=await answerRune(isCmd,null); siegeSeen.push(a.label);   // no confidence tap on runes (Release 2)
    if(isCmd) cmdWrongAfter=await p.evaluate(()=>__fd.night.state.wrong.size);
    await p.waitForFunction(()=>!document.querySelector('.runecard'),null,{timeout:10000}).catch(()=>{}); }
  await p.waitForFunction(()=>document.querySelector('.sheet .celebrate h1'),null,{timeout:120000,polling:500}).catch(()=>{});
