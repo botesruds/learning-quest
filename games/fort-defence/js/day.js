@@ -2,7 +2,7 @@
    and the Brain check, shown on a sheet beside the 3D fort. Every right answer drops materials.
    The phases, pass marks and messages are Algebra Quest's, unchanged; only the rewards and the setting are new. */
 import { h, H, shuffle, pick, esc } from "./qcore.js";
-import { LearnView, QuestionCard, UnderstandCard } from "./qui.js";
+import { LearnView, QuestionCard, UnderstandCard, AnotherWay } from "./qui.js";
 import { sfx } from "./audio.js";
 import { MATS, PIECES } from "./pieces.js";
 import { HEROES, PETS, makeHero, makePet } from "./models.js";
@@ -200,14 +200,20 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
         h("p", {}, repair ? "That wall is strong again. When every weak spot is repaired, you can face the demon lord again." : mastered ? "You already have all 3 stars here. Great practice, and more loot!" : "Tonight the demons attack! Your 🧠 Brain check is in the night's runes: questions about WHY it works. Build your defences first, then face the night."),
         ...nb.map(b => h("p", {}, `🏅 New badge: ${b.e} ${b.n}`)),
         ...(repair ? [bigbtn("🏰 Back to the fort", () => close("repaired"))] : mastered ? [bigbtn("Continue", () => open(key))] : nightButtons(key))));
-      repair ? after() : riddle(key, after, "💎 Bonus riddle! Crystal for understanding WHY.");
+      repair ? explainBack(key, T, after) : riddle(key, after, "💎 Bonus riddle! Crystal for understanding WHY.");
     }
     function lose() {
+      /* stuck: the idea a second, different way before training again (packs/<pack>/another.js) */
+      const aw = AnotherWay(T, { go: () => open(key, { ph: "train", n: 2 }), goLabel: "🏋️ Now train 2 more ▸" });
+      if (aw) return set(h("div", { class: "stack" }, celebrate(h("div", { class: "bigstars" }, "🔄"), h("h2", {}, "Not yet. Let's see it another way."), h("p", {}, "Read this, then two more questions with steps, then the Challenge again. Every hero trains.")), aw,
+        linkbtn("Or read the scout's briefing again", () => open(key, { ph: "learn", i: 0, back: "challenge" }))));
       set(celebrate(h("div", { class: "bigstars" }, "🏋️"), h("h2", {}, "Not yet. Let's train a bit more!"), h("p", {}, "Two more questions with steps, then you can try the Challenge again. Every hero trains."),
         bigbtn("🏋️ Train 2 more", () => open(key, { ph: "train", n: 2 })), linkbtn("Or read the scout's briefing again", () => open(key, { ph: "learn", i: 0, back: "challenge" }))));
     }
     wrap.append(mission(repair ? "🔧 Repair: get 3 right on your own to fix this weak spot." : replay ? "⚔️ Gathering run: get 3 right on your own for extra loot." : "⚔️ Challenge: get 3 right on your own. No steps this time, like a test. Right first time earns stone and iron. Stuck? You can still ask for steps, but it won't count as a hit."), meter, area);
-    set(wrap); next();
+    /* a repair starts with the idea explained a second way */
+    const aw = repair && !replay ? AnotherWay(T, { go: () => { set(wrap); next(); }, goLabel: "🔧 Start the repair ▸" }) : null;
+    if (aw) set(h("div", { class: "stack" }, mission("🔧 This is a weak spot. First, a different way to see it."), aw)); else { set(wrap); next(); }
   }
 
   /* ---------- the third star's understanding steps (engagement update 3) ---------- */
@@ -280,10 +286,23 @@ export function createDay({ save, prog, stage, toast, onClose, onBuild, onLand, 
     }
     function done() {
       onFixCrack && onFixCrack(crack.cell); sfx("repair");
-      set(celebrate(h("div", { class: "bigstars" }, "🧱✨"), h("h2", {}, "Crack fixed!"), h("p", {}, `Your ${crack.cell === "keep" ? "keep" : "wall"} is strong again. Practising "${T.short}" again is exactly how you remember it.`), bigbtn("🏰 Back to the fort", () => close("fixed"))));
+      explainBack(key, T, () => set(celebrate(h("div", { class: "bigstars" }, "🧱✨"), h("h2", {}, "Crack fixed!"), h("p", {}, `Your ${crack.cell === "keep" ? "keep" : "wall"} is strong again. Practising "${T.short}" again is exactly how you remember it.`), bigbtn("🏰 Back to the fort", () => close("fixed")))));
     }
     wrap.append(mission(`🔧 A wrong answer cracked this ${crack.cell === "keep" ? "keep" : "wall"}. Get 2 right on your own about "${T.short}" to fix it. Demons go for cracks first!`), meter, area);
-    set(wrap); next();
+    const aw = AnotherWay(T, { go: () => { set(wrap); next(); }, goLabel: "🔧 Fix the crack ▸" });
+    if (aw) set(h("div", { class: "stack" }, mission("🔧 First, a different way to see it."), aw)); else { set(wrap); next(); }
+  }
+
+  /* after a repair: explain the idea back in his own words (packs/<pack>: t.explainBack). Trying always counts, it never
+     blocks him, and what he wrote is kept for the grown-ups (S.think.ex["<key>#back"]). Skipped if he explained this
+     day back in the last 3 days, or the day has no prompt. */
+  function explainBack(key, T, then) {
+    const E = T.explainBack, k = key + "#back", prev = thinkState(S()).ex[k];
+    if (!E || (prev && Date.now() - prev.t < 3 * 864e5)) return then();
+    const wrap = h("div", { class: "stack" });
+    const card = ExplainCard(E, save, res => { grant(res === "right" ? LOOT.brain : LOOT.learnTry, card); wrap.append(bigbtn("Carry on ▸", then)); }, { key: k, label: "✍️ Explain it back" });
+    peek("explainBack", { key, E });
+    set(h("div", { class: "stack" }, mission("✍️ One last step: say it back in your own words. Any real try counts."), card, wrap));
   }
 
   /* ---------- the morning after a night ---------- */

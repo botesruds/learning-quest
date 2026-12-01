@@ -6,6 +6,9 @@ import { DISPATCHES } from "./reading.js";
 import { REPORTS } from "./writing.js";
 import { GAPS, SPW, EXPLAIN, MAPS } from "./think.js";
 import { shuffle } from "../../js/qcore.js";
+import { attachNotes } from "../../js/mistakes.js";
+import { NOTES } from "./notes.js";
+import { ANOTHER } from "./another.js";
 import { LAB_PLAN, LAB_CHECKS } from "./expedition.js";
 import { RESULTS_ROOM, RESULTS_CHECKS } from "./results.js";
 import { HEALERS_CASE, HEALER_CHECKS } from "./healer.js";
@@ -33,6 +36,9 @@ STEPS.push({ id: 15, kind: "exp", title: "The Healer's Case: science in the real
   { t: "show", h: "How the Expedition works", b: `<p>Three rounds, each a new patient. In rounds 1 and 2 you put a PEEL paragraph in order. In round 3 you write it yourself, and the writing coach marks it.</p>`, rule: "Rung 5 to 6 on your own wins 3 stars." },
 ] });
 BADGES.push({ k: "sci2:map1", e: "🗺️", n: "Cell City Mapmaker", d: "Build the Cell City mind-map" });
+
+/* mistake help: a note under each wrong choice, and an "Another way" card per day (js/mistakes.js, js/qui.js AnotherWay) */
+for (const t of STEPS) { if (ANOTHER[t.id]) t.another = ANOTHER[t.id]; if (EXPLAIN[t.id]) t.explainBack = EXPLAIN[t.id]; attachNotes(t.checks, NOTES[t.id]); attachNotes(UNDERSTANDING[t.id], NOTES[t.id]); }
 
 export default {
   id: "science-u2",
