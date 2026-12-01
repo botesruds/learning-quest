@@ -331,7 +331,7 @@ export function createMapRoom({ save, prog, day, toast, onChange }) {
   function parentSection(dots, when) {
     const t = T(), spw = Object.entries(t.spw), ex = Object.entries(t.ex);
     if (!spw.length && !ex.length && !Object.keys(t.maps).length) return null;
-    const day_ = k => { const tp = prog.topic(k); return tp ? `Day ${prog.dayNo(k)}` : k; };
+    const day_ = k => { const b = k.split("#")[0], tp = prog.topic(b); return (tp ? `Day ${prog.dayNo(b)}` : b) + (k.endsWith("#back") ? " (after a repair)" : ""); };
     return h("section", { class: "stack pc-region" }, h("h3", {}, "🧠 Thinking tasks"),
       h("p", { class: "small muted" }, "Sentence, Phrase, Word after each lesson (bonus only), Explain it in the Brain check, and the Map Room mind-maps."),
       ...spw.map(([k, v]) => h("details", { class: "kitcard" }, h("summary", {}, `${when(v.t)} · ${day_(k)} · Sentence, Phrase, Word${v.expert ? " · 💎 matched the expert" : ""}`),

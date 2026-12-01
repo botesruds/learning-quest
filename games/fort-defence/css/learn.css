@@ -427,3 +427,10 @@ body.sheet-open #ui{display:none}
 .sheet .xgraph.no{border-color:#d84a4a;opacity:.6}
 .sheet .xgraph:disabled{cursor:default}
 .sheet .xpre{margin:0;padding:8px 12px;background:#fffdf6;border:2px dashed #d9c48f;border-radius:10px;font:1.05rem/1.6 var(--f-body);white-space:pre-wrap}
+
+/* mistake help and "Another way" (js/mistakes.js, AnotherWay in js/qui.js) */
+.sheet .misshelp{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px 13px;border-radius:8px;border-left:4px solid var(--c3,var(--accent));background:color-mix(in srgb,var(--c3,var(--accent)) 8%,var(--surface));font-weight:400;color:var(--ink)}
+.sheet .missnote{line-height:1.45}
+.sheet .misstest{line-height:1.45}
+.sheet .another{border:2px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.sheet .another h2{margin:0}
