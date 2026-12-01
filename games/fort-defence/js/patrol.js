@@ -6,7 +6,7 @@
    - Practise one idea (from the report card): the rule card first, then each of that idea's cards.
    - Armoury: every card as a weapon, its metal showing its box, dented ones tagged for repair. */
 import { h, H, shuffle, pick, esc, qStem } from "./qcore.js";
-import { QuestionCard, UnderstandCard, attachConfidence, confNote } from "./qui.js";
+import { QuestionCard, UnderstandCard, attachConfidence, confNote, AnotherWay } from "./qui.js";
 import { sfx } from "./audio.js";
 import { LOOT } from "./day.js";
 import { METALS } from "./cards.js";
@@ -84,6 +84,15 @@ export function createPatrol({ save, prog, cards, day, toast, onLeave }) {
     }
     function reteach(d, then, lead) {
       const rules = ruleOf(d.key);
+      /* the forge shows the idea a second, different way when the day has one, with the rule underneath */
+      const aw = AnotherWay(d.t, { eyebrow: `🔨 To the forge · Day ${dayNo(d.key)}: ${d.t.short}` });
+      if (aw) {
+        peek("reteach", { key: d.key, another: true }); aw.classList.add("reteach");
+        aw.insertBefore(h("p", {}, lead ? lead.replace(/ Remember:$/, " Here it is another way:") : "That one got a dent. Here it is another way, then it comes back at the end for a second chance:"), aw.children[1]);
+        if (rules.length && !d.t.another.rule) rules.forEach(t => aw.append(h("div", { class: "rule" }, t)));
+        aw.append(h("button", { class: "btn primary", type: "button", onclick: () => { sfx("click"); then(); } }, "Got it ▸"));
+        return k.set(h("div", { class: "stack" }, progEl, aw));
+      }
       if (!rules.length) return then();
       peek("reteach", { key: d.key });
       k.set(h("div", { class: "stack" }, progEl, h("div", { class: "card stack pop reteach" }, h("div", { class: "eyebrow" }, `🔨 To the forge · Day ${dayNo(d.key)}: ${d.t.short}`),
@@ -119,9 +128,9 @@ export function createPatrol({ save, prog, cards, day, toast, onLeave }) {
     if (!cs.length) { day.open(key); return; }   // not mastered yet: the day itself is the practice
     const ids = shuffle(cs).slice(0, 3);
     const k = day.kit(); k.head([h("div", { class: "row", style: "justify-content:space-between" }, h("h2", {}, `Practise: ${tp.t.short}`), k.closeBtn()), k.lootbar]);
-    const rules = ruleOf(key);
+    const rules = ruleOf(key), aw = AnotherWay(tp.t, { eyebrow: "🔄 Another way to see it" });
     k.set(h("div", { class: "stack" }, h("div", { class: "card stack pop reteach" }, h("div", { class: "eyebrow" }, `🔨 Scout's revisit · Day ${dayNo(key)}`), h("h2", {}, tp.t.title),
-      h("p", {}, "First, the one thing to remember. Then " + ids.length + " questions to sharpen this idea."), ...rules.map(t => h("div", { class: "rule" }, t)),
+      h("p", {}, (aw ? "First, the one thing to remember and another way to see it. " : "First, the one thing to remember. ") + "Then " + ids.length + " questions to sharpen this idea."), ...rules.map(t => h("div", { class: "rule" }, t)), aw,
       h("div", { class: "row", style: "gap:8px;flex-wrap:wrap" }, h("button", { class: "btn primary", type: "button", onclick: () => run({ title: tp.t.short, eyebrow: `🔨 Practise · Day ${dayNo(key)}`, ids, isPatrol: false, onEnd: back }) }, "Start ▸"),
         h("button", { class: "btn", type: "button", onclick: () => day.open(key, { ph: "learn", i: 0 }) }, "📜 Read the whole briefing")))));
   }
