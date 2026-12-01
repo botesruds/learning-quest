@@ -54,7 +54,8 @@ export function ExplainCard(E, save, onResult, opts = {}) {
   const finish = (ok, by, extra) => {
     done = true; ta.disabled = true; btn.remove();
     fb.className = "verdict " + (ok ? "good" : "mid");
-    fb.innerHTML = (ok ? "<b>Yes! That explains it.</b> " : "<b>Here's a strong answer:</b> ") + (extra ? esc(extra) + " " : "") + (ok ? "" : esc(E.model));
+    const hideModel = !ok && opts.noModel;
+    fb.innerHTML = (ok ? (by === "away" ? "<b>Sent!</b> The coach is away, so a grown-up will read it. " : "<b>Yes! That explains it.</b> ") : hideModel ? "<b>Not yet.</b> " : "<b>Here's a strong answer:</b> ") + (extra ? esc(extra) + " " : "") + (ok || hideModel ? "" : esc(E.model));
     if (ok) card.append(h("p", { class: "small muted" }, "A model answer: " + E.model));
     const T = thinkState(save.state); T.ex[opts.key || E.q] = { text: E.starter + " " + ta.value.trim(), ok, by, t: Date.now() }; save.commit();
     onResult(ok ? "right" : "wrong", { by });
@@ -69,7 +70,11 @@ export function ExplainCard(E, save, onResult, opts = {}) {
     btn.disabled = true; btn.textContent = "The coach is reading…";
     const res = await askCoach(save, { kind: "explain", question: E.q, facts: [E.model], model: E.model, parts: { answer: E.starter + " " + v } });
     if (!res.away && res.lines && res.lines.every(l => l.met)) return finish(true, "coach", res.praise || "");
-    finish(false, res.away ? "keywords" : "coach", res.away ? "" : res.fix || "");
+    // the coach can't mark it (offline, practice, daily cap): it counts, and the grown-up's list shows it to check
+    if (res.away) return finish(true, "away");
+    // the coach says "not yet": its tip, and one more try before the answer is shown
+    if (tries === 2) { btn.disabled = false; btn.textContent = "Check again"; fb.className = "verdict mid"; fb.innerHTML = "<b>Not yet.</b> 🔧 " + esc(res.fix || (miss[0] && miss[0].hint) || "Add the reason: say WHY.") + " Change your answer, then check again."; ta.focus(); return; }
+    finish(false, "coach", res.fix || "");
   });
   card.append(btn, fb);
   setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 60);
@@ -336,7 +341,7 @@ export function createMapRoom({ save, prog, day, toast, onChange }) {
       h("p", { class: "small muted" }, "Sentence, Phrase, Word after each lesson (bonus only), Explain it in the Brain check, and the Map Room mind-maps."),
       ...spw.map(([k, v]) => h("details", { class: "kitcard" }, h("summary", {}, `${when(v.t)} · ${day_(k)} · Sentence, Phrase, Word${v.expert ? " · 💎 matched the expert" : ""}`),
         h("p", { class: "small" }, h("b", {}, "Sentence: "), v.s, h("i", {}, " (" + v.rs.s + ")")), h("p", { class: "small" }, h("b", {}, "Phrase: "), v.p, h("i", {}, " (" + v.rs.p + ")")), h("p", { class: "small" }, h("b", {}, "Word: "), v.w, h("i", {}, " (" + v.rs.w + ")")))),
-      ...ex.map(([k, v]) => h("details", { class: "kitcard" }, h("summary", {}, `${when(v.t)} · ${day_(k)} · Explain it · ${v.ok ? "✅" : "🔧"} (${v.by === "coach" ? "coach" : "keyword check"})`), h("p", { class: "wpiece" }, v.text))),
+      ...ex.map(([k, v]) => h("details", { class: "kitcard" }, h("summary", {}, `${when(v.t)} · ${day_(k)} · Explain it · ${v.ok ? "✅" : "🔧"} (${v.by === "coach" ? "coach" : v.by === "away" ? "coach away: please read" : "keyword check"})`), h("p", { class: "wpiece" }, v.text))),
       ...regions().map(r => h("p", { class: "small" }, `🗺️ ${r.name} map: level ${M(r).lv} of 4 done`)),
       t.vault.length ? h("p", { class: "small" }, h("b", {}, "📒 Word Vault: "), t.vault.map(v => v.w).join(", ")) : null);
   }

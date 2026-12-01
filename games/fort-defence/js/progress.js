@@ -128,6 +128,8 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   function nextPhase(key) {
     const ph = basePhase(key);
     if (S().repair[key] || ph === "learn") return ph;
+    // the night was won but the third star waits for Explain it or one riddle right (js/day.js morning)
+    if (ph === "brain" && S().checks[key] && S().checks[key].owe) return S().checks[key].owe;
     if (needRead(key)) return "read";
     if (ph === "done" && needWrite(key)) return "write";
     return ph;
@@ -147,6 +149,9 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   /* Expedition days of their own (kind "exp") have no number, so the other days keep theirs; dayName says "Expedition" */
   const dayNo = key => { const tp = topic(key); if (!tp) return 0; if (tp.t.kind === "exp") return "🧭"; return tp.pack.topics.filter(t => t.kind !== "exam" && t.kind !== "exp").findIndex(t => t.id === tp.t.id) + 1; };
   const dayName = key => { const tp = topic(key); return tp && tp.t.kind === "exp" ? "Expedition" : "Day " + dayNo(key); };
+
+  /* the third star needs at least one "why" riddle right on that day, when the day has riddles */
+  const needRiddle = key => { const tp = topic(key); if (!tp || !((tp.pack.understanding || {})[tp.t.id] || []).length) return false; const u = S().uq[key]; return !(u && u.right >= 1); };
 
   /* ---- answers and streaks ---- */
   /* o.conf (optional): the confidence tap, "sure" | "think" | "guess", kept with the answer */
@@ -171,5 +176,5 @@ export function createProgress(getS, commit, pack0 = activePack()) {
   }
 
   return { pack: pack0, finalKey, bossKey, road, regions, topics, topic, keyOf, regionOf, chestKey, lordKey, L, stars, mastered, masteredCount, totalStars, giveStars,
-    nodeDone, nodeOpen, lordReady, towerTodo, towerMigrate, pathMigrate, catchUp, isOld, needRead, needWrite, hasRead, hasWrite, readDone, writeDone, bossDays, currentNode, nextPhase, dayNo, dayName, record, streak, award, checkBadges, allBadges };
+    nodeDone, nodeOpen, lordReady, towerTodo, towerMigrate, pathMigrate, catchUp, isOld, needRiddle, needRead, needWrite, hasRead, hasWrite, readDone, writeDone, bossDays, currentNode, nextPhase, dayNo, dayName, record, streak, award, checkBadges, allBadges };
 }

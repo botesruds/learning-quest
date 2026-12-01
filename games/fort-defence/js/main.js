@@ -235,10 +235,10 @@ function dawnScreen() {
     sub = "⭐⭐ so far. Build your defences, then face the night. The Brain check is in the runes.";
   } else if (cur.t === "level") {
     const tp = prog.topic(cur.key), st = prog.stars(cur.key), ph = cur.repair ? "" : prog.nextPhase(cur.key);
-    const label = cur.repair ? `🔧 Repair: ${tp.t.short}` : ph === "read" ? `📜 ${prog.dayName(cur.key)}: read the dispatch` : ph === "write" ? `👑 ${prog.dayName(cur.key)}: report to the King` : `☀️ ${prog.dayName(cur.key)}: ${tp.t.short}`;
+    const label = cur.repair ? `🔧 Repair: ${tp.t.short}` : ph === "read" ? `📜 ${prog.dayName(cur.key)}: read the dispatch` : ph === "write" ? `👑 ${prog.dayName(cur.key)}: report to the King` : ph === "explain" ? `✍️ ${prog.dayName(cur.key)}: explain it for the third star` : ph === "riddle" ? `💎 ${prog.dayName(cur.key)}: one riddle for the third star` : `☀️ ${prog.dayName(cur.key)}: ${tp.t.short}`;
     main = go(label, () => day.open(cur.key));
     if (!cur.repair && fort.count() === 0 && cur.region && cur.region.n > 1) sub0 = `A new land! Tap 🔨 Build to start your ${cur.region.name} fort.`;
-    sub = sub0 ? sub0 : cur.repair ? "A demon lord found a weak spot. Fix it to make the wall strong again." : ph === "write" ? "⭐⭐⭐ Mastered! One last step: send the King your report, then the next day opens." : `${tp.region ? tp.region.emoji + " " + tp.region.name + " · " : ""}${st ? "⭐".repeat(st) + " so far" : "A new day"}`;
+    sub = sub0 ? sub0 : cur.repair ? "A demon lord found a weak spot. Fix it to make the wall strong again." : ph === "write" ? "⭐⭐⭐ Mastered! One last step: send the King your report, then the next day opens." : ph === "explain" || ph === "riddle" ? "⭐⭐ and the night is won. One understanding step, then the third star is yours." : `${tp.region ? tp.region.emoji + " " + tp.region.name + " · " : ""}${st ? "⭐".repeat(st) + " so far" : "A new day"}`;
   } else {
     const lord = cur.t === "final" ? cur.region.final : cur.region.lord;
     main = h("button", { class: "btn pulse go-day", type: "button", onclick: () => { if (cur.t === "lord" && !prog.lordReady(cur.pack, cur.region)) { toast("Repair the weak spots first."); return; } startSiege(cur); } }, `${cur.t === "final" ? "🐉" : "👹"} ${lord.name[0].toUpperCase() + lord.name.slice(1)}`);

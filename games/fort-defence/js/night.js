@@ -14,7 +14,10 @@ import { makeDemon, makeLord } from "./models.js";
 import { PIECES } from "./pieces.js";
 import { h, pick, shuffle, esc, SayBtn, qStem } from "./qcore.js";
 import { ExplainCard } from "./think.js";
-import { QuestionCard, AnswerBox, ConfidenceRow, attachConfidence, confNote } from "./qui.js";
+import { QuestionCard, AnswerBox, confNote } from "./qui.js";
+/* the confidence check now lives on patrol cards only (engagement update 5): night runes ask no confidence tap */
+const ConfidenceRow = () => ({ el: document.createComment("no confidence check at night"), lock: () => null, get: () => null });
+const attachConfidence = () => ConfidenceRow();
 import { COMMANDS } from "../packs/commands.js";
 import { sfx, playMusic } from "./audio.js";
 
@@ -360,6 +363,7 @@ export function createNight({ stage, fx, fort, island, save, prog, cards, ui, to
       const nx = h("button", { class: "btn primary hide", type: "button", onclick: resume }, "✨ Cast the rune");
       const ec = ExplainCard(r.obj.explain, save, res => {
         result = res === "right" ? "right" : "wrong";
+        if (!N.siege) { N.hadEx = true; N.exOk = result === "right"; }   // the third star needs Explain it right (engagement update 3)
         if (result === "right") { N.brain.right++; if (N.siege) N.hits++; N.crystal++; S().mats.crystal = (S().mats.crystal || 0) + 1; save.commit(); sfx("correct"); }
         else { sfx("wrong"); nx.textContent = "Continue"; }
         prog.record(r.key, result === "right" ? "own" : "wrong"); nx.classList.remove("hide"); setTimeout(() => nx.focus({ preventScroll: true }), 50);
@@ -446,7 +450,7 @@ export function createNight({ stage, fx, fort, island, save, prog, cards, ui, to
   /* ---------- the end of the night ---------- */
   function finish() {
     if (N.siege) return finishSiege();
-    const r = { key: N.key, kills: N.kills, bumps: N.bumps, gold: N.gold, crystal: N.crystal, cracks: N.cracks.slice(), brain: { ...N.brain } };
+    const r = { key: N.key, kills: N.kills, bumps: N.bumps, gold: N.gold, crystal: N.crystal, cracks: N.cracks.slice(), brain: { ...N.brain }, exMissed: !!(N.hadEx && !N.exOk) };
     S().gold += N.gold;
     const sc = r.brain.total ? r.brain.right / r.brain.total : 0, prev = S().checks[N.key] || {};
     S().checks[N.key] = { last: sc, best: Math.max(prev.best || 0, sc), t: Date.now() };

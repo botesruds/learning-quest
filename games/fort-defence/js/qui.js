@@ -260,23 +260,23 @@ function UnderstandCard(u, onResult, onNext, opts = {}) {
 
 
 /* ---------- confidence check: "How sure are you?" before answering ----------
-   One tap: sure / think so / guessing. A soft gate: the answers dim until he picks, but stay tappable,
-   so a question is never blocked. The choice goes with the answer (cards.answer / prog.record { conf }),
+   One tap: sure / think so / guessing. A soft gate by default (the answers dim until he picks, but stay tappable);
+   with must = true (the daily patrol) the answers can't be tapped until he picks. The choice goes with the answer (cards.answer / prog.record { conf }),
    and confNote() turns choice + result into one plain sentence. */
 const CONF=[{k:"sure",e:"🛡️",n:"Sure"},{k:"think",e:"🤔",n:"Think so"},{k:"guess",e:"❓",n:"Guessing"}];
-function ConfidenceRow(target){
-  let v=null, locked=false;
-  const row=h("div",{class:"conf",role:"group","aria-label":"How sure are you?"},h("span",{class:"conf-q"},"How sure are you?"));
+function ConfidenceRow(target,must,cls0){
+  let v=null, locked=false; const cls=cls0||(must?"conf-must":"conf-wait");
+  const row=h("div",{class:"conf"+(must?" must":""),role:"group","aria-label":"How sure are you?"},h("span",{class:"conf-q"},must?"First tap: how sure are you?":"How sure are you?"));
   CONF.forEach(c=>row.append(h("button",{class:"conf-b",type:"button","data-conf":c.k,onclick:e=>{
     if(locked) return; v=c.k; row.querySelectorAll(".conf-b").forEach(b=>b.classList.toggle("on",b===e.currentTarget));
-    row.classList.add("picked"); if(target) target.classList.remove("conf-wait"); }},c.e+" "+c.n)));
-  if(target) target.classList.add("conf-wait");
-  return { el:row, get:()=>v, lock:()=>{ if(locked) return v; locked=true; row.querySelectorAll(".conf-b").forEach(b=>(b.disabled=true)); if(target) target.classList.remove("conf-wait"); return v; } };
+    row.classList.add("picked"); if(target) target.classList.remove(cls); }},c.e+" "+c.n)));
+  if(target) target.classList.add(cls);
+  return { el:row, get:()=>v, lock:()=>{ if(locked) return v; locked=true; row.querySelectorAll(".conf-b").forEach(b=>(b.disabled=true)); if(target) target.classList.remove(cls); return v; } };
 }
 /* a confidence row inside an existing question card: above the answer area (QuestionCard),
    or straight under the question (UnderstandCard and others) */
-function attachConfidence(card){
-  const stack=card.querySelector(":scope > .stack"), cf=ConfidenceRow(stack);
+function attachConfidence(card,must){
+  const stack=card.querySelector(":scope > .stack"), cf=stack||!must?ConfidenceRow(stack,must):ConfidenceRow(card,true,"conf-must-card");
   if(stack) card.insertBefore(cf.el,stack);
   else { const qs=card.querySelector(":scope > .qs"); if(qs) qs.after(cf.el); else card.append(cf.el); }
   return cf;
