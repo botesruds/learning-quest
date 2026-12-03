@@ -124,20 +124,20 @@ function items(I, round) {
   L.push({ key: "anomaly", strand: "present", h: "Spot the anomaly", body: () => [table(I)], a: choices(String(I.anom.v), others), p: "Which result doesn't fit the pattern?",
     hint: "Look along each row. The tries for one amount should be close together." });
   L.push({ key: "means", strand: "present", h: "Work out the means", custom: (done, r) => MeansTask(I, done, r) });
-  if (round === 1) L.push({ key: "gtype", strand: "present", h: "Which kind of graph?", a: choices("A line graph, because the amounts are numbers on a scale", ["A pie chart, because there are four rows", "A bar chart, because pulse rate is a word"]),
+  if (round === 1) L.push({ key: "gtype", strand: "present", h: "Which kind of graph?", a: choices("A line graph, because the amounts are numbers on a scale", ["A pie chart, because there are four rows in the results table", "A bar chart, because pulse rate is a word, not a number"]),
     p: `You change the ${I.iv}. Which graph fits?`, hint: "When what you change is a number on a scale, join the points with a line." });
   L.push({ key: "graph", strand: "present", h: "Draw it right", custom: (done, r) => GraphTask(I, done, r) });
   L.push(round === 3
     ? { key: "trend", strand: "interpret", h: "Describe the trend", a: { gap: { text: `As the ${I.iv} increases, the pulse rate ___.`, ans: ["increases"], bank: shuffle(["increases", "decreases", "stays the same"]) } }, p: "" }
     : { key: "trend", strand: "interpret", h: "Describe the trend", a: choices(`As the ${I.iv} increases, the pulse rate increases.`, [`As the ${I.iv} increases, the pulse rate decreases.`, "The pulse rate is about the same each time."]), p: "Which sentence describes the graph?", hint: "Follow the line from left to right. Does it go up or down?" });
   L.push({ key: "numbers", strand: "interpret", h: "Use the numbers", a: { num: I.rise }, p: `By how many beats per minute did the mean go up, from ${lo} to ${hi}?`, hint: `Take the first mean away from the last: ${I.means[n - 1]} − ${I.means[0]}.` });
-  L.push({ key: "science", strand: "interpret", h: "Explain it with science", a: choices(`Because ${BECAUSE}.`, ["Because the heart gets tired and slows down.", "Because exercise makes your blood thicker."]), p: "Why does the pulse rate go up?", hint: "What do working muscles need more of?" });
+  L.push({ key: "science", strand: "interpret", h: "Explain it with science", a: choices(`Because ${BECAUSE}.`, ["Because the heart gets tired and slows down, so the blood stays in the muscles longer.", "Because exercise makes your blood thicker, so the heart has to beat harder and faster."]), p: "Why does the pulse rate go up?", hint: "What do working muscles need more of?" });
   L.push({ key: "hyp", strand: "hyp", h: "Was the hypothesis right?", body: () => [h("p", {}, h("i", {}, `Hypothesis: if the person ${I.more}, then their pulse rate will increase.`))],
-    a: choices(`Supported: the mean pulse rate rose from ${I.means[0]} to ${I.means[n - 1]} bpm, as predicted.`, ["Not supported: one result was lower.", "Supported, because exercise is good for you."]), p: "Was the hypothesis supported? Pick the answer with evidence.", hint: "Use numbers from the results to say yes or no." });
-  L.push({ key: "valid", strand: "evaluate", h: "How good was the method?", a: choices("Counting for only 15 seconds and multiplying by 4 makes any counting mistake 4 times bigger.", ["The method was perfect because it had a table.", "Using a stopwatch made the results wrong."]),
+    a: choices(`Supported: the mean pulse rate rose from ${I.means[0]} to ${I.means[n - 1]} bpm, as predicted.`, ["Not supported: one of the results was lower than the one before it.", "Supported, because exercise is good for you and makes the heart strong."]), p: "Was the hypothesis supported? Pick the answer with evidence.", hint: "Use numbers from the results to say yes or no." });
+  L.push({ key: "valid", strand: "evaluate", h: "How good was the method?", a: choices("Counting for only 15 seconds and multiplying by 4 makes any counting mistake 4 times bigger.", ["The method was perfect, because every result was written in a neat table.", "Using a stopwatch made the results wrong, because stopwatches are not exact enough."]),
     p: "Which is a real weakness of the method?", hint: "Think about how the pulse was counted." });
   L.push(round === 3 ? { key: "improve", strand: "evaluate", h: "Improve it", custom: done => ImproveTask(I, done) }
-    : { key: "improve", strand: "evaluate", h: "Improve it", a: choices("Use a heart-rate monitor, or count for 60 seconds, so counting mistakes are smaller.", ["Do the test only once, to save time.", "Change two things at once, to see more."]),
+    : { key: "improve", strand: "evaluate", h: "Improve it", a: choices("Use a heart-rate monitor, or count for 60 seconds, so counting mistakes are smaller.", ["Do the test only once, to save time and stop the person getting tired.", "Change two things at once, so you can see more effects in one go."]),
       p: "Which improvement would make the results more reliable?", hint: "A good improvement makes counting mistakes smaller or adds more repeats." });
   return L;
 }
@@ -173,7 +173,7 @@ export const RESULTS_ROOM = {
 
 const ck = (q, right, wrong, why) => { const c = shuffle([right, ...wrong]); return { q, c, a: c.indexOf(right), why }; };
 export const RESULTS_CHECKS = [
-  ck("What is an anomaly?", "A result that doesn't fit the pattern", ["The biggest result", "The mean of the results"], "An anomaly is a result that doesn't fit. Leave it out when you work out the mean."),
-  ck("Why do scientists repeat a test and find the mean?", "To make the results more reliable", ["To make the table longer", "To get a bigger number"], "One try can have a mistake. The mean of several tries is more reliable."),
+  ck("What is an anomaly?", "A result that doesn't fit the pattern", ["The biggest result in the table", "The average you get from the results"], "An anomaly is a result that doesn't fit. Leave it out when you work out the mean."),
+  ck("Why do scientists repeat a test and find the mean?", "To make the results more reliable", ["To make the table longer and fuller", "To get a bigger number for the mean"], "One try can have a mistake. The mean of several tries is more reliable."),
   ck("When what you change is a number on a scale, which graph do you draw?", "A line graph", ["A pie chart", "A bar chart"], "Use a line graph, with what you change along the bottom (x-axis) and what you measure up the side (y-axis)."),
 ];
