@@ -112,7 +112,7 @@ STEPS.push({id:3,stage:1,big:true,title:"Negatives are moves on a number line",s
   {q:"Which is the same as 6 − (−2)?",c:["6 − 2","6 + 2","−6 − 2"],a:1,why:"Subtracting a negative turns you round twice: walk right. 6 + 2 = 8."},
   {q:"−3 − 4: which way do you walk from −3?",c:["Right, to 1","Left, to −7","Left, to −1"],a:1,why:"Subtracting 4 means walk left 4: −3 → −7."},
   {q:"'A negative times a negative is positive.'",c:ASN,a:0,why:"Always. Same signs give a positive."},
-  {q:"Lily says (−4)² = −16. What's wrong?",c:["Nothing","(−4) × (−4) has the same signs, so it's +16","It should be −8"],a:1,why:"Same signs → positive: 16."},
+  {q:"Lily says (−4)² = −16. What's wrong?",c:["Nothing: the minus stays in front, so it's −16","(−4) × (−4) has the same signs, so it's +16","It should be −8, because squared means times 2"],a:1,why:"Same signs → positive: 16."},
   {q:"Which number is smaller?",c:["−8","−3"],a:0,why:"−8 is further left on the number line, so it's smaller."},
   {q:"'Adding a number always makes it bigger.'",c:ASN,a:1,why:"Sometimes. Adding a negative makes it smaller: 5 + (−2) = 3."},
  ]});
@@ -149,10 +149,10 @@ STEPS.push({id:4,stage:1,title:"Writing expressions from words",short:"Words →
      ()=>{const k=ri(3,9),c=ri(2,9);return [`A taxi costs ${c} dirhams to start, plus ${k} dirhams per km. Write the cost for <b>k</b> km.`,`${k}k+${c}`,`${k} per km: ${k}k, plus ${c}: ${k}k + ${c}`,null,[{e:`${c}k+${k}`,say:`The numbers are swapped. The ${c} is paid once, at the start. The ${k} is paid for every km, so that's the one that goes with k.`},{e:`${k}(k+${c})`,say:`The bracket would charge the ${c} start fee once for every km. It's only paid once.`}]];},
    ])(); const TV=ctx[3]||10; return {q:ctx[0],steps:[{p:`Test with a number first. If the letter were ${TV}, what would the answer be?`,a:{num:evalT(parse(ctx[1]),{a:TV,y:TV,s:TV,m:TV,p:TV,k:TV})},hint:`Put ${TV} in place of the letter and work it out in words.`}],final:{p:"Expression:",a:{expr:ctx[1],miss:ctx[4]||[]}},why:ctx[2]}; }],
  checks:[
-  {q:"Ali writes '5 less than n' as 5 − n. What's the mistake?",c:["None","It should be n − 5: start with n and take 5 away","It should be 5n"],a:1,why:"Test with n = 12: 5 less than 12 is 7. 12 − 5 = 7 ✓, but 5 − 12 = −7 ✗."},
+  {q:"Ali writes '5 less than n' as 5 − n. What's the mistake?",c:["None: you read it in order, so the 5 comes first","It should be n − 5: start with n and take 5 away","It should be 5n, because the 5 goes with the n"],a:1,why:"Test with n = 12: 5 less than 12 is 7. 12 − 5 = 7 ✓, but 5 − 12 = −7 ✗."},
   {q:"Which means 'add 3 to n, then double'?",c:["2n + 3","2(n + 3)","n + 6"],a:1,why:"Adding comes first, so it goes in a bracket: 2(n + 3)."},
   {q:"Is 3n + 4 the same as 3(n + 4)?",c:["Yes","No"],a:1,why:"Try n = 1: 3n + 4 = 7, but 3(n + 4) = 15."},
-  {q:"Pens cost p dirhams each. What does 4p mean?",c:["The cost of 4 pens","4 more than a pen","4 pens and p"],a:0,why:"4 lots of p: the price of 4 pens."},
+  {q:"Pens cost p dirhams each. What does 4p mean?",c:["The cost of 4 pens","4 more than a pen","4 pens plus p dirhams"],a:0,why:"4 lots of p: the price of 4 pens."},
   {q:"Which is 'n shared between 6'?",c:["6n","n/6","6/n"],a:1,why:"Shared means divide n by 6: n/6."},
  ]});
 
@@ -185,7 +185,7 @@ STEPS.push({id:5,stage:1,title:"Collecting like terms",short:"Like terms",root:2
   {q:"Is 3x + 2y the same as 5xy?",c:["Yes","No"],a:1,why:"x and y are different tiles, so they can't join. Try x = 1, y = 1: 3 + 2 = 5, but 5xy = 5. Now x = 2, y = 1: 8 vs 10."},
   {q:"'x + x = x²'",c:ASN,a:1,why:"Sometimes, only when x = 0 or 2. x + x = 2x (two bars), x² is a square tile. They're different expressions."},
   {q:"Simplify 4a − a.",c:["4","3a","4a²"],a:1,why:"4 bars take away 1 bar leaves 3 bars: 3a."},
-  {q:"Jo simplifies 5y − 2 + 3y as 8y + 2. What went wrong?",c:["She lost the − sign in front of the 2","She added the y's wrongly","Nothing"],a:0,why:"The −2 keeps its sign: 8y − 2."},
+  {q:"Jo simplifies 5y − 2 + 3y as 8y + 2. What went wrong?",c:["She lost the − sign in front of the 2","She added the y's wrongly: it should be 15y","Nothing: the terms just moved around"],a:0,why:"The −2 keeps its sign: 8y − 2."},
   {q:"Which pair are like terms?",c:["2xy and 7yx","3x and 3y","x² and 2x"],a:0,why:"xy and yx are the same (x × y = y × x)."},
  ]});
 /* ---------- Step 6: multiplying and dividing terms ---------- */
@@ -209,9 +209,9 @@ STEPS.push({id:6,stage:1,title:"Multiplying and dividing terms",short:"× and ÷
    return {q:`Simplify <b>${top} ÷ ${bot}</b>`,steps:[{p:`Numbers: ${k} × ? = ${k*m}`,a:{num:m},hint:`Your ${k} times table: which one gives ${k*m}?`},{p:`Letters: ${L}${withB?M2:""} ÷ ${withB?M2:"(no letters)"} leaves…`,a:{expr:L},hint:withB?`The ${M2} on top and bottom cancel.`:`Nothing to cancel, ${L} stays.`}],
     final:{p:"Answer:",a:{expr:ans,simp:true}},why:`${k*m} ÷ ${k} = ${m}, letters left: ${L}. Check: ${bot} × ${ans} = ${top} ✓`}; }],
  checks:[
-  {q:"Tom says 2x × 3x = 6x. What's the mistake?",c:["x × x is x², so it should be 6x²","2 × 3 is 5","Nothing"],a:0,why:"6x²: the x's multiply to make x²."},
+  {q:"Tom says 2x × 3x = 6x. What's the mistake?",c:["x × x is x², so it should be 6x²","He should add them: 2x + 3x is 5x","Nothing: the x's stay as one x, so 6x"],a:0,why:"6x²: the x's multiply to make x²."},
   {q:"Is 4a × 2 the same as 8a?",c:["Yes","No"],a:0,why:"4 × 2 = 8, the a stays: 8a."},
-  {q:"How can you check 18xy ÷ 6x = 3y?",c:["Multiply back: 6x × 3y = 18xy","Add 6x + 3y","You can't check it"],a:0,why:"Dividing and multiplying undo each other."},
+  {q:"How can you check 18xy ÷ 6x = 3y?",c:["Multiply back: 6x × 3y = 18xy","Add back: 6x + 3y should make 18xy","You can't check a division"],a:0,why:"Dividing and multiplying undo each other."},
   {q:"What is a × b × a?",c:["2ab","a²b","ab²"],a:1,why:"a × a = a², times b: a²b."},
  ]});
 
@@ -241,10 +241,10 @@ STEPS.push({id:7,stage:1,title:"Expanding a bracket",short:"Expand brackets",roo
      {e:`${-k*a}*${L}+(${k*b})`,say:`Check the sign of the first part: ${N(k)} × ${co(a,L)}.${k<0?" A negative times a positive is negative.":""}`},
      {e:`${k*a}*${L}+(${k+b})`,say:`The second part was added, ${N(k)} + ${P(b)}, instead of multiplied: ${N(k)} × ${P(b)}.`}]}},why:`${N(k)}(${lin(a,L,b)}) = ${lin(k*a,L,k*b)}`}; }],
  checks:[
-  {q:"Ben writes 3(x + 4) = 3x + 4. What's the mistake?",c:["He only multiplied the x, not the 4","He should have added 3","Nothing"],a:0,why:"Every term inside gets multiplied: 3x + 12."},
+  {q:"Ben writes 3(x + 4) = 3x + 4. What's the mistake?",c:["He only multiplied the x, not the 4","He should have added 3: 3 + x + 4","Nothing: the 3 only goes with the x"],a:0,why:"Every term inside gets multiplied: 3x + 12."},
   {q:"'2(n + 5) = 2n + 10'",c:ASN,a:0,why:"Always: it's the same as two lots of (n + 5)."},
   {q:"−3(x − 2) =",c:["−3x − 6","−3x + 6","3x + 6"],a:1,why:"−3 × −2: same signs → +6. So −3x + 6."},
-  {q:"Why does the area grid work?",c:["A rectangle's area is the same whether you measure it whole or in parts","It's just a trick","Because brackets mean add"],a:0,why:"Splitting a rectangle into parts doesn't change its total area."},
+  {q:"Why does the area grid work?",c:["The area is the same, whole or split into parts","It's a trick that only works for small numbers in brackets","Because brackets mean add the numbers inside"],a:0,why:"Splitting a rectangle into parts doesn't change its total area."},
   {q:"Which shows 4(a + 2) as a picture?",c:["4 bags and 2 marbles","4 bags and 8 marbles","1 bag and 8 marbles"],a:1,why:"4 lots of (a bag and 2 marbles) = 4 bags and 8 marbles."},
  ]});
 
@@ -268,10 +268,10 @@ STEPS.push({id:8,stage:1,title:"Substituting values (and squaring negatives)",sh
    if(t==="ksq"){ const k=ri(2,5),x=nz(-6,6); return {q:`x = ${N(x)}. Work out <b>${k}x²</b>`,steps:[{p:`Power first: ${P(x)}² =`,a:{num:x*x},hint:`${P(x)} × ${P(x)}. Same signs → positive.`},{p:`Then × ${k}:`,a:{num:k*x*x},hint:`${k} × ${x*x}.`}],final:{p:"Answer:",a:{num:k*x*x,miss:[{n:k*k*x*x,say:`That squared the ${k} as well. In ${k}x² only the x is squared: square ${P(x)} first, then × ${k}.`},{n:-k*x*x,say:`${P(x)}² is positive: same signs give a positive. Then × ${k}.`},{n:2*k*x,say:`x² means x × x, not 2 × x.`}]}},why:`Square first: ${x*x}. Then × ${k} = ${k*x*x}.`}; }
    const k=ri(2,6),x=nz(-6,9),c=nz(-6,6); return {q:`x = ${N(x)}. Work out <b>${k}(x${sgn(c)})</b>`,steps:[{p:`Bracket first: ${P(x)} ${c<0?MINUS:"+"} ${Math.abs(c)} =`,a:{num:x+c},hint:`Walk ${c<0?"left":"right"} ${Math.abs(c)} from ${N(x)}.`,hv:()=>numberLine({min:Math.min(x,x+c,0)-1,max:Math.max(x,x+c,0)+1,start:x,jumps:[c]})},{p:`Then ${k} × ${P(x+c)} =`,a:{num:k*(x+c)},hint:`Times tables, then the sign.`}],final:{p:"Answer:",a:{num:k*(x+c),miss:[{n:k*x+c,say:`Only the x got multiplied by ${k}. Work out the bracket first, then multiply the whole thing by ${k}.`}]}},why:`(${N(x)} ${c<0?MINUS:"+"} ${Math.abs(c)}) = ${N(x+c)}, × ${k} = ${N(k*(x+c))}`}; }],
  checks:[
-  {q:"x = −4. Sam says x² = −16. What's wrong?",c:["(−4) × (−4) is +16","Nothing","It should be −8"],a:0,why:"Same signs → positive: 16."},
+  {q:"x = −4. Sam says x² = −16. What's wrong?",c:["(−4) × (−4) is +16","Nothing, it's −16","It should be −8, as squaring doubles it"],a:0,why:"Same signs → positive: 16."},
   {q:"x = 2. Is 3x² equal to 36 or 12?",c:["36","12"],a:1,why:"Only x is squared: 2² = 4, then 3 × 4 = 12."},
-  {q:"Why do we put a substituted negative number in brackets?",c:["So the signs don't get muddled","Brackets make it bigger","No reason"],a:0,why:"2 × (−3) is clear. 2 × −3 or 2−3 is easy to misread."},
-  {q:"On a calculator you type −3² and get −9. Why?",c:["It squares 3 first, then adds the minus","The calculator is broken","(−3)² really is −9"],a:0,why:"Type (−3)² with brackets to get 9."},
+  {q:"Why do we put a substituted negative number in brackets?",c:["So the signs don't get muddled","Brackets make the number bigger","No reason, it just looks neater"],a:0,why:"2 × (−3) is clear. 2 × −3 or 2−3 is easy to misread."},
+  {q:"On a calculator you type −3² and get −9. Why?",c:["It squares 3 first, then adds the minus","The calculator gets negatives wrong","(−3)² really is −9, as the minus always stays"],a:0,why:"Type (−3)² with brackets to get 9."},
   {q:"a = 5. Which is biggest?",c:["2a","a²","a + 10"],a:1,why:"2a = 10, a² = 25, a + 10 = 15."},
  ]});
 
@@ -306,8 +306,8 @@ STEPS.push({id:9,stage:2,big:true,title:"Every operation has an undo",short:"Und
    return {q:`The output is <b>${N(out)}</b>. What was the input?`,v:()=>machine({input:null,ops:["×"+a,o2+b],output:N(out)}),steps:[{p:"Which machine do you undo first?",a:{choice:[`The ×${a}`,`The ${o2}${b}`],ans:1},hint:"Undo the last step first."},{p:`Undo ${o2}${b}: ${N(out)} ${o2==="+"?MINUS:"+"} ${b} =`,a:{num:mid},hint:`The undo of ${o2} is ${o2==="+"?MINUS:"+"}.`},{p:`Undo ×${a}: ${a} × ? = ${mid}`,a:{num:x},hint:`Your ${a} times table.`}],final:{p:"Input:",a:{num:x}},why:`${N(out)} → ${mid} → ${x}`}; }],
  checks:[
   {q:"Which undoes 'multiply by 5'?",c:["Add 5","Divide by 5","Subtract 5"],a:1,why:"× and ÷ undo each other."},
-  {q:"Machines: ×3 then +1. Is the undo '÷3 then −1'?",c:["Yes","No: it's −1 first, then ÷3"],a:1,why:"Undo in reverse order: the last machine (+1) is undone first."},
-  {q:"Why is dividing like times tables backwards?",c:["Because 4 × ? = 28 asks the same as 28 ÷ 4","It isn't","Because they both use 4"],a:0,why:"Division asks 'how many of these make that?'"},
+  {q:"Machines: ×3 then +1. Is the undo '÷3 then −1'?",c:["Yes: undo in the same order","No: it's −1 first, then ÷3"],a:1,why:"Undo in reverse order: the last machine (+1) is undone first."},
+  {q:"Why is dividing like times tables backwards?",c:["Because 4 × ? = 28 asks the same as 28 ÷ 4","It isn't: dividing has its own facts","Because both of them use the number 4 in the sum"],a:0,why:"Division asks 'how many of these make that?'"},
   {q:"A +7 machine gives out 3. What went in?",c:["10","−4","4"],a:1,why:"Undo +7: 3 − 7 = −4. Check: −4 + 7 = 3 ✓."},
  ]});
 
@@ -332,9 +332,9 @@ STEPS.push({id:10,stage:2,big:true,title:"\"=\" means both sides balance",short:
    return {q:`Solve on the scale: <b>${eq}</b>`,v:()=>flip?balance([d],[...Array(k).fill("x"),c]):balance([...Array(k).fill("x"),c],[d]),steps,final:{p:"x =",a:{num:x}},why:`${eq} → x = ${x}. Check: ${k>1?k+" × "+x:x}${c?" + "+c:""} = ${d} ✓`}; }],
  checks:[
   {q:"Is 4 + 5 = 3 + 6 true?",c:["True","False"],a:0,why:"Both sides are 9."},
-  {q:"7 = x + 2. Can the letter be on the right?",c:["Yes, x = 5","No, that's not allowed"],a:0,why:"= means both sides are equal, so either side works."},
-  {q:"Why must you do the same thing to both sides?",c:["To keep the scale level, so it's still true","Because teachers say so","To make the numbers smaller"],a:0,why:"If you only change one side, the two sides stop being equal."},
-  {q:"Someone writes 2 + 3 = 5 + 4 = 9. What's wrong?",c:["2 + 3 isn't equal to 9, so the first = is false","Nothing","5 + 4 isn't 9"],a:0,why:"Each = must be true. 2 + 3 = 5, not 9."},
+  {q:"7 = x + 2. Can the letter be on the right?",c:["Yes, x = 5","No, not allowed"],a:0,why:"= means both sides are equal, so either side works."},
+  {q:"Why must you do the same thing to both sides?",c:["To keep the scale level, so it's still true","Because that's the rule teachers give us","To make the numbers smaller, so it's quicker"],a:0,why:"If you only change one side, the two sides stop being equal."},
+  {q:"Someone writes 2 + 3 = 5 + 4 = 9. What's wrong?",c:["2 + 3 isn't equal to 9, so the first = is false","Nothing: each step is right, so the whole line is fine","5 + 4 isn't 9, so the last = is false"],a:0,why:"Each = must be true. 2 + 3 = 5, not 9."},
  ]});
 
 /* ---------- Step 11: functions ---------- */
@@ -354,7 +354,7 @@ STEPS.push({id:11,stage:2,title:"Functions: input, output, finding the rule",sho
   {q:"Outputs go 5, 8, 11, 14 for inputs 1, 2, 3, 4. The rule starts with…",c:["5x","3x","x + 3"],a:1,why:"The outputs jump by 3, so it's 3x (then + 2)."},
   {q:"Can a function give two different outputs for the same input?",c:["Yes","No"],a:1,why:"A function gives exactly one output for each input."},
   {q:"Rule y = 2x + 3. Which input gives 13?",c:["5","8","29"],a:0,why:"Run it backwards: 13 − 3 = 10, 10 ÷ 2 = 5."},
-  {q:"Why do you check the rule with another value of x?",c:["To make sure it works for every input, not just one","It's not needed","To find the jump"],a:0,why:"A rule has to work for every row of the table."},
+  {q:"Why do you check the rule with another value of x?",c:["To make sure it works for every input, not just one","It's not needed: one value is enough to prove a rule","To find the jump between the outputs"],a:0,why:"A rule has to work for every row of the table."},
  ]});
 
 /* ---------- Step 12: one-step equations ---------- */
@@ -378,8 +378,8 @@ STEPS.push({id:12,stage:2,title:"One-step equations",short:"One-step",root:10,
     final:{p:"x =",a:{num:sol}},why:`${cfg[4]} = ${N(sol)}. Check it in the equation.`}; }],
  checks:[
   {q:"To solve x − 6 = 2, what do you do to both sides?",c:["Take away 6","Add 6","Divide by 6"],a:1,why:"x had 6 taken away; the undo is + 6. x = 8."},
-  {q:"Sara solves 5x = 35 and gets x = 30. What did she do wrong?",c:["She took away 5 instead of dividing by 5","Nothing","She added 5"],a:0,why:"5x means 5 × x, so the undo is ÷ 5: x = 7."},
-  {q:"How can you check x = 4 is right for x + 9 = 13?",c:["Put 4 back in: 4 + 9 = 13 ✓","Solve it again","Ask someone"],a:0,why:"Substituting back always checks a solution."},
+  {q:"Sara solves 5x = 35 and gets x = 30. What did she do wrong?",c:["She took away 5 instead of dividing by 5","Nothing: 35 − 5 = 30, so x = 30","She added 5 instead of taking it away from 35"],a:0,why:"5x means 5 × x, so the undo is ÷ 5: x = 7."},
+  {q:"How can you check x = 4 is right for x + 9 = 13?",c:["Put 4 back in: 4 + 9 = 13 ✓","Solve it again the same way","Ask someone if they got 4"],a:0,why:"Substituting back always checks a solution."},
   {q:"x/4 = 3. What is x?",c:["12","0.75","7"],a:0,why:"Undo ÷ 4 by × 4: 3 × 4 = 12."},
  ]});
 
@@ -402,7 +402,7 @@ STEPS.push({id:13,stage:2,title:"Two-step equations",short:"Two-step",root:10,
     final:{p:"x =",a:{num:x}},why:`${N(rhs)} ${c<0?"+":MINUS} ${Math.abs(c)} = ${N(k*x)}, ÷ ${k} = ${N(x)}. Check: ${k} × ${P(x)} ${c<0?MINUS:"+"} ${Math.abs(c)} = ${N(rhs)} ✓`}; }],
  checks:[
   {q:"Solving 5x + 4 = 29, what do you undo first?",c:["The + 4","The × 5"],a:0,why:"Undo in reverse order. The +4 happened last, so it comes off first."},
-  {q:"Max solves 2x + 6 = 20 by doing 20 ÷ 2 = 10, then 10 − 6 = 4. Is x = 4 right?",c:["Yes","No: check 2 × 4 + 6 = 14, not 20"],a:1,why:"He undid in the wrong order. Correct: 20 − 6 = 14, 14 ÷ 2 = 7."},
+  {q:"Max solves 2x + 6 = 20 by doing 20 ÷ 2 = 10, then 10 − 6 = 4. Is x = 4 right?",c:["Yes: 20 ÷ 2 = 10 and then 10 − 6 = 4","No: check 2 × 4 + 6 = 14, not 20"],a:1,why:"He undid in the wrong order. Correct: 20 − 6 = 14, 14 ÷ 2 = 7."},
   {q:"'Every two-step equation has a whole-number answer.'",c:ASN,a:1,why:"Sometimes. 2x + 1 = 6 gives x = 2.5."},
   {q:"3x − 5 = 10. Which first step is right?",c:["3x = 15","3x = 5","x − 5 = 30"],a:0,why:"Add 5 to both sides: 3x = 15."},
  ]});
@@ -421,10 +421,10 @@ STEPS.push({id:14,stage:2,title:"Multi-step equations (brackets, letters on both
   ()=>{ const c=ri(1,4), a=c+ri(1,4), x=ri(1,8), b=ri(0,9), d=(a-c)*x+b;
    return {q:`Solve <b>${lin(a,"x",b)} = ${lin(c,"x",d)}</b>`,v:()=>balance([...Array(a).fill("x"),b],[...Array(c).fill("x"),d]),steps:[{p:`Take ${co(c,"x")} off both sides. The left side becomes…`,a:{expr:lin(a-c,"x",b).replace(/−/g,"-")},hint:`${a} boxes − ${c} boxes = ${a-c} boxes. The ${b} stays.`},{p:`Now ${lin(a-c,"x",b)} = ${d}. Take ${b} off both sides: ${co(a-c,"x")} =`,a:{num:(a-c)*x},hint:`${d} − ${b}.`},{p:`x =`,a:{num:x},hint:`${a-c} × ? = ${(a-c)*x}.`}],final:{p:"x =",a:{num:x}},why:`${lin(a-c,"x",b)} = ${d} → x = ${x}. Check both sides: ${a*x+b} = ${c*x+d} ✓`}; }],
  checks:[
-  {q:"5x + 1 = 2x + 10. Which is a good first move?",c:["Take 2x off both sides","Divide by 5","Add 2x to both sides"],a:0,why:"Taking the smaller number of x's off both sides gets all the x's on one side."},
+  {q:"5x + 1 = 2x + 10. Which is a good first move?",c:["Take 2x off both sides","Divide both sides by 5","Add 2x to both sides"],a:0,why:"Taking the smaller number of x's off both sides gets all the x's on one side."},
   {q:"After taking 2x from both sides of 5x + 1 = 2x + 10, you get…",c:["3x + 1 = 10","7x + 1 = 10","3x = 10"],a:0,why:"5x − 2x = 3x on the left. The right is just 10."},
-  {q:"2(x + 3) = 14. Ella says x + 3 = 7. Is that allowed?",c:["Yes: she split both sides into 2 groups","No: you must expand first"],a:0,why:"Dividing both sides by 2 keeps it balanced."},
-  {q:"How can you be sure x = 3 solves 4x + 2 = x + 11?",c:["Put 3 into both sides: 14 and 14 ✓","It looks right","Solve it again"],a:0,why:"Both sides give the same number, so it balances."},
+  {q:"2(x + 3) = 14. Ella says x + 3 = 7. Is that allowed?",c:["Yes: she split both sides into 2 groups","No: you must always expand brackets first"],a:0,why:"Dividing both sides by 2 keeps it balanced."},
+  {q:"How can you be sure x = 3 solves 4x + 2 = x + 11?",c:["Put 3 into both sides: 14 and 14 ✓","Check that 3 is a whole number","Solve it again and check you get 3 twice"],a:0,why:"Both sides give the same number, so it balances."},
  ]});
 
 /* ---------- Step 15: forming equations from words ---------- */
@@ -446,9 +446,9 @@ STEPS.push({id:15,stage:2,title:"Forming and solving equations from word problem
    ]; let o=null; while(!o) o=pick(T)();
    return {q:o.s,steps:[{p:`Write the left side of the equation. ☐ = ${o.rhs}`,a:{expr:o.lhs},hint:`Use ${o.L} for the mystery number. Build it up from the words in order.`},{p:`Solve ${o.lhs.replace(/\+/g," + ")} = ${o.rhs}. ${o.L} =`,a:{num:o.x},hint:`Undo the + first, then the ×.`}],final:{p:`Answer${o.unit?" ("+o.unit.trim()+")":""}:`,a:{num:o.ans}},why:`${o.lhs.replace(/\+/g," + ")} = ${o.rhs} → ${o.L} = ${o.x}.`}; }],
  checks:[
-  {q:"'The sum of two numbers is 20. One is 4 more than the other.' Which equation fits?",c:["x + x + 4 = 20","x + 4 = 20","4x = 20"],a:0,why:"The numbers are x and x + 4. Together they make 20."},
-  {q:"You solve a problem and get Oliver's age as x = −3. What should you think?",c:["Great, done","Something went wrong: an age can't be negative","Ages can be negative"],a:1,why:"Step 4 is to check the answer makes sense in the story."},
-  {q:"Why start with 'Let x be…'?",c:["So everyone knows what the letter stands for","It's just a habit","Teachers like it"],a:0,why:"The letter needs a meaning before you can write an equation."},
+  {q:"'The sum of two numbers is 20. One is 4 more than the other.' Which equation fits?",c:["x + x + 4 = 20","x + 4 = 20","x + 4 + 4 = 20"],a:0,why:"The numbers are x and x + 4. Together they make 20."},
+  {q:"You solve a problem and get Oliver's age as x = −3. What should you think?",c:["Great, done: the equation gave x = −3","Something went wrong: an age can't be negative","Ages can be negative if you count back in time"],a:1,why:"Step 4 is to check the answer makes sense in the story."},
+  {q:"Why start with 'Let x be…'?",c:["So everyone knows what the letter stands for","It's just a habit from old maths books and tests","Because teachers like to see it first"],a:0,why:"The letter needs a meaning before you can write an equation."},
   {q:"A rectangle is x wide and 2x long. Its perimeter is…",c:["3x","6x","2x²"],a:1,why:"x + 2x + x + 2x = 6x."},
  ]});
 
@@ -472,10 +472,10 @@ STEPS.push({id:16,stage:2,title:"Rearranging formulas",short:"Rearranging",root:
    ]; const o=pick(T)();
    return {q:`Make <b>x</b> the subject of <b>${o.f}</b>`,steps:o.st.map(s=>({...s,hint:"Picture the machine: x goes in, y comes out. Run it backwards, undoing the last step first."})),final:{p:"x =",a:{expr:o.ans}},why:`x = ${o.ans.replace(/-/g," − ").replace(/\+/g," + ")}. Test it: pick a number for x, find y, then put y back in.`}; }],
  checks:[
-  {q:"y = 3x + 1. Ana writes x = y/3 − 1. Test with x = 2 (so y = 7). Is she right?",c:["Yes","No: 7/3 − 1 isn't 2"],a:1,why:"She undid in the wrong order. Correct: x = (y − 1)/3, and (7 − 1)/3 = 2 ✓."},
-  {q:"What does 'make r the subject' mean?",c:["Get r on its own on one side","Put r first","Find a number for r"],a:0,why:"The subject is the letter on its own."},
-  {q:"v = u + at. To make u the subject you…",c:["Take at away from both sides","Divide by a","Add t"],a:0,why:"u had at added, so undo it: u = v − at."},
-  {q:"Why is rearranging like solving an equation?",c:["You use the same undo moves on both sides","It isn't","You get a number at the end"],a:0,why:"Same balance moves, you just keep letters instead of numbers."},
+  {q:"y = 3x + 1. Ana writes x = y/3 − 1. Test with x = 2 (so y = 7). Is she right?",c:["Yes: 7/3 − 1 is 2","No: 7/3 − 1 isn't 2"],a:1,why:"She undid in the wrong order. Correct: x = (y − 1)/3, and (7 − 1)/3 = 2 ✓."},
+  {q:"What does 'make r the subject' mean?",c:["Get r on its own on one side","Put r at the front of the formula","Find the number r stands for"],a:0,why:"The subject is the letter on its own."},
+  {q:"v = u + at. To make u the subject you…",c:["Take at away from both sides","Divide both sides by a and t","Add t to both sides"],a:0,why:"u had at added, so undo it: u = v − at."},
+  {q:"Why is rearranging like solving an equation?",c:["You use the same undo moves on both sides","It isn't: you only rearrange letters","Both of them give you a number at the end"],a:0,why:"Same balance moves, you just keep letters instead of numbers."},
  ]});
 
 /* ---------- Preview 3 ---------- */
@@ -506,10 +506,10 @@ STEPS.push({id:17,stage:3,big:true,title:"A rule works for every position",short
  gen:[()=>{ const fam=pick([{k:"sq",a:3,b:1},{k:"tri",a:2,b:1},{k:"sq2",a:5,b:2},{k:{dots:true,a:ri(2,5),b:ri(1,4)}}]); const a=fam.a||fam.k.a, b=fam.b!=null?fam.b:fam.k.b; const n=pick([10,12,20,25,50,100]);
    return {q:`Here are the first 3 shapes. How many ${fam.k.dots?"dots":"sticks"} in shape <b>${n}</b>?`,v:()=>patternRow(fam.k,3,{colour:!fam.k.dots}),steps:[{p:"How many does each new shape add?",a:{num:a},hint:"Count shape 1 and shape 2, then find the difference."},{p:"How many are in the part that never changes? (Shape 1 minus the growing part)",a:{num:b},hint:`Shape 1 has ${a+b}. Take away the ${a} that grows.`},{p:`Rule: ${a}n + ${b}. For shape ${n}: ${a} × ${n} + ${b} =`,a:{num:a*n+b},hint:`${a} × ${n} = ${a*n}, then + ${b}.`}],final:{p:"Answer:",a:{num:a*n+b}},why:`${a} × ${n} + ${b} = ${a*n+b}`}; }],
  checks:[
-  {q:"Why is a rule better than drawing shape 100?",c:["It works for every shape straight away","It's prettier","It isn't better"],a:0,why:"A general rule works for any position, however big."},
-  {q:"In the rule 3n + 1 for matchstick squares, what does the 3 mean?",c:["Each new square adds 3 sticks","There are 3 squares","Start with 3 sticks"],a:0,why:"The number in front of n is how many each new shape adds."},
-  {q:"In 3n + 1, what does the + 1 mean?",c:["The one extra stick at the start","Add one square","The first shape"],a:0,why:"It's the part that doesn't grow."},
-  {q:"A rule gives shape 2 = 9 sticks, but you count 8. What does that tell you?",c:["The rule is wrong for this pattern","Counting is wrong, rules are always right","Nothing"],a:0,why:"A rule must match every shape. Always test it."},
+  {q:"Why is a rule better than drawing shape 100?",c:["It works for every shape straight away","It's prettier and neater than a drawing","It isn't better: drawing is more exact"],a:0,why:"A general rule works for any position, however big."},
+  {q:"In the rule 3n + 1 for matchstick squares, what does the 3 mean?",c:["Each new square adds 3 sticks","There are 3 squares in each shape","The first shape starts with 3 sticks"],a:0,why:"The number in front of n is how many each new shape adds."},
+  {q:"In 3n + 1, what does the + 1 mean?",c:["The one extra stick at the start","Add one more square each time it grows","The first shape in the pattern"],a:0,why:"It's the part that doesn't grow."},
+  {q:"A rule gives shape 2 = 9 sticks, but you count 8. What does that tell you?",c:["The rule is wrong for this pattern","Counting is wrong, rules are always right","Nothing: one wrong shape doesn't matter"],a:0,why:"A rule must match every shape. Always test it."},
  ]});
 
 /* ---------- Step 18: continuing sequences ---------- */
@@ -527,10 +527,10 @@ STEPS.push({id:18,stage:3,title:"Continuing sequences and predicting terms",shor
    if(t==="miss") return {q:`Find the missing term:<br><b>${N(seq[0])}, ☐, ${N(seq[2])}, ${N(seq[3])}</b>`,steps:[{p:`The jump from ${N(seq[2])} to ${N(seq[3])} is:`,a:{num:d},hint:`${N(seq[3])} − ${N(seq[2])}.`}],final:{p:"☐ =",a:{num:seq[1]}},why:`${N(seq[0])} ${d<0?MINUS:"+"} ${Math.abs(d)} = ${N(seq[1])}`};
    return {q:`Find the 8th term:<br><b>${seq.slice(0,4).map(N).join(", ")}, …</b>`,steps:[{p:"The jump is:",a:{num:d},hint:`${N(seq[1])} − ${N(seq[0])}.`},{p:`From term 1 to term 8 is 7 jumps. 7 × ${P(d)} =`,a:{num:7*d},hint:`Times tables: 7 × ${Math.abs(d)}.`},{p:`${N(seq[0])} + ${P(7*d)} =`,a:{num:seq[7]},hint:"Number line."}],final:{p:"8th term:",a:{num:seq[7]}},why:`${N(seq[0])} + 7 jumps of ${N(d)} = ${N(seq[7])}`}; }],
  checks:[
-  {q:"2, 4, 8, … Is the next term definitely 10?",c:["Yes","No: it could be doubling, giving 16"],a:1,why:"2 → 4 is +2 but 4 → 8 is +4. Check every jump."},
+  {q:"2, 4, 8, … Is the next term definitely 10?",c:["Yes: it adds 2 each time, so 8 + 2 = 10","No: it could be doubling, giving 16"],a:1,why:"2 → 4 is +2 but 4 → 8 is +4. Check every jump."},
   {q:"From term 1 to term 10, how many jumps are there?",c:["10","9"],a:1,why:"Like fence posts: 10 terms have 9 gaps between them."},
   {q:"'A sequence that goes down must stop at 0.'",c:ASN,a:2,why:"Never: it carries on into the negatives."},
-  {q:"What is the term-to-term rule for 1, 4, 9, 16?",c:["+3","The jumps grow: +3, +5, +7","×4"],a:1,why:"They're square numbers, so the jump keeps growing by 2."},
+  {q:"What is the term-to-term rule for 1, 4, 9, 16?",c:["Add 3 each time: +3, +3, +3","The jumps grow: +3, +5, +7","Multiply by 4 each time"],a:1,why:"They're square numbers, so the jump keeps growing by 2."},
  ]});
 
 /* ---------- Step 19: nth term linear ---------- */
@@ -551,7 +551,7 @@ STEPS.push({id:19,stage:3,title:"The nth term of linear sequences",short:"nth te
   {q:"A sequence goes up by 7 each time. Its nth term starts with…",c:["7n","n + 7","7"],a:0,why:"A jump of 7 means it follows the 7 times table, 7n."},
   {q:"Is 4n + 1 the same as 5n?",c:["Yes","No"],a:1,why:"4n + 1 gives 5, 9, 13. 5n gives 5, 10, 15. They match only at n = 1."},
   {q:"The nth term is 2n + 5. Is 40 in the sequence?",c:["Yes","No"],a:1,why:"2n + 5 is always odd (even + odd), and 40 is even."},
-  {q:"How do you check your nth term?",c:["Put in n = 1, 2, 3 and see if you get the sequence","Look at it","Add the terms"],a:0,why:"The rule must give every term."},
+  {q:"How do you check your nth term?",c:["Put in n = 1, 2, 3 and see if you get the sequence","Look at the rule and see if it seems about right to you","Add up the terms and compare them"],a:0,why:"The rule must give every term."},
  ]});
 
 /* ---------- Step 20: simple quadratic ---------- */
@@ -570,7 +570,7 @@ STEPS.push({id:20,stage:3,title:"Simple quadratic sequences (n², n² + 3, 2n²)
  checks:[
   {q:"1, 4, 9, 16: is this a linear sequence?",c:["Yes","No"],a:1,why:"The jumps (+3, +5, +7) aren't equal."},
   {q:"Which is the nth term of 2, 5, 10, 17?",c:["3n − 1","n² + 1","2n²"],a:1,why:"1, 4, 9, 16 plus 1 each time."},
-  {q:"How can you tell a sequence involves n²?",c:["The jumps go up by the same amount each time","It has big numbers","It goes up"],a:0,why:"A constant second difference is the n² signal."},
+  {q:"How can you tell a sequence involves n²?",c:["The jumps go up by the same amount each time","It has big numbers that grow fast","It goes up by the same amount each time, like +3"],a:0,why:"A constant second difference is the n² signal."},
   {q:"Is 2n² the same as (2n)²?",c:["Yes","No"],a:1,why:"n = 3: 2n² = 18, but (2n)² = 36. Only n is squared in 2n²."},
  ]});
 
@@ -619,9 +619,9 @@ STEPS.push({id:22,stage:4,title:"Flowcharts and simple algorithms",short:"Flowch
    return {q:`What is the <b>last</b> number this flowchart outputs?`,v:()=>vis(flowSVG(p.nodes)),steps:[{p:"First output:",a:{num:s},hint:`n starts at ${s} and is output straight away.`},{p:"Second output:",a:{num:s+d},hint:`Add ${d}.`},{p:`Keep adding ${d}. The last output before n gets bigger than ${lim}:`,a:{num:outs[outs.length-1]},hint:`List them: ${outs.slice(0,3).join(", ")}, … stop before passing ${lim}.`}],final:{p:"Last output:",a:{num:outs[outs.length-1]}},why:`Outputs: ${outs.join(", ")}.`}; }],
  checks:[
   {q:"Which shape asks a yes/no question?",c:["Rectangle","Diamond","Oval"],a:1,why:"Diamonds are decisions."},
-  {q:"What makes a flowchart repeat steps?",c:["An arrow going back up (a loop)","A big rectangle","Two outputs"],a:0,why:"A loop sends you back to an earlier step."},
-  {q:"A flowchart with no diamonds is just like…",c:["A function machine","A sequence","An equation"],a:0,why:"It does the same steps in order to every input."},
-  {q:"Why must an algorithm's steps be exact?",c:["A computer or robot can't guess what you meant","To make it longer","They don't need to be"],a:0,why:"Every step must be clear and in the right order."},
+  {q:"What makes a flowchart repeat steps?",c:["An arrow going back up (a loop)","A big rectangle at the bottom","Two outputs at the end of a step"],a:0,why:"A loop sends you back to an earlier step."},
+  {q:"A flowchart with no diamonds is just like…",c:["A function machine","A sequence of numbers","An equation"],a:0,why:"It does the same steps in order to every input."},
+  {q:"Why must an algorithm's steps be exact?",c:["A computer or robot can't guess what you meant","To make it longer, so it looks careful","They don't need to be, as a robot can guess what you mean"],a:0,why:"Every step must be clear and in the right order."},
  ]});
 
 /* ---------- Step 23: exam ready ---------- */

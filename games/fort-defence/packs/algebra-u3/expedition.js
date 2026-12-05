@@ -51,26 +51,26 @@ function items(F, round) {
   if (round !== 2) L.push({ key: "words", strand: "describe", h: "Describe the pattern", body: round === 1 ? () => [h("p", {}, "Look at your table. Each shape uses more than the one before.")] : null,
     a: { num: a }, p: `Each new shape adds how many ${F.unit}?`, hint: `Take shape 1 away from shape 2: ${f(2)} − ${f(1)}.` });
   if (round === 1) L.push({ key: "why", strand: "describe", h: "Where does it come from?", body: () => [patternRow(F.k, 3, { colour: colour(F) })],
-    a: choices(`Because ${F.aWhy}`, ["Because every shape doubles", `Because each shape adds one more ${F.k.dots ? "dot" : "stick"}`]), p: "Why does it go up by that much each time? Use the picture.", hint: "Look at what is new in each shape." });
+    a: choices(`Because ${F.aWhy}`, [`Because every shape doubles the number of ${F.unit}`, `Because each shape adds one more ${F.k.dots ? "dot" : "stick"} than the one before`]), p: "Why does it go up by that much each time? Use the picture.", hint: "Look at what is new in each shape." });
   L.push({ key: "rule", strand: "describe", h: "The general rule", body: round === 1 ? () => [h("p", {}, `It goes up by ${a} each time, so compare with the ${a} times table (${a}n).`)] : null,
     a: { expr: `${a}n+${b}` }, p: `Write the nth term: the number of ${F.unit} in shape n.`, hint: `Compare with the ${a} times table: ${a}n for n = 1 is ${a}, but shape 1 has ${f(1)}.` });
   L.push({ key: "test", strand: "test", h: "Test your rule", body: round < 3 ? () => [h("p", {}, "A rule must work for shapes you haven't looked at yet.")] : null,
     a: { num: f(7) }, p: `Use your rule to predict shape 7.`, hint: `Put n = 7 into your rule: ${a} × 7 + ${b}.`, after: () => h("div", {}, h("p", {}, `Now count shape 7: it has ${f(7)} ${F.unit}. The rule works ✓`), drawN(F, 7)) });
   L.push({ key: "explain", strand: "explain", h: "Explain why it works", body: () => [patternRow(F.k, 2, { colour: colour(F) })],
-    a: choices(`It's ${F.bWhy}`, ["It's the number of shapes", "It's the answer for shape 1"]), p: `In ${F.rule}, what does the + ${b} mean in the picture?`, hint: `Look for the part of the picture that is there before any ${F.piece} is added.` });
+    a: choices(`It's ${F.bWhy}`, ["It's the number of shapes, counted from 1", "It's the answer for shape 1, before it grows"]), p: `In ${F.rule}, what does the + ${b} mean in the picture?`, hint: `Look for the part of the picture that is there before any ${F.piece} is added.` });
   return L;
 }
 
 function writeup(F, round) {
   const f = F.f;
   return [
-    writeItem("w:find", "find", "Find", `I counted the ${F.unit} in the first shapes and made a table: ${[1, 2, 3, 4, 5].map(f).join(", ")}.`, ["I guessed the next numbers."],
+    writeItem("w:find", "find", "Find", `I counted the ${F.unit} in the first shapes and made a table: ${[1, 2, 3, 4, 5].map(f).join(", ")}.`, [`I looked at shape 1 and guessed the rest: ${[1, 2, 3, 4, 5].map(n => f(1) * n).join(", ")}.`],
       { text: `I counted the ${F.unit} in the first shapes and made a table: ${f(1)}, ${f(2)}, ___, ___, ___.`, ans: [3, 4, 5].map(n => String(f(n))) }, round),
-    writeItem("w:describe", "describe", "Describe", `The number goes up by ${F.a} each time, so the rule is ${F.rule}.`, [`The ${F.piece}s get bigger.`],
+    writeItem("w:describe", "describe", "Describe", `The number goes up by ${F.a} each time, so the rule is ${F.rule}.`, [`The number goes up by ${F.a} each time, so the rule is n + ${F.a}.`],
       { text: "The number goes up by ___ each time, so the rule is ___.", ans: [String(F.a), F.rule] }, round),
-    writeItem("w:test", "test", "Test", `My rule predicts shape 7 has ${F.a} × 7 + ${F.b} = ${f(7)} ${F.unit}. I counted shape 7 and it has ${f(7)}, so my rule works.`, ["Shape 7 looks right."],
+    writeItem("w:test", "test", "Test", `My rule predicts shape 7 has ${F.a} × 7 + ${F.b} = ${f(7)} ${F.unit}. I counted shape 7 and it has ${f(7)}, so my rule works.`, [`My rule predicts shape 7 has ${F.a} × 7 = ${F.a * 7} ${F.unit}. It looks about the same size as shape 6, so my rule works.`],
       { text: `My rule predicts shape 7 has ___ ${F.unit}. I counted shape 7 and it has ___, so my rule works.`, ans: [String(f(7)), String(f(7))] }, round),
-    writeItem("w:explain", "explain", "Explain", `The ${F.a}n is because ${F.aWhy}. The + ${F.b} is ${F.bWhy}.`, [`The + ${F.b} is because you always add ${F.b}.`, `The ${F.a}n is the number of shapes.`], null, round),
+    writeItem("w:explain", "explain", "Explain", `The ${F.a}n is because ${F.aWhy}. The + ${F.b} is ${F.bWhy}.`, [`The ${F.a}n is because the shapes go up in the ${F.a} times table every time. The + ${F.b} is because you always add ${F.b} at the end.`, `The ${F.a}n is the number of shapes in the row, counted along. The + ${F.b} is the answer for shape 1, where it starts.`], null, round),
   ];
 }
 
@@ -114,6 +114,6 @@ export const PATTERN_EXPEDITION = {
 const ck = (q, right, wrong, why) => { const c = shuffle([right, ...wrong]); return { q, c, a: c.indexOf(right), why }; };
 export const PATTERN_CHECKS = [
   ck("What are the four parts of a pattern investigation?", "Find it, describe it, test it, explain it", ["Guess it, check it, draw it, colour it", "Count it, add it, double it, stop"], "Your teacher looks for all four: a method, a general rule, a test on a new case, and why it works."),
-  ck("Your rule fits shapes 1 to 4. What must you still do?", "Test it on a shape you haven't used", ["Nothing, it's finished", "Make the rule longer"], "A rule isn't proved by the cases you used to find it. Test it on a new one."),
-  ck("In 4n + 2, what does the 4 tell you about the picture?", "Each new shape adds 4", ["There are 4 shapes", "Shape 1 has 4"], "The number in front of n is the jump: each new shape adds that many."),
+  ck("Your rule fits shapes 1 to 4. What must you still do?", "Test it on a shape you haven't used", ["Nothing: if it fits 4 shapes, it's proved", "Make the rule longer so it fits more"], "A rule isn't proved by the cases you used to find it. Test it on a new one."),
+  ck("In 4n + 2, what does the 4 tell you about the picture?", "Each new shape adds 4", ["There are 4 shapes in the row", "Shape 1 has 4 sticks"], "The number in front of n is the jump: each new shape adds that many."),
 ];

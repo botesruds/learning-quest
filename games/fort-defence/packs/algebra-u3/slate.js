@@ -15,9 +15,9 @@ const SL = {
   reason: { n: "Reasoning", col: "#E3A21A" }, organise: { n: "Organise", col: "#7A45C9" },
 };
 const STORIES = [
-  { v: "d", what: "the distance in km", unit: "km", say: x => `The ride was ${x} km long.`, wrongVar: "d = the taxi", tell: (a, b, c) => `A taxi charges ${b} AED to start, plus ${a} AED for each km. A ride cost ${c} AED. How far was the ride?` },
-  { v: "n", what: "the number of students", unit: "students", say: x => `${x} students went on the trip.`, wrongVar: "n = the bus", tell: (a, b, c) => `A school trip costs ${b} AED for the bus, plus ${a} AED for each student's ticket. The trip cost ${c} AED in total. How many students went?` },
-  { v: "c", what: "the number of classes", unit: "classes", say: x => `Maya went to ${x} classes.`, wrongVar: "c = the gym", tell: (a, b, c) => `A climbing gym charges a ${b} AED joining fee, plus ${a} AED for each class. Maya paid ${c} AED. How many classes did she go to?` },
+  { v: "d", what: "the distance in km", unit: "km", say: x => `The ride was ${x} km long.`, wrongVar: "d = the taxi and what it costs", tell: (a, b, c) => `A taxi charges ${b} AED to start, plus ${a} AED for each km. A ride cost ${c} AED. How far was the ride?` },
+  { v: "n", what: "the number of students", unit: "students", say: x => `${x} students went on the trip.`, wrongVar: "n = the bus and the tickets", tell: (a, b, c) => `A school trip costs ${b} AED for the bus, plus ${a} AED for each student's ticket. The trip cost ${c} AED in total. How many students went?` },
+  { v: "c", what: "the number of classes", unit: "classes", say: x => `Maya went to ${x} classes.`, wrongVar: "c = the gym and its fees", tell: (a, b, c) => `A climbing gym charges a ${b} AED joining fee, plus ${a} AED for each class. Maya paid ${c} AED. How many classes did she go to?` },
 ];
 let lastS = -1;
 function makeSlate() {
@@ -52,16 +52,16 @@ const runOn = I => `${I.eq} − ${I.b} = ${I.c - I.b} ÷ ${I.a} = ${I.x}`;
 
 function slateItems(I, round) {
   const L = [], v = I.v;
-  L.push({ key: "letter", strand: "lang", h: "Say what the letter means", body: () => [h("p", {}, I.story)], a: choices(`Let ${v} = ${I.what}`, [`Let ${I.wrongVar}`, `Let ${v} = ${I.c}`]), p: "How should your working start?", hint: "The letter stands for the number you want to find." });
+  L.push({ key: "letter", strand: "lang", h: "Say what the letter means", body: () => [h("p", {}, I.story)], a: choices(`Let ${v} = ${I.what}`, [`Let ${I.wrongVar}`, `Let ${v} = ${I.c} AED, the total`]), p: "How should your working start?", hint: "The letter stands for the number you want to find." });
   L.push(round === 3 ? { key: "equation", strand: "rep", h: "Write the equation", custom: (done, r) => WorkingTask(I, done, r) }
     : { key: "equation", strand: "rep", h: "Write the equation", a: choices(I.eq, [`${I.b}${v} + ${I.a} = ${I.c}`, `${I.a} + ${I.b} = ${I.c}${v}`]), p: "Which equation matches the story?", hint: `${I.a} AED for each one means ${I.a}${v}. Then add the ${I.b} that you pay once.` });
   if (round < 3) L.push({ key: "steps", strand: "reason", h: "Put the working in order", a: { order: [I.eq, `${I.l2}   (− ${I.b} from both sides)`, `${I.l3}   (÷ ${I.a} on both sides)`, `Check: ${I.a} × ${I.x} + ${I.b} = ${I.c} ✓`] }, p: "One step per line. Tap them in order.", hint: "Start with the equation. Undo the + first, then the ×. The check comes last." });
   L.push({ key: "check", strand: "reason", h: "Check it", a: { num: I.c }, p: `Put ${v} = ${I.x} back into the story: work out ${I.a} × ${I.x} + ${I.b}.`, hint: "Multiply first, then add.", after: () => h("p", { class: "small" }, `${I.c} matches the story, so ${v} = ${I.x} is right ✓`) });
   L.push({ key: "layout", strand: "organise", h: "Which is easiest to follow?", body: () => [h("p", { class: "small" }, "A"), pre(goodWork(I)), h("p", { class: "small" }, "B"), pre(runOn(I)), h("p", { class: "small" }, "C"), pre(String(I.x))],
-    a: choices("A: one step per line, with the = signs lined up", ["B: it's all on one line, so it's shorter", "C: just the answer is enough"]), p: "Your teacher marks how clearly you show your thinking.", hint: "Could someone else follow every step, and is every line true?" });
-  L.push({ key: "fix", strand: "lang", h: "Spot the mistake", body: () => [pre(runOn(I))], a: choices(`${I.c} − ${I.b} isn't equal to ${I.eq.split(" =")[0]}, so the = signs say things that aren't true`, ["It has too many numbers", "Nothing is wrong, it gets the right answer"]),
+    a: choices("A: one step per line, with the = signs lined up", ["B: it's all on one line, so it's shorter", "C: just the answer, as it's the right one"]), p: "Your teacher marks how clearly you show your thinking.", hint: "Could someone else follow every step, and is every line true?" });
+  L.push({ key: "fix", strand: "lang", h: "Spot the mistake", body: () => [pre(runOn(I))], a: choices(`${I.c} − ${I.b} isn't equal to ${I.eq.split(" =")[0]}, so the = signs say things that aren't true`, ["It has too many numbers on one line, so it's hard to read", "Nothing is wrong, because it still gets the right answer at the end"]),
     p: "What's wrong with this working?", hint: "An = sign means both sides are worth the same. Read each = from left to right." });
-  L.push({ key: "answer", strand: "lang", h: "Answer the question", a: choices(I.say(I.x), [String(I.x), `${v} = ${I.x} AED`]), p: "Finish with a sentence that answers the question.", hint: "Use words and the right units." });
+  L.push({ key: "answer", strand: "lang", h: "Answer the question", a: choices(I.say(I.x), [`The answer is ${v} = ${I.x}.`, `It was ${I.x} AED in total.`]), p: "Finish with a sentence that answers the question.", hint: "Use words and the right units." });
   return L;
 }
 export const SCRIBES_SLATE = {
@@ -85,8 +85,8 @@ export const SCRIBES_SLATE = {
   sheet: I => [h("p", {}, h("b", {}, I.story)), h("p", { class: "small muted" }, "Solve it, and show your working so anyone can follow.")],
 };
 export const SLATE_CHECKS = [
-  ck("What does an = sign mean?", "Both sides are worth the same", ["The answer comes next", "Do the next step"], "Only write = between things that are equal. Start a new line for each step."),
-  ck("How should a solution to a word problem start and end?", "Say what the letter means; end with a sentence and units", ["Start with the answer; end with a tick", "Start with a drawing; end with the letter"], "\"Let d = the distance in km\" at the start, and \"The ride was 7 km\" at the end."),
+  ck("What does an = sign mean?", "Both sides are worth the same", ["The answer comes next, after the sum", "Do the next step on the same line"], "Only write = between things that are equal. Start a new line for each step."),
+  ck("How should a solution to a word problem start and end?", "Say what the letter means; end with a sentence and units", ["Start with the answer; end with a tick to show it's right", "Start with a drawing; end with the letter on its own"], "\"Let d = the distance in km\" at the start, and \"The ride was 7 km\" at the end."),
 ];
 
 /* ================= Market Day (D) ================= */
@@ -109,14 +109,14 @@ function marketItems(I, round) {
   const L = [];
   L.push({ key: "relevant", strand: "identify", h: "What do you need?", body: () => [h("p", {}, story(I))], a: { sort: { bins: ["I need it", "I don't need it"], items: [[`Stall fee: ${I.F} AED`, 0], [`Each one costs ${I.c} AED to make`, 0], [`You sell each one for ${I.p} AED`, 0], [`You want ${I.T} AED profit`, 0], ["The stall is painted blue", 1], ["The market has 30 stalls", 1]] } },
     p: "Sort the information.", hint: "You need the money facts: what you pay, what you earn and what you want to make." });
-  if (round === 1) L.push({ key: "letter", strand: "identify", h: "Name the unknown", a: choices(`n = the number of ${I.many} you sell`, [`n = the price of one ${I.one}`, "n = the profit"]), p: "What should the letter n stand for?", hint: "What number are you trying to find?" });
+  if (round === 1) L.push({ key: "letter", strand: "identify", h: "Name the unknown", a: choices(`n = the number of ${I.many} you sell`, [`n = the price of one ${I.one}`, "n = the profit you make on the day"]), p: "What should the letter n stand for?", hint: "What number are you trying to find?" });
   L.push(round === 3 ? { key: "strategy", strand: "strategy", h: "Build the model", a: { expr: `${I.m}n-${I.F}` }, p: `Write the profit for selling n ${I.short}, as an expression in n.`, hint: `Each one earns ${I.p} − ${I.c} = ${I.m} AED. Then take away the fee.` }
-    : { key: "strategy", strand: "strategy", h: "Build the model", a: choices(`Profit = (${I.p} − ${I.c}) × n − ${I.F}`, [`Profit = ${I.p} × n`, `Profit = (${I.p} + ${I.c}) × n + ${I.F}`]), p: "Which formula gives your profit?", hint: "Profit is what you earn, take away what you spend. Don't forget the stall fee." });
+    : { key: "strategy", strand: "strategy", h: "Build the model", a: choices(`Profit = (${I.p} − ${I.c}) × n − ${I.F}`, [`Profit = ${I.p} × n − ${I.F}`, `Profit = (${I.p} + ${I.c}) × n + ${I.F}`]), p: "Which formula gives your profit?", hint: "Profit is what you earn, take away what you spend. Don't forget the stall fee." });
   L.push({ key: "solve", strand: "solve", h: "Solve it", body: () => [h("p", {}, `To make ${I.T} AED profit: ${I.m}n − ${I.F} = ${I.T}`)], a: { num: I.exact }, p: "Solve the equation. n = ?", hint: `Add ${I.F} to both sides, then divide by ${I.m}. Your answer can be a decimal.` });
-  L.push({ key: "accuracy", strand: "sense", h: "How accurate?", a: choices(`${I.n}: round up, because ${I.n - 1} ${I.short} make only ${I.profit(I.n - 1)} AED`, [`${I.n - 1}: always round down`, `${N(I.exact)}: keep the decimal, it's more exact`]),
+  L.push({ key: "accuracy", strand: "sense", h: "How accurate?", a: choices(`${I.n}: round up, because ${I.n - 1} ${I.short} make only ${I.profit(I.n - 1)} AED`, [`${I.n - 1}: always round down, as you can't sell part of one`, `${N(I.exact)}: keep the decimal, it's more exact`]),
     p: `You can't sell part of a ${I.one}. How many must you sell, and why?`, hint: `Work out the profit for ${I.n - 1}. Is it enough?` });
   L.push({ key: "check", strand: "sense", h: "Check it", a: { num: I.profit(I.n) }, p: `Check: what profit do ${I.n} ${I.short} make?`, hint: `${I.m} × ${I.n} − ${I.F}` });
-  L.push({ key: "sense", strand: "sense", h: "Does it make sense?", a: choices(`Yes: the market is open 4 hours, so that's about one every ${I.mins} minutes`, ["Yes: maths answers are always right", "No: you can never sell that many"]),
+  L.push({ key: "sense", strand: "sense", h: "Does it make sense?", a: choices(`Yes: the market is open 4 hours, so that's about one every ${I.mins} minutes`, ["Yes: the equation was solved correctly, so it must be right", "No: nobody could sell that many in one day at a market"]),
     p: `Is selling ${I.n} ${I.short} in a 4-hour market realistic?`, hint: "4 hours is 240 minutes. Share them between the sales." });
   return L;
 }
@@ -141,6 +141,6 @@ export const MARKET_DAY = {
   sheet: I => [h("p", {}, h("b", {}, story(I))), h("p", { class: "small muted" }, "How many must you sell?")],
 };
 export const MARKET_CHECKS = [
-  ck("Your answer is 23.4 people. What do you do?", "Round to a whole number that makes sense, and say why", ["Write 23.4 people", "Always round down"], "Real things often come in whole numbers. Decide up or down from the context, and justify it."),
-  ck("What is the last step of a real-life problem?", "Check the answer makes sense in real life", ["Underline the answer", "Make the number bigger"], "Ask: is it realistic? Put the answer back into the situation."),
+  ck("Your answer is 23.4 people. What do you do?", "Round to a whole number that makes sense, and say why", ["Write 23.4 people, because the exact answer is best", "Always round down, because you can't have part of one"], "Real things often come in whole numbers. Decide up or down from the context, and justify it."),
+  ck("What is the last step of a real-life problem?", "Check the answer makes sense in real life", ["Underline the answer twice so it stands out", "Round the number to make it neater"], "Ask: is it realistic? Put the answer back into the situation."),
 ];
