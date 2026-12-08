@@ -127,7 +127,7 @@ function isSimplified(src,maxTerms){
 /* answer checking. spec: {num}, {expr, simp, terms}, {choice}, {any:[...]}, {words:[...]} */
 function checkAns(spec,input){
   const s=String(input||"").trim(); if(!s) return {ok:false,empty:true};
-  if("num" in spec){ const v=numVal(s); if(v==null) return {ok:false,msg:"Type a number (like 7, −3 or 2.5)."}; return {ok:Math.abs(v-spec.num)<1e-6}; }
+  if("num" in spec){ const v=numVal(s.replace(/\s*(trillion|million)(\s*km)?$/i,"").replace(/\s*(N\/kg|N|kg|km|AU|ly|[Ll]ight ?[Yy]ears?|[Nn]ewtons?|[Hh]ours?|[Mm]etres?)\.?$/,"").replace(/\s+(m|h)$/,"").trim()||s); if(v==null) return {ok:false,msg:"Type a number (like 7, −3 or 2.5)."}; return {ok:Math.abs(v-spec.num)<1e-6}; }
   if("expr" in spec){
     let ok=false; try{ ok=equiv(s,spec.expr); }catch(e){}
     if(!ok){ try{ parse(stripLHS(s)); }catch(e){ return {ok:false,msg:"I couldn't read that. Use letters, numbers, + − and brackets."}; } return {ok:false}; }

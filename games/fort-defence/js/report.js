@@ -36,7 +36,8 @@ export function createReport({ save, prog, cards, day, patrol, toast }) {
       r.topics.forEach(id => {
         const key = kp(pack, id), t = pack.topics.find(x => x.id === id); if (!t) return;
         const I = t.kind ? { s: stars(key) >= 3 ? "growing" : stars(key) || S().learnDone[key] ? "learning" : "ahead", cards: [] } : cards.idea(key);
-        out.push({ key, t, region: r, idea: I, can: (pack.can || {})[id] || t.title });
+        const cn = (pack.can || {})[id] || t.title, tiers = Array.isArray(cn) ? cn : null;   // three tiers (state, explain, evaluate), ticked by stars 1 to 3
+        out.push({ key, t, region: r, idea: I, can: tiers ? tiers[0] : cn, tiers });
       });
       const lord = r.lord || r.final; if (lord) { const b = S().bosses[r.final ? kp(pack, "final") : kp(pack, r.n)]; out.push({ lord, region: r, fin: !!r.final, b }); }
     });
@@ -136,7 +137,8 @@ export function createReport({ save, prog, cards, day, patrol, toast }) {
       const L = light(x), act = (L === "red" || L === "amber") ? practise(x) : null, secure = x.idea.s === "secure";
       const row = h("div", { class: "rp-row l-" + L + (x.key === here ? " here" : "") },
         h("span", { class: "rp-dot " + LIGHT[L].c, "aria-hidden": "true" }),
-        h("div", { class: "rp-can" }, h("div", {}, x.can, x.key === here ? h("span", { class: "rp-here" }, " · You are here") : null),
+        h("div", { class: "rp-can" }, x.tiers ? h("div", { class: "rp-tiers" }, x.key === here ? h("div", { class: "rp-here" }, "You are here") : null, ...x.tiers.map((c, i) => h("div", { class: stars(x.key) > i ? "rp-tier got" : "rp-tier" }, (stars(x.key) > i ? "✅ " : "⬜ ") + c)))
+          : h("div", {}, x.can, x.key === here ? h("span", { class: "rp-here" }, " · You are here") : null),
           grown ? h("div", { class: "small muted" }, detail(x)) : null),
         h("span", { class: "rp-st" }, LIGHT[L].w + (L === "green" && secure ? " ★" : "")),
         act ? h("button", { class: "btn small primary rp-go", type: "button", onclick: () => { sfx("click"); act(); } }, "Practise now") : null);

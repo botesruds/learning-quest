@@ -48,6 +48,12 @@ export const STYLES = {
   8: { log: 0xb5734f, log2: 0x8c5a3a, tip: 0xffe0b0, stone: 0xd98b5f, stone2: 0xb5734f, stone3: 0xf0b48a, roof: 0x8c3b2a, roof2: 0xd2382b, banner: 0xc0392b, metal: 0x6b4a32 },   // Muscle Mountain: red rock
   9: { log: 0x90a4ae, log2: 0x78909c, tip: 0x7ff0ff, stone: 0xdfe8ef, stone2: 0xb0bec5, stone3: 0xf5f9fc, roof: 0x2fb7e6, roof2: 0x5c6bc0, banner: 0x5c6bc0, metal: 0x546e7a },   // Investigation Lab: steel and glass
   10: { log: 0x4a2a5a, log2: 0x3a2048, tip: 0x7cf3ff, dark: 0x2f2440, stone: 0x5b4369, stone2: 0x4a3558, stone3: 0x6f5580, roof: 0xff5fae, roof2: 0x7cf3ff, banner: 0xff5fae, metal: 0x2f2440 },   // Brain Citadel: purple and neon
+  11: { log: 0x8d8478, log2: 0x6e6457, tip: 0x9fa8ff, stone: 0xb9b2a6, stone2: 0x9a9284, stone3: 0xd8d0c0, roof: 0x3949ab, roof2: 0x5c6bc0, banner: 0x3949ab, metal: 0x4a4540 },   // Gravity Gate: heavy grey rock, indigo roofs
+  12: { log: 0x90a4ae, log2: 0x78909c, tip: 0xffffff, stone: 0xeceff1, stone2: 0xcfd8dc, stone3: 0xffffff, roof: 0x3949ab, roof2: 0x90caf9, banner: 0x3949ab, metal: 0x607d8b },   // Orbit Ring: moon-white
+  13: { log: 0xc98f3a, log2: 0xa8733a, tip: 0xffe066, stone: 0xffd88a, stone2: 0xe8b04a, stone3: 0xffeab0, roof: 0xff7a1f, roof2: 0xd2382b, banner: 0xd2382b, metal: 0x8a4b1f },   // Star Forge: sun gold
+  14: { log: 0x9c6b3a, log2: 0x7d522b, tip: 0xffffff, stone: 0xf3ead2, stone2: 0xd8ccb0, stone3: 0xfffaf0, roof: 0x2f8fd6, roof2: 0xe0782f, banner: 0x3fae4a, metal: 0x6b4a32 },   // Season Spire: four seasons
+  15: { log: 0x3f4f7a, log2: 0x26304f, tip: 0x7cf3ff, dark: 0x15122a, stone: 0xdfe8ef, stone2: 0xb0bec5, stone3: 0xf5f9fc, roof: 0xd2382b, roof2: 0x7cf3ff, banner: 0xd2382b, metal: 0x26304f },   // Light-Year Lighthouse: red and white
+  16: { log: 0x2f2a4a, log2: 0x26213d, tip: 0x7cf3ff, dark: 0x15122a, stone: 0x4a4370, stone2: 0x3a3360, stone3: 0x5e5690, roof: 0x9f5cff, roof2: 0x7cf3ff, banner: 0x9f5cff, metal: 0x15122a },   // Void Citadel
   20: { log: 0xb08a5a, log2: 0x8f6c42, tip: 0xffc83d, stone: 0xe6dcc0, stone2: 0xc9bc98, stone3: 0xf6efda, roof: 0xe0782f, roof2: 0x2f6fbf, banner: 0x2f6fbf, metal: 0x5a6470 },   // Line Lookout: pale stone, orange roofs
 };
 let styleNow = 1;

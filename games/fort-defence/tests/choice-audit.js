@@ -8,7 +8,7 @@ async function gather(port=8851){
   await p.goto(`http://localhost:${port}/games/fort-defence/tests/none`).catch(()=>{});
   const out=await p.evaluate(async()=>{
     const mods={
-      'algebra':'/games/fort-defence/packs/algebra-u3/pack.js','science':'/games/fort-defence/packs/science-u2/pack.js',
+      'algebra':'/games/fort-defence/packs/algebra-u3/pack.js','science':'/games/fort-defence/packs/science-u2/pack.js','space':'/games/fort-defence/packs/science-u5/pack.js',
       'commands':'/games/fort-defence/packs/commands.js','reading':'/games/fort-defence/packs/reading/strategies.js','writing':'/games/fort-defence/packs/writing/floors.js',
     };
     const found=new Map(); const seen=new WeakSet();

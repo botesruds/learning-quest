@@ -12,7 +12,9 @@ window.CATALOG=[
   ]},
   { subject:"Science", emoji:"🔬", color:"var(--c2)", games:[
     { id:"fort-defence", title:"Fort Defence: Science", icon:"🦠", path:"games/fort-defence/?subject=science",
-      blurb:"Unit 2, How are we organised? Cells, bones and muscles. Same fort, new lands." }
+      blurb:"Unit 2, How are we organised? Cells, bones and muscles. Same fort, new lands." },
+    { id:"fort-defence", title:"Fort Defence: Space", icon:"🪐", path:"games/fort-defence/?subject=space",
+      blurb:"Coming up in Term 2: How does gravity shape our universe? Gravity, orbits, stars and seasons." }
   ]},
   // not a game of its own: opens the valley that Fort Defence builds from everything mastered (cta = the button's word)
   { subject:"My Valley", emoji:"🏡", color:"var(--c3)", games:[

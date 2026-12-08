@@ -26,7 +26,7 @@ const {chromium}=require('playwright');const {serve}=require('./mock');
   const srv=await serve(require('path').resolve(__dirname,'../../..'),8853); const b=await chromium.launch({args:['--use-angle=swiftshader']});
   const p=await (await b.newContext()).newPage(); await p.goto('http://localhost:8853/games/fort-defence/tests/none').catch(()=>{});
   const stale=await p.evaluate(async()=>{ const out=[];
-    for(const [pk,nf] of [['algebra-u3','NOTES'],['science-u2','NOTES']]){
+    for(const [pk,nf] of [['algebra-u3','NOTES'],['science-u2','NOTES'],['science-u5','NOTES']]){
       const P=(await import(`/games/fort-defence/packs/${pk}/pack.js`)).default; const {NOTES}=await import(`/games/fort-defence/packs/${pk}/notes.js`);
       for(const [id,notes] of Object.entries(NOTES)){ const t=P.topics.find(x=>String(x.id)===id); const items=[...(t&&t.checks||[]),...((P.understanding||{})[id]||[])];
         const keys=new Set(); items.forEach(u=>{ const q=String(u.q||'').replace(/<[^>]+>/g,''); [[u.c,u.a],[u.fixes,u.fix]].forEach(([c,a])=>(c||[]).forEach((x,i)=>{ if(i!==a){ keys.add(x); keys.add(q+'|'+x); } })); });
