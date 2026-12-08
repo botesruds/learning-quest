@@ -20,6 +20,8 @@ export const REGION_LOOK = {
   14: { name: "Season Spire", grass: 0x7cc25a, grass2: 0x6ab04a, dirt: 0x7a5236, sand: 0xf2e2b0, water: 0x2f8fd6, leaf: [0xe0782f, 0x3fae4a, 0xd9b23a] },
   15: { name: "Light-Year Lighthouse", grass: 0x4a5a8a, grass2: 0x3f4f7a, dirt: 0x26304f, sand: 0x7a86b0, water: 0x7cf3ff, leaf: [0x9fa8ff, 0x7c86e6, 0xc5caff], lava: true, glow: 0x3fd0ff },
   16: { name: "Void Citadel", grass: 0x2f2a4a, grass2: 0x26213d, dirt: 0x15122a, sand: 0x4a4370, water: 0xb36bff, leaf: [0x7c4dff, 0x9f7aff, 0x5e35b1], lava: true, glow: 0x9f5cff },
+  // maths: Line Lookout (linear functions), a windy green plateau with lookout towers
+  20: { name: "Line Lookout", grass: 0x7fc75a, grass2: 0x6db64b, dirt: 0x8a6f4a, sand: 0xf0dfa0, water: 0x2f9fd6, leaf: [0x2f8f6a, 0x49a86f, 0xe0a33c] },
 };
 /* each region's demons wear their own colours (troll-lings, frost sprites, wind-up gremlins, lava imps) */
 export const REGION_DEMON = {
@@ -38,6 +40,7 @@ export const REGION_DEMON = {
   14: { imp: { body: 0x9fd0ff, belly: 0xffffff, horn: 0xe0782f }, bat: { body: 0x2f6fbf, belly: 0xbfe3ff, horn: 0xffd23f } },   // snow-and-sun sprites
   15: { imp: { body: 0x3f4f7a, belly: 0x9fa8ff, horn: 0x7cf3ff }, bat: { body: 0x26304f, belly: 0x7c86e6, horn: 0x7cf3ff } },   // dark drifters
   16: { imp: { body: 0x5e35b1, belly: 0xb39ddb, horn: 0x7cf3ff }, bat: { body: 0x15122a, belly: 0x9f5cff, horn: 0xffd23f } },
+  20: { imp: { body: 0xe08a2e, belly: 0xffd9a0, horn: 0x2f6fbf }, bat: { body: 0x2f6f8f, belly: 0x9fd8f0, horn: 0xffd23f } },   // kite goblins
 };
 
 /* ---------- island of chunky columns ---------- */
@@ -146,6 +149,7 @@ export function makeKeep(style = "wood") {
     14: { wall: 0xf3ead2, trim: 0x3fae4a, roof: 0x2f8fd6, stone: 0xbfa576 },
     15: { wall: 0xdfe8ef, trim: 0x26304f, roof: 0xd2382b, stone: 0x4a5a8a },
     16: { wall: 0x2f2a4a, trim: 0x7cf3ff, roof: 0x9f5cff, stone: 0x15122a },
+    20: { wall: 0xf0e6c8, trim: 0x2f6fbf, roof: 0xe0782f, stone: 0xa89a7a },
   }[style === 1 ? "wood" : style] || { wall: 0xc0894f, trim: 0x8a5a2e, roof: 0xd9473b, stone: 0xa9b1bb };
   const g = new THREE.Group();
   g.add(block(3.6, 0.6, 3.6, S.stone, 0, 0, 0, { r: 0.12 }));                 // stone footing
@@ -267,6 +271,7 @@ export const LORDS = {
   6: { body: 0x7ed957, belly: 0xe8ffb8, horn: 0xff7eb6, glow: 0xfff36a, size: 2.8, heavy: true },                       // the Blob King, a giant germ
   7: { body: 0xe8e0c8, belly: 0xffffff, horn: 0x6d5a4a, glow: 0xff5a5a, size: 2.8, heavy: true, crown: true },          // the Bone Breaker
   8: { body: 0xc0392b, belly: 0xffb38a, horn: 0xffe0b0, size: 3.0, heavy: true },                                       // the Cramp Colossus
+  20: { body: 0x3f7fbf, belly: 0xbfe0ff, horn: 0xffc83d, glow: 0xffc83d, size: 3.0, heavy: true, crown: true },              // the Gradient Giant
   10: { body: 0x7b3fa0, belly: 0xff9ad5, horn: 0x7cf3ff, glow: 0x7cf3ff, size: 3.2, heavy: true, wings: true, wingCol: 0x4a2a5a, crown: true },  // the Great Germ
   11: { body: 0x7a7266, belly: 0xb9b2a6, horn: 0x3949ab, glow: 0x9fa8ff, size: 3.0, heavy: true },                       // the Heavy Golem
   12: { body: 0xcfd8dc, belly: 0xffffff, horn: 0x3949ab, glow: 0x7cf3ff, size: 2.8, heavy: true },                       // the Orbit Wraith

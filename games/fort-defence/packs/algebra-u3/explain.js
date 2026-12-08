@@ -5,6 +5,7 @@
    must = key ideas, each a list of words or phrases (any one counts) plus the hint shown when it is missing.
    Written 1 December 2026. */
 const I = (w, hint) => ({ w, hint });
+import { LINE_EXPLAIN } from "./lines-extra.js";
 export const EXPLAIN_BACK = {
   1: { q: "What does a letter like n mean in algebra?", starter: "A letter like n means", model: "A letter like n means a number we don't know yet. In one problem it always stands for the same number.",
        must: [I(["number", "amount", "value"], "What kind of thing does the letter stand for?"), I(["don't know", "dont know", "unknown", "not know", "mystery", "any", "can change", "varies"], "Do we know what the number is yet?")] },
@@ -48,4 +49,5 @@ export const EXPLAIN_BACK = {
        must: [I(["square", "1, 4, 9", "n²", "n2"], "Which numbers do you compare it with?")] },
   22: { q: "How do you follow a flowchart with a loop?", starter: "I follow", model: "I follow the arrows one box at a time and write the number after each box. At a yes/no question I go the way the answer says, and I repeat until it says stop.",
        must: [I(["arrow", "box", "step", "order", "one at a time"], "How do you move through it?"), I(["yes", "no", "question", "repeat", "again", "until", "loop", "stop"], "What do you do at a diamond?")] },
+  ...LINE_EXPLAIN,
 };

@@ -54,6 +54,7 @@ export const STYLES = {
   14: { log: 0x9c6b3a, log2: 0x7d522b, tip: 0xffffff, stone: 0xf3ead2, stone2: 0xd8ccb0, stone3: 0xfffaf0, roof: 0x2f8fd6, roof2: 0xe0782f, banner: 0x3fae4a, metal: 0x6b4a32 },   // Season Spire: four seasons
   15: { log: 0x3f4f7a, log2: 0x26304f, tip: 0x7cf3ff, dark: 0x15122a, stone: 0xdfe8ef, stone2: 0xb0bec5, stone3: 0xf5f9fc, roof: 0xd2382b, roof2: 0x7cf3ff, banner: 0xd2382b, metal: 0x26304f },   // Light-Year Lighthouse: red and white
   16: { log: 0x2f2a4a, log2: 0x26213d, tip: 0x7cf3ff, dark: 0x15122a, stone: 0x4a4370, stone2: 0x3a3360, stone3: 0x5e5690, roof: 0x9f5cff, roof2: 0x7cf3ff, banner: 0x9f5cff, metal: 0x15122a },   // Void Citadel
+  20: { log: 0xb08a5a, log2: 0x8f6c42, tip: 0xffc83d, stone: 0xe6dcc0, stone2: 0xc9bc98, stone3: 0xf6efda, roof: 0xe0782f, roof2: 0x2f6fbf, banner: 0x2f6fbf, metal: 0x5a6470 },   // Line Lookout: pale stone, orange roofs
 };
 let styleNow = 1;
 export function setStyle(r) { styleNow = STYLES[r] ? r : 1; Object.assign(C, BASE, STYLES[styleNow]); }

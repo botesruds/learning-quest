@@ -194,4 +194,8 @@ A[22] = {
   rule: "Follow the arrows one box at a time. Write the number after each box.",
 };
 
+/* Line Lookout (days 26 to 31): see lines-extra.js */
+import { LINE_ANOTHER } from "./lines-extra.js";
+Object.assign(A, LINE_ANOTHER);
+
 export const ANOTHER = A;

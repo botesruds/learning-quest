@@ -143,4 +143,8 @@ U[22] = [
   { k: "build", q: "A flowchart does: input n, × 5, + 2. Build the output as a formula.", tiles: ["5n", "+", "2", "×", "n"], ans: "5n+2", why: "n times 5 is 5n, then add 2: 5n + 2." },
 ];
 
+/* Line Lookout (days 26 to 31): see lines-extra.js */
+import { LINE_U } from "./lines-extra.js";
+Object.assign(U, LINE_U);
+
 export const UNDERSTANDING = U;
