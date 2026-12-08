@@ -28,7 +28,7 @@ export const eraOf = n => ERAS.reduce((a, e, i) => (n >= e.at ? i : a), 0);
 
 const STATUE_NAMES = { storm: "⚡ The Storm Stone", flood: "🌊 The Flood Post", locusts: "🦗 The Swarm Bell", rockslide: "🪨 The Rock Cairn" };
 const statueName = k => STATUE_NAMES[k] || "🗿 A keepsake statue";
-const QUARTER_NAMES = { "algebra-u3": "Builders' Yard", "science-u2": "Healers' Garden" };
+const QUARTER_NAMES = { "algebra-u3": "Builders' Yard", "science-u2": "Healers' Garden", "science-u5": "Stargazers' Rise" };
 const PACK_COLS = [0x3d6fd6, 0x2f9e5e, 0xc2453a, 0x2a9bb0, 0xb0663a, 0x6a7a2a];
 const PACK_SLOTS = ["NW", "NE", "N", "W", "E", "S"];
 const SLOT = { NW: [0, 0], N: [1, 0], NE: [2, 0], W: [0, 1], C: [1, 1], E: [2, 1], SW: [0, 2], S: [1, 2], SE: [2, 2] };

@@ -3,8 +3,9 @@
    To add a subject, add its pack here and a card in catalog.js. */
 import algebraU3 from "./algebra-u3/pack.js";
 import scienceU2 from "./science-u2/pack.js";
+import scienceU5 from "./science-u5/pack.js";
 
-export const PACKS = [algebraU3, scienceU2];
+export const PACKS = [algebraU3, scienceU2, scienceU5];
 
 /* the pack being played: ?subject=science (or the pack id); the first pack when nothing is asked for */
 export function activePack() {
