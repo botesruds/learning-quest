@@ -113,12 +113,18 @@ day's stars. A dispatch is `{ day, title, pic, text: [sentences], words: { word:
 (the sentence to highlight after a miss), `ans` + `key` for tap-the-proof-sentence (`s: "evidence"`), or `order`.
 `node tests/content-check.js` checks every index.
 
+## "I can" tiers
+
+`can: { 1: "I can …" }` gives one statement per day. A day can instead give three, `can: { 1: ["state…", "explain…", "evaluate…"] }`
+(the school's three tiers): the report then shows all three and ticks the first at star 1, the second at star 2 and the third at star 3.
+The space pack (`science-u5`) does this.
+
 ## Subjects
 
 Each pack is its own subject track with its own quest map, lands, forts, demon lords and final boss. Materials, gold, tower plans,
 the hero and badges are shared. The home page opens a pack with `?subject=<subject or pack id>`, for example
 `games/fort-defence/?subject=science`; with no subject the first pack (maths) plays. Give each region its own `look` number
-(maths uses 1 to 5, science 6 to 10) so each land gets its own fort; add the look's colours in `js/models.js` (REGION_LOOK, REGION_DEMON,
+(maths uses 1 to 5, science Unit 2 uses 6 to 10, space (science Unit 5) uses 11 to 16) so each land gets its own fort; add the look's colours in `js/models.js` (REGION_LOOK, REGION_DEMON,
 LORDS, makeKeep) and `js/pieces.js` (STYLES). Prefix a pack's badge keys with its keyPrefix (`"sci2:l4"`, `"sci2:w1"`) so they never
 clash with another pack's. The final boss is saved under the keyPrefix + `"final"`.
 

@@ -301,6 +301,8 @@ body.sheet-open #ui{display:none}
 .sheet .rp-dot{width:20px;height:20px;border-radius:50%;flex:0 0 20px;border:2px solid transparent}
 .sheet .rp-dot.good{background:var(--good)}.sheet .rp-dot.warn{background:#E9A621}.sheet .rp-dot.bad{background:var(--bad)}.sheet .rp-dot.grey{background:transparent;border-color:var(--grey)}
 .sheet .rp-can{flex:1 1 220px;min-width:0}
+.sheet .rp-tier{font-size:.92rem;line-height:1.35;margin:1px 0;color:var(--muted)}
+.sheet .rp-tier.got{color:var(--ink)}
 .sheet .rp-here{color:#2f6fde;font-weight:700;font-size:.9rem}
 .sheet .rp-st{font-weight:700;white-space:nowrap}
 .sheet .rp-go{margin-left:auto}

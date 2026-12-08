@@ -13,6 +13,13 @@ export const REGION_LOOK = {
   8: { name: "Muscle Mountain", grass: 0xd98b5f, grass2: 0xc97a50, dirt: 0x7a3f2a, sand: 0xf0c49a, water: 0x2f86b8, leaf: [0x8c3b2a, 0xb5532f, 0x6f8f3a] },
   9: { name: "Investigation Lab", grass: 0x9fb8c9, grass2: 0x8ea8ba, dirt: 0x55606e, sand: 0xdfe8ef, water: 0x2fb7e6, leaf: [0x5c6bc0, 0x7986cb, 0x3f51b5] },
   10: { name: "Brain Citadel", grass: 0x6a4f7a, grass2: 0x5b4369, dirt: 0x2f2440, sand: 0x8c7aa0, water: 0xff5fae, leaf: [0xc06bd6, 0x9b4fb8, 0xe08ad6], lava: true, glow: 0xff2f8a },
+  // space lands (Unit 5: How does gravity shape our universe?)
+  11: { name: "Gravity Gate", grass: 0xb9b2a6, grass2: 0xa8a194, dirt: 0x6e6457, sand: 0xd8d0c0, water: 0x5c6bc0, leaf: [0x7e8c9a, 0x9aa8b6, 0x6b7a8a] },
+  12: { name: "Orbit Ring", grass: 0xcfd8dc, grass2: 0xbcc6cb, dirt: 0x78868f, sand: 0xeceff1, water: 0x3949ab, leaf: [0x90caf9, 0x64b5f6, 0xb3e5fc], snow: true },
+  13: { name: "Star Forge", grass: 0xe8b04a, grass2: 0xd99d38, dirt: 0x8a4b1f, sand: 0xffd88a, water: 0xff8a1f, leaf: [0xffc83d, 0xff9a3d, 0xffe066], lava: true, glow: 0xffb000 },
+  14: { name: "Season Spire", grass: 0x7cc25a, grass2: 0x6ab04a, dirt: 0x7a5236, sand: 0xf2e2b0, water: 0x2f8fd6, leaf: [0xe0782f, 0x3fae4a, 0xd9b23a] },
+  15: { name: "Light-Year Lighthouse", grass: 0x4a5a8a, grass2: 0x3f4f7a, dirt: 0x26304f, sand: 0x7a86b0, water: 0x7cf3ff, leaf: [0x9fa8ff, 0x7c86e6, 0xc5caff], lava: true, glow: 0x3fd0ff },
+  16: { name: "Void Citadel", grass: 0x2f2a4a, grass2: 0x26213d, dirt: 0x15122a, sand: 0x4a4370, water: 0xb36bff, leaf: [0x7c4dff, 0x9f7aff, 0x5e35b1], lava: true, glow: 0x9f5cff },
 };
 /* each region's demons wear their own colours (troll-lings, frost sprites, wind-up gremlins, lava imps) */
 export const REGION_DEMON = {
@@ -25,6 +32,12 @@ export const REGION_DEMON = {
   8: { imp: { body: 0xd2382b, belly: 0xffb38a, horn: 0xffffff }, bat: { body: 0x8c3b2a, belly: 0xf0a37a, horn: 0xffd23f } },
   9: { imp: { body: 0x5c6bc0, belly: 0xc5cae9, horn: 0x7ff0ff }, bat: { body: 0x37474f, belly: 0x90a4ae, horn: 0x7ff0ff } },
   10: { imp: { body: 0x9b4fb8, belly: 0xffb3e0, horn: 0x7cf3ff }, bat: { body: 0x4a2a5a, belly: 0xff5fae, horn: 0xffd23f } },
+  11: { imp: { body: 0x8d8478, belly: 0xc9c0b0, horn: 0x5c6bc0 }, bat: { body: 0x5a5248, belly: 0xa89f90, horn: 0x9fa8ff } },   // rock gremlins
+  12: { imp: { body: 0xb0bec5, belly: 0xeceff1, horn: 0x3949ab }, bat: { body: 0x455a64, belly: 0xcfd8dc, horn: 0x90caf9 } },   // moon sprites
+  13: { imp: { body: 0xff9a3d, belly: 0xffe066, horn: 0xd2382b }, bat: { body: 0xd2382b, belly: 0xffb347, horn: 0xffe066 } },   // sunspot imps
+  14: { imp: { body: 0x9fd0ff, belly: 0xffffff, horn: 0xe0782f }, bat: { body: 0x2f6fbf, belly: 0xbfe3ff, horn: 0xffd23f } },   // snow-and-sun sprites
+  15: { imp: { body: 0x3f4f7a, belly: 0x9fa8ff, horn: 0x7cf3ff }, bat: { body: 0x26304f, belly: 0x7c86e6, horn: 0x7cf3ff } },   // dark drifters
+  16: { imp: { body: 0x5e35b1, belly: 0xb39ddb, horn: 0x7cf3ff }, bat: { body: 0x15122a, belly: 0x9f5cff, horn: 0xffd23f } },
 };
 
 /* ---------- island of chunky columns ---------- */
@@ -127,6 +140,12 @@ export function makeKeep(style = "wood") {
     8: { wall: 0xe0a07a, trim: 0x8c3b2a, roof: 0xd2382b, stone: 0xb5734f },
     9: { wall: 0xdfe8ef, trim: 0x5c6bc0, roof: 0x2fb7e6, stone: 0x90a4ae },
     10: { wall: 0x4a2a5a, trim: 0x7cf3ff, roof: 0xff5fae, stone: 0x2f2440 },
+    11: { wall: 0xb9b2a6, trim: 0x5c6bc0, roof: 0x3949ab, stone: 0x8d8478 },
+    12: { wall: 0xeceff1, trim: 0x90a4ae, roof: 0x3949ab, stone: 0xb0bec5 },
+    13: { wall: 0xffd88a, trim: 0xd2382b, roof: 0xff7a1f, stone: 0xc98f3a },
+    14: { wall: 0xf3ead2, trim: 0x3fae4a, roof: 0x2f8fd6, stone: 0xbfa576 },
+    15: { wall: 0xdfe8ef, trim: 0x26304f, roof: 0xd2382b, stone: 0x4a5a8a },
+    16: { wall: 0x2f2a4a, trim: 0x7cf3ff, roof: 0x9f5cff, stone: 0x15122a },
   }[style === 1 ? "wood" : style] || { wall: 0xc0894f, trim: 0x8a5a2e, roof: 0xd9473b, stone: 0xa9b1bb };
   const g = new THREE.Group();
   g.add(block(3.6, 0.6, 3.6, S.stone, 0, 0, 0, { r: 0.12 }));                 // stone footing
@@ -249,5 +268,11 @@ export const LORDS = {
   7: { body: 0xe8e0c8, belly: 0xffffff, horn: 0x6d5a4a, glow: 0xff5a5a, size: 2.8, heavy: true, crown: true },          // the Bone Breaker
   8: { body: 0xc0392b, belly: 0xffb38a, horn: 0xffe0b0, size: 3.0, heavy: true },                                       // the Cramp Colossus
   10: { body: 0x7b3fa0, belly: 0xff9ad5, horn: 0x7cf3ff, glow: 0x7cf3ff, size: 3.2, heavy: true, wings: true, wingCol: 0x4a2a5a, crown: true },  // the Great Germ
+  11: { body: 0x7a7266, belly: 0xb9b2a6, horn: 0x3949ab, glow: 0x9fa8ff, size: 3.0, heavy: true },                       // the Heavy Golem
+  12: { body: 0xcfd8dc, belly: 0xffffff, horn: 0x3949ab, glow: 0x7cf3ff, size: 2.8, heavy: true },                       // the Orbit Wraith
+  13: { body: 0xff7a1f, belly: 0xffe066, horn: 0xd2382b, glow: 0xffffff, size: 3.0, heavy: true, crown: true },          // the Star Eater
+  14: { body: 0x9fd0ff, belly: 0xffffff, horn: 0xe0782f, glow: 0x3aa0ff, size: 3.0, heavy: true },                       // the Frost Titan
+  15: { body: 0x26304f, belly: 0x7c86e6, horn: 0x7cf3ff, glow: 0x7cf3ff, size: 2.8, heavy: true },                       // the Dark Drifter
+  16: { body: 0x4a2a8a, belly: 0xb39ddb, horn: 0x7cf3ff, glow: 0x7cf3ff, size: 3.2, heavy: true, wings: true, wingCol: 0x15122a, crown: true },  // the Void Dragon
 };
 export function makeLord(region) { return makeDemon("imp", region, LORDS[region] || LORDS[1]); }
