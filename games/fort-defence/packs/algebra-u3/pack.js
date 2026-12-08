@@ -8,6 +8,7 @@ import { ANOTHER } from "./another.js";
 import { EXPLAIN_BACK } from "./explain.js";
 import { NOTES } from "./notes.js";
 import { attachNotes } from "../../js/mistakes.js";
+import { LINE_STEPS, LINE_PREVIEW, LINE_CAN, LINE_BADGES, LINE_REGION, calcRound } from "./lines.js";
 
 /* day 21 is now the Pattern Expedition (js/expedition.js): three rounds, a rung ladder, and review cards */
 const T21 = STEPS.find(t => t.id === 21);
@@ -27,6 +28,12 @@ STEPS.push({ id: 25, stage: 5, kind: "exp", title: "Market Day: maths in real li
   { t: "show", h: "Profit", b: `<p><b>Profit</b> is the money you earn, take away the money you spend.</p><p>Sell something for 5 AED that cost 2 AED to make: you keep 3 AED from each one. Then take away fees you pay once, like the stall fee.</p>`, rule: "Profit = (price − cost) × number sold − fees." },
   howItWorks("a new market stall"),
 ] });
+
+/* Line Lookout (linear functions, days 26 to 31, added 8 Dec 2026): its own land after Pattern Peaks */
+STEPS.push(...LINE_STEPS); PREVIEWS[LINE_REGION.n] = LINE_PREVIEW; BADGES.push(...LINE_BADGES);
+/* day 8: about 1 question in 5 is a calculator round (decimals and negatives, typed with brackets) */
+const T8 = STEPS.find(t => t.id === 8), gen8 = T8.gen[0];
+T8.gen = [() => Math.random() < 0.2 ? calcRound() : gen8()];
 
 /* mistake help: a second explanation for each day, and a note for each wrong choice (see js/mistakes.js) */
 for (const t of STEPS) {
@@ -74,6 +81,7 @@ export default {
     22: "I can follow and write simple flowcharts and algorithms",
     24: "I can show my working so anyone can follow it: the letter, the equation, one step per line, a check and a sentence (Criterion C)",
     25: "I can use maths to solve a real problem, round sensibly and check the answer makes sense (Criterion D)",
+    ...LINE_CAN,
   },
   regions: [
     { n: 1, name: "Letter Land", emoji: "🏝️", look: 1, blurb: "Letters are just numbers in disguise.", topics: [1, 2, 3, 4, 5, 6, 7, 8],
@@ -82,6 +90,7 @@ export default {
       lord: { name: "the Bridge Troll", badge: "w2", questions: 8, checks: 2, need: 8 } },
     { n: 3, name: "Pattern Peaks", emoji: "🏔️", look: 3, blurb: "Find the rule that works for every step.", topics: [17, 18, 19, 20, 21],
       lord: { name: "the Pattern Yeti", badge: "w3", questions: 8, checks: 2, need: 8 } },
+    LINE_REGION,   // Line Lookout: region number 6 (keys must not clash with 4 and 5), placed on the road after Pattern Peaks
     { n: 4, name: "Robot Factory", emoji: "🏭", look: 4, blurb: "Give robots exact instructions.", topics: [22], lord: null },
     { n: 5, name: "Final Castle", emoji: "🏰", look: 5, blurb: "Run a market stall, then beat the Algebra Dragon to become Algebra Champion.", topics: [25],
       final: { name: "the Algebra Dragon", badge: "final", topics: EXAM_STEPS, need: 13 } },

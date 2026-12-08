@@ -397,4 +397,8 @@ N[22] = {
   "A flowchart asks \"Is the number bigger than 10?\" with Yes and No arrows. What is this box for?|It ends the flowchart when the number finally reaches 10": "Ovals end a flowchart. A diamond makes a decision.",
 };
 
+/* Line Lookout (days 26 to 31): see lines-extra.js */
+import { LINE_NOTES } from "./lines-extra.js";
+Object.assign(N, LINE_NOTES);
+
 export const NOTES = N;

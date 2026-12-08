@@ -48,6 +48,7 @@ export const STYLES = {
   8: { log: 0xb5734f, log2: 0x8c5a3a, tip: 0xffe0b0, stone: 0xd98b5f, stone2: 0xb5734f, stone3: 0xf0b48a, roof: 0x8c3b2a, roof2: 0xd2382b, banner: 0xc0392b, metal: 0x6b4a32 },   // Muscle Mountain: red rock
   9: { log: 0x90a4ae, log2: 0x78909c, tip: 0x7ff0ff, stone: 0xdfe8ef, stone2: 0xb0bec5, stone3: 0xf5f9fc, roof: 0x2fb7e6, roof2: 0x5c6bc0, banner: 0x5c6bc0, metal: 0x546e7a },   // Investigation Lab: steel and glass
   10: { log: 0x4a2a5a, log2: 0x3a2048, tip: 0x7cf3ff, dark: 0x2f2440, stone: 0x5b4369, stone2: 0x4a3558, stone3: 0x6f5580, roof: 0xff5fae, roof2: 0x7cf3ff, banner: 0xff5fae, metal: 0x2f2440 },   // Brain Citadel: purple and neon
+  20: { log: 0xb08a5a, log2: 0x8f6c42, tip: 0xffc83d, stone: 0xe6dcc0, stone2: 0xc9bc98, stone3: 0xf6efda, roof: 0xe0782f, roof2: 0x2f6fbf, banner: 0x2f6fbf, metal: 0x5a6470 },   // Line Lookout: pale stone, orange roofs
 };
 let styleNow = 1;
 export function setStyle(r) { styleNow = STYLES[r] ? r : 1; Object.assign(C, BASE, STYLES[styleNow]); }
