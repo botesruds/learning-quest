@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2E5FB8">
+<title>Holiday Practice</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<script src="../../shared/family.js"></script>
+<style>
+:root{ --ink:#1b2236; --muted:#5b6478; --paper:#fbf8f2; --surface:#fff; --line:#e3ddd2; --blue:#2E5FB8; --go:#1d8a33; --good:#e7f6ea; --bad:#fdecea; --red:#c0392b; --amber:#d68a00; --hint:#fff6dc;
+  --f:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif; color-scheme:light }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:19px/1.5 var(--f)}
+#app{max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 60px}
+h1{font-size:28px;margin:8px 0 2px} h2{font-size:23px;margin:22px 0 4px} h3{font-size:20px;margin:2px 0}
+p{margin:8px 0} .muted{color:var(--muted)} .small{font-size:15px} .big{font-size:22px} .center{text-align:center}
+.eyebrow{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:4px 0}
+.fixing{color:var(--amber)}
+.btn{font:700 18px var(--f);border:0;border-radius:14px;padding:12px 18px;background:var(--blue);color:#fff;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.go{background:var(--go)} .btn.quiet{background:#e8ecf4;color:var(--ink)}
+.btn.sure-s{background:#1d8a33} .btn.sure-t{background:#2E5FB8} .btn.sure-g{background:#7a8394}
+.link{background:none;border:0;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.top{margin-bottom:6px}
+.card{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:7px solid var(--cc);border-radius:16px;padding:14px;margin:10px 0}
+.card .pic{font-size:38px;width:52px;text-align:center;flex:none} .card .body{flex:1;min-width:0} .card p{margin:2px 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+details.days,details.day{margin-top:14px} details summary{cursor:pointer;font-weight:700} details.day{margin-left:6px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:3px;background:#ccc}
+.dot.green{background:#2fbf4a} .dot.amber{background:#f0a500} .dot.red{background:#e8463b}
+.foot{margin-top:30px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--paper);padding:6px 0;z-index:2}
+.x,.say{border:1px solid var(--line);background:var(--surface);border-radius:12px;min-width:46px;height:46px;font-size:20px;cursor:pointer}
+.prog{flex:1;height:12px;background:#e6e1d8;border-radius:8px;overflow:hidden} .prog i{display:block;height:100%;background:var(--go);border-radius:8px;transition:width .3s}
+.q{font-size:22px;font-weight:700;margin:12px 0}
+.spic{font-size:56px;text-align:center;margin:8px 0} .spic svg{max-width:100%;height:auto;font-size:initial}
+.passage{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
+.passage .ptext svg{max-width:100%;height:auto}
+.choices{display:grid;gap:10px}
+.choice{font:19px var(--f);text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--ink);min-height:54px}
+.choice.sel{border-color:var(--blue);background:#eef3fc} .choice.right{border-color:var(--go);background:var(--good)} .choice.wrong{border-color:var(--red);background:var(--bad);opacity:.8}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.lock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.fb p{border-radius:12px;padding:10px 14px} .fb .good,.good{background:var(--good)} .fb .bad,.bad{background:var(--bad)} .hint{background:var(--hint);border-radius:12px;padding:10px 14px}
+.sortitem{font-size:22px;font-weight:700;background:var(--surface);border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;margin:8px 0}
+.bins{display:flex;flex-wrap:wrap;gap:10px;justify-content:center} .bins .btn{flex:1 1 140px}
+.placed{min-height:40px;padding-left:28px} .placed li{margin:6px 0} .placed li.right .chip{border-color:var(--go);background:var(--good)} .placed li.wrong .chip{border-color:var(--red);background:var(--bad)}
+.pool{display:flex;flex-direction:column;gap:8px;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.chip{font:18px var(--f);text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink);width:100%}
+.answer{font:22px var(--f);width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.answer:focus{outline:none;border-color:var(--blue)} .answer.right{border-color:var(--go);background:var(--good)} .answer.wrong{border-color:var(--red);background:var(--bad)}
+.work .lrow{display:flex;gap:10px;align-items:center;margin:8px 0} .work .eq{font-size:24px;color:var(--muted);width:20px;text-align:center}
+.part{display:block;margin:12px 0} .plabel{font-weight:700}
+textarea{font:19px/1.45 var(--f);width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;margin-top:4px;resize:vertical;background:var(--surface);color:var(--ink)}
+.rubric{list-style:none;padding:0} .rubric li{padding:8px 12px;border-radius:10px;margin:6px 0} .rubric li.right{background:var(--good)} .rubric li.todo{background:var(--hint)}
+.selfcheck li{margin:6px 0}
+.skills{list-style:none;padding:0;max-width:520px;margin:16px auto} .skills li{padding:8px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:8px;margin:2px} .tag.ok{background:var(--good)} .tag.no{background:var(--hint)}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:15px} th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+@media (max-width:520px){ body{font-size:18px} .q{font-size:20px} .card .pic{font-size:30px;width:40px} }
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">Loading…</p></main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

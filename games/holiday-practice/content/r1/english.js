@@ -1,0 +1,507 @@
+// English: "Seeing Through Different Eyes" (The Outsiders by S. E. Hinton), chapters 1 and 2 only.
+// No events after chapter 2 are mentioned anywhere in this file.
+
+const LIT_PARTS = [
+  { k: "point", label: "Point", hint: "Answer the question in one sentence. Use its key words." },
+  { k: "evidence", label: "Evidence", hint: "A short quote or a specific detail from the novel." },
+  { k: "explain", label: "Explain", hint: "How does it show your point? What does it make the reader think or feel?" },
+  { k: "link", label: "Link", hint: "One last sentence that goes back to the question." },
+];
+
+const NOVEL_FACTS = [
+  "The Outsiders is set in Tulsa, Oklahoma, in the 1960s. It is narrated in the first person by Ponyboy Curtis, aged 14, a greaser.",
+  "Greasers are poor kids from the East Side. Socs (short for 'Socials') are rich kids from the West Side.",
+];
+
+export default [
+  /* ---------------------------------------------------------------- 1 */
+  {
+    id: "eng-1",
+    subject: "english",
+    day: "2026-12-14",
+    title: "Ponyboy tells the story: point of view",
+    pic: "👁️",
+    goal: "See how Ponyboy's point of view shapes what we think",
+    skills: {
+      "pov-person": "I can tell first person from third person",
+      "pov-see": "I can say what first person shows us and what it hides",
+      "pov-pony": "I can describe Ponyboy as a narrator",
+      "pov-write": "I can write a PEEL paragraph about point of view",
+    },
+    passages: {
+      p1: "<b>The walk home (chapter 1)</b><br>Ponyboy walks home alone from the movies. A car follows him. A group of Socs gets out and jumps him. He is pinned down and terrified. He yells for help, and his brothers and the gang run up and chase the Socs away.",
+      p2: "<b>Ponyboy on himself (chapter 1)</b><br>Ponyboy tells us he loves films and books. He gets good grades at school. He says the rest of the gang don't enjoy these things the way he does, so he often feels a bit different from them.",
+    },
+    steps: [
+      { t: "learn", pic: "👁️", text: "Point of view means: whose eyes tell the story.", more: "In The Outsiders, we see everything through Ponyboy's eyes." },
+      { t: "learn", pic: "🙋", text: "First person: the narrator says 'I', 'me' and 'we'.", more: "Third person: someone outside tells it, using 'he', 'she' and 'they'." },
+      {
+        t: "sort", skill: "pov-person", q: "First person or third person?", bins: ["First person 🙋", "Third person 📷"],
+        items: [
+          { x: "I walked home from the movies.", b: 0, why: "'I' means the narrator is in the story." },
+          { x: "He walked home from the movies.", b: 1, why: "'He' means someone outside is telling it." },
+          { x: "We ran to help him.", b: 0, why: "'We' includes the narrator, so it is first person." },
+          { x: "Ponyboy felt scared.", b: 1, why: "A name instead of 'I' means an outside narrator." },
+          { x: "My brother Darry works two jobs.", b: 0, why: "'My' is a first-person word." },
+          { x: "She talked to the boys at the drive-in.", b: 1, why: "'She' is a third-person word." },
+        ],
+      },
+      {
+        t: "mcq", skill: "pov-person", q: "Which sentence is in the first person?", pic: "🙋",
+        c: ["I wished I had a ride home.", "He wished he had a ride home.", "Ponyboy wanted a ride home.", "They all hoped for a lift."],
+        a: 0,
+        why: "'I' tells us the narrator is the one in the story.",
+        notes: {
+          "He wished he had a ride home.": "'He' is third person: someone outside is telling it.",
+          "Ponyboy wanted a ride home.": "Using his name, not 'I', is third person.",
+          "They all hoped for a lift.": "'They' is third person. Look for 'I' or 'we'.",
+        },
+      },
+      {
+        t: "type", skill: "pov-person", q: "Fill the gap: a story told by an 'I' narrator is in the ___ person.",
+        ans: { words: ["first"] }, hint: "Is it first, second or third?",
+        why: "An 'I' narrator tells the story in the first person.",
+        notes: { "third": "Third person uses 'he', 'she' and 'they'. An 'I' narrator is first person." },
+      },
+      {
+        t: "mcq", skill: "pov-pony", q: "Who narrates The Outsiders?", pic: "📖",
+        c: ["Ponyboy, aged 14", "Darry, aged 20", "Sodapop, aged 16", "A voice outside the story"],
+        a: 0,
+        why: "Ponyboy, the youngest Curtis brother, tells the whole story as 'I'.",
+        notes: {
+          "Darry, aged 20": "Darry is Ponyboy's eldest brother. We only see him through Ponyboy's eyes.",
+          "Sodapop, aged 16": "Sodapop is a brother in the story, but he is not the one telling it.",
+          "A voice outside the story": "The novel says 'I', so the narrator is inside the story: Ponyboy.",
+        },
+      },
+      { t: "learn", pic: "🔦", text: "First person is like a torch: we see what Ponyboy sees.", more: "We also hear his thoughts and feelings." },
+      { t: "learn", pic: "🙈", text: "But a torch has edges. We can't see inside other people's heads.", more: "And Ponyboy is a greaser, so he may be biased: on one side." },
+      {
+        t: "mcq", skill: "pov-see", p: "p1", q: "What can the reader really know in this scene?",
+        c: ["How scared Ponyboy feels", "What the Socs are thinking", "Why the Socs picked him", "How the Socs feel later"],
+        a: 0,
+        why: "Ponyboy is the narrator, so we get his feelings from the inside.",
+        notes: {
+          "What the Socs are thinking": "We can't get inside the Socs' heads. Only Ponyboy's.",
+          "Why the Socs picked him": "Ponyboy can only guess. The narrator can't read their minds.",
+          "How the Socs feel later": "Ponyboy isn't with them later, so he can't tell us.",
+        },
+      },
+      {
+        t: "sort", skill: "pov-see", q: "Can the reader know this from Ponyboy's narration?", bins: ["We can know it ✅", "We can't know it ❌"],
+        items: [
+          { x: "Ponyboy is scared when the car follows him", b: 0, why: "It's his own feeling, so he can tell us." },
+          { x: "What the Socs say to each other once they drive off", b: 1, why: "Ponyboy isn't there, so he can't report it." },
+          { x: "Ponyboy thinks Darry doesn't like him", b: 0, why: "It's Ponyboy's own thought, so we hear it." },
+          { x: "What Darry truly feels about Ponyboy", b: 1, why: "We can't see inside Darry's head, only Ponyboy's." },
+          { x: "Ponyboy loves films and books", b: 0, why: "He tells us this about himself." },
+          { x: "What Johnny thinks when he's alone", b: 1, why: "Ponyboy can't hear Johnny's private thoughts." },
+        ],
+      },
+      {
+        t: "mcq", skill: "pov-see", q: "Why might Ponyboy be biased about the Socs?", pic: "⚖️",
+        c: ["He's a greaser, on the other side", "He has never even seen a Soc before", "He read about Socs in a book", "He is a Soc in secret himself"],
+        a: 0,
+        why: "He belongs to one side, and the Socs have hurt him and his friends.",
+        notes: {
+          "He has never even seen a Soc before": "He has met Socs, and they jumped him on page one.",
+          "He read about Socs in a book": "He knows Socs from real life, not from books.",
+          "He is a Soc in secret himself": "Ponyboy is a greaser from the East Side.",
+        },
+      },
+      { t: "learn", pic: "📚", text: "Ponyboy tells us about himself too.", more: "He loves films and books, and he feels a bit different from the gang." },
+      {
+        t: "mcq", skill: "pov-pony", p: "p2", q: "What makes Ponyboy feel different from the gang?",
+        c: ["He loves films and books", "He is the oldest of the brothers", "He owns a fast new car", "He has been in jail"],
+        a: 0,
+        why: "Ponyboy says the others don't enjoy films and books the way he does.",
+        notes: {
+          "He is the oldest of the brothers": "Darry is the oldest. Ponyboy is the youngest, at 14.",
+          "He owns a fast new car": "Ponyboy walks home. Fast new cars belong to the Socs.",
+          "He has been in jail": "That's Dally, not Ponyboy.",
+        },
+      },
+      {
+        t: "type", skill: "pov-pony", q: "At the start, Ponyboy walks home alone from the ___.",
+        ans: { words: ["movies", "movie", "cinema", "films", "film", "pictures"] }, hint: "Where do you go to watch a film?",
+        why: "The novel opens with Ponyboy leaving the movies on his own.",
+      },
+      {
+        t: "order", skill: "pov-see", q: "Put chapter 1 in order.",
+        items: ["Ponyboy leaves the movies alone", "A car follows him", "Socs jump him", "The gang chases the Socs off", "Darry tells him off for walking alone"],
+        why: "The attack comes first, then the rescue, then Darry's telling-off at home.",
+      },
+      {
+        t: "mcq", skill: "pov-write", q: "We feel Ponyboy's fear from the inside. How does this make the reader feel?", pic: "💭",
+        c: ["Sorry for him and on his side", "Cross with him for being out", "Bored, as nothing happens", "Glad the Socs got away with it"],
+        a: 0,
+        why: "Inside his head, we share his fear, so we side with him and the greasers.",
+        notes: {
+          "Cross with him for being out": "Darry feels that way, but Hinton makes the reader feel for Ponyboy.",
+          "Bored, as nothing happens": "A boy is attacked on page one. Hinton wants us gripped, not bored.",
+          "Glad the Socs got away with it": "We see the Socs as the attackers, so we aren't glad.",
+        },
+      },
+      {
+        t: "mcq", skill: "pov-write", q: "Best Evidence for: 'We see the Socs through a greaser's eyes'?", pic: "🔎",
+        c: ["We only feel Ponyboy's fear in the attack", "Ponyboy has two older brothers at home", "Ponyboy's parents were killed in a car crash", "Sodapop works at a gas station in town"],
+        a: 0,
+        why: "It shows we only get the greaser side of the attack.",
+        notes: {
+          "Ponyboy has two older brothers at home": "True, but it says nothing about how we see the Socs.",
+          "Ponyboy's parents were killed in a car crash": "True and sad, but it isn't about the Socs.",
+          "Sodapop works at a gas station in town": "True, but it doesn't show the Socs at all.",
+        },
+      },
+      { t: "learn", pic: "✍️", text: "Now write a PEEL paragraph.", more: "Point. Evidence. Explain: what does it make the reader think or feel? Link." },
+      {
+        t: "write", skill: "pov-write",
+        q: "How does Hinton use Ponyboy's point of view to make the reader side with the greasers at the start?",
+        coach: {
+          kind: "lit",
+          facts: [
+            ...NOVEL_FACTS,
+            "Chapter 1: Ponyboy walks home alone from the movies. A car of Socs follows him. Several Socs jump him, pin him down and threaten him with a knife and with cutting his hair. He is terrified and yells for help.",
+            "His brothers Darry and Sodapop and the gang (Steve, Two-Bit, Johnny, Dally) run up and chase the Socs away.",
+            "Ponyboy tells the reader that Socs jump greasers and that he feels it is unfair how the two groups are treated.",
+            "He tells us he loves films and books, gets good grades and feels different from the gang. This makes him likeable and easy to trust.",
+            "He describes the gang warmly: Sodapop, whom everyone loves; Johnny, the gang's 'pet', who is nervous because Socs beat him badly before the story began; Two-Bit, who jokes all the time.",
+            "Because the story is in the first person, we only see the Socs from Ponyboy's side, as attackers. He may be biased. We don't hear the Socs' side.",
+            "Good evidence could be a detail (the Socs jump him; Johnny was beaten by Socs) or a short quote. The opening line says he had two things on his mind: Paul Newman and a ride home.",
+          ],
+          model: "Hinton uses Ponyboy's first-person point of view to make the reader side with the greasers from the very first pages. In chapter 1, a car of Socs follows Ponyboy as he walks home alone, and they jump him and threaten him with a knife. Because we are inside Ponyboy's head, we feel his terror as it happens, so the Socs seem cruel and frightening and we feel protective of him. Ponyboy also describes his gang warmly, like Johnny, the gang's nervous 'pet' who was beaten by Socs, which makes the greasers seem human and loyal. As a result, Ponyboy's point of view pulls the reader onto the greasers' side, even though we only hear one side of the story.",
+        },
+        parts: LIT_PARTS,
+      },
+      { t: "check" },
+      { t: "learn", pic: "🌅", text: "Great work! Point of view = whose eyes we see through.", more: "Ponyboy's eyes make us side with the greasers. Keep asking: what can't he see?" },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- 2 */
+  {
+    id: "eng-2",
+    subject: "english",
+    day: "2026-12-15",
+    title: "Who's who: the characters",
+    pic: "👥",
+    goal: "Know the main characters and back up a trait with evidence",
+    skills: {
+      "ch-who": "I can match each character to a key detail",
+      "ch-brothers": "I can explain how Ponyboy feels about Darry and Sodapop",
+      "ch-trait": "I can back up a trait word with a detail and a why",
+      "ch-write": "I can write a PEEL paragraph about a relationship",
+    },
+    passages: {
+      p1: "<b>The Curtis brothers (chapter 1)</b><br>Darry is 20. He works two jobs and is strict. After the Socs jump Ponyboy, Darry tells him off for walking home alone. Ponyboy feels Darry is always on at him and thinks Darry doesn't like him. Sodapop, 16, is easy-going and everyone loves him. Ponyboy feels close to Soda.",
+      p2: "<b>Johnny (chapters 1 and 2)</b><br>Johnny is the quietest greaser. He is the gang's 'pet'. Before the story began, a group of Socs beat him up badly. Since then he has been nervous and jumpy, and scared of Socs.",
+    },
+    steps: [
+      { t: "learn", pic: "👥", text: "The greasers are a gang, but Ponyboy describes them like a family.", more: "Today: who's who, and what each one is like." },
+      { t: "learn", pic: "🏠", text: "The Curtis brothers live together without their parents.", more: "Their parents died in a car crash. Darry is 20, Sodapop 16, Ponyboy 14." },
+      {
+        t: "mcq", skill: "ch-who", q: "How did the Curtis brothers' parents die?", pic: "🏠",
+        c: ["In a car crash", "Of an illness", "In a bad storm", "In a street fight"],
+        a: 0,
+        why: "Ponyboy tells us their parents were killed in a car crash.",
+        notes: {
+          "Of an illness": "Not an illness. Ponyboy says it was a car crash.",
+          "In a bad storm": "Not a storm. It was a car crash.",
+          "In a street fight": "Fights are part of the gang's life, but their parents died in a car crash.",
+        },
+      },
+      {
+        t: "sort", skill: "ch-who", q: "Darry or Sodapop?", bins: ["Darry 💪", "Sodapop 😄"],
+        items: [
+          { x: "Is 20, the eldest", b: 0, why: "Darry is the eldest brother." },
+          { x: "Works two jobs", b: 0, why: "Darry works hard to keep the family going." },
+          { x: "Dropped out of school", b: 1, why: "Sodapop left school." },
+          { x: "Works at a gas station", b: 1, why: "Sodapop works at a gas station." },
+          { x: "Is strict with Ponyboy", b: 0, why: "Darry is the strict one." },
+          { x: "Everyone loves him", b: 1, why: "Ponyboy says everyone loves Sodapop." },
+        ],
+      },
+      {
+        t: "mcq", skill: "ch-brothers", p: "p1", q: "How does Ponyboy feel about Darry at the start?",
+        c: ["He thinks Darry doesn't like him", "He thinks Darry is his very best mate", "He thinks Darry is lazy", "He thinks Darry is scared of him"],
+        a: 0,
+        why: "Ponyboy feels Darry is always on at him and doesn't like him.",
+        notes: {
+          "He thinks Darry is his very best mate": "Ponyboy feels closest to Sodapop, not Darry.",
+          "He thinks Darry is lazy": "Darry works two jobs. Nobody thinks he is lazy.",
+          "He thinks Darry is scared of him": "Darry is the strict one. Ponyboy feels told off, not feared.",
+        },
+      },
+      {
+        t: "mcq", skill: "ch-brothers", q: "Why does Darry tell Ponyboy off after the attack?", pic: "😠",
+        c: ["He walked home on his own", "He started the fight first", "He came home far too early", "He lost the car"],
+        a: 0,
+        why: "Darry is angry that Ponyboy walked home alone and didn't think.",
+        notes: {
+          "He started the fight first": "The Socs jumped Ponyboy. He didn't start it.",
+          "He came home far too early": "Darry is cross about him walking alone, not the time.",
+          "He lost the car": "Ponyboy was walking. There was no car of his.",
+        },
+      },
+      { t: "learn", pic: "💡", text: "Remember: Ponyboy narrates. We see Darry through Ponyboy's hurt feelings.", more: "Darry might care more than Ponyboy thinks. One point of view!" },
+      {
+        t: "type", skill: "ch-brothers", q: "Which brother does Ponyboy say everyone loves?",
+        ans: { words: ["Sodapop", "Soda"] }, hint: "He's 16 and works at a gas station.",
+        why: "Ponyboy says everyone loves Sodapop.",
+        notes: { "Darry": "Darry is the strict one. The brother everyone loves is Sodapop." },
+      },
+      { t: "learn", pic: "🐶", text: "Johnny is the gang's 'pet'.", more: "He is quiet and nervous. Socs beat him badly before the story began." },
+      {
+        t: "mcq", skill: "ch-who", p: "p2", q: "Why is Johnny so nervous?",
+        c: ["Socs once beat him up badly", "He has just moved from New York", "He is new to the gang", "Darry shouts at him a lot"],
+        a: 0,
+        why: "Since the Socs beat him up, Johnny has been jumpy and scared.",
+        notes: {
+          "He has just moved from New York": "Dally is the one from New York, not Johnny.",
+          "He is new to the gang": "Johnny is part of the gang. The gang treats him as their 'pet'.",
+          "Darry shouts at him a lot": "Darry is strict with Ponyboy. Johnny's fear comes from the Socs.",
+        },
+      },
+      {
+        t: "sort", skill: "ch-who", q: "Dally, Two-Bit or Steve?", bins: ["Dally 😈", "Two-Bit 🤡", "Steve 🔧"],
+        items: [
+          { x: "Tough, and has been in jail", b: 0, why: "That's Dally, the toughest greaser." },
+          { x: "Comes from New York", b: 0, why: "Dally lived in New York before Tulsa." },
+          { x: "Always cracking jokes", b: 1, why: "Two-Bit is the joker of the gang." },
+          { x: "Makes wisecracks about everything", b: 1, why: "Two-Bit can't resist a wisecrack." },
+          { x: "Sodapop's best friend", b: 2, why: "Steve is Soda's best friend." },
+          { x: "Bothers two Soc girls at the drive-in", b: 0, why: "Dally harasses Cherry and Marcia in chapter 2." },
+        ],
+      },
+      {
+        t: "mcq", skill: "ch-who", q: "At the drive-in, who tells Dally to leave the girls alone?", pic: "🎬",
+        c: ["Johnny", "Ponyboy", "Two-Bit", "Steve"],
+        a: 0,
+        why: "Quiet, nervous Johnny stands up to Dally. That surprises everyone.",
+        notes: {
+          "Ponyboy": "Ponyboy is there, but it is Johnny who speaks up.",
+          "Two-Bit": "It's Johnny who tells Dally to leave them alone.",
+          "Steve": "It's Johnny who speaks up, not Steve.",
+        },
+      },
+      { t: "learn", pic: "🎯", text: "A trait word says what someone is like: strict, loyal, brave.", more: "Always back it up: trait → detail → why." },
+      {
+        t: "mcq", skill: "ch-trait", q: "Which detail best shows Darry is hard-working?", pic: "💪",
+        c: ["He works at two jobs", "He is 20 years old", "He often shouts at Pony", "He's Soda's brother"],
+        a: 0,
+        why: "Working two jobs is clear proof of hard work.",
+        notes: {
+          "He is 20 years old": "His age is true, but it doesn't prove he works hard.",
+          "He often shouts at Pony": "That shows he is strict, not hard-working.",
+          "He's Soda's brother": "True, but it says nothing about how hard he works.",
+        },
+      },
+      {
+        t: "mcq", skill: "ch-trait", q: "Which trait word fits Dally best in chapters 1 and 2?", pic: "😈",
+        c: ["tough", "gentle", "timid", "shy"],
+        a: 0,
+        why: "He has been in jail and bothers the Soc girls: he is tough and rough.",
+        notes: {
+          "gentle": "Dally harasses the girls at the drive-in. That isn't gentle.",
+          "timid": "Timid means easily scared. That fits Johnny better than Dally.",
+          "shy": "Dally isn't shy at all. He's loud and pushy at the drive-in.",
+        },
+      },
+      {
+        t: "order", skill: "ch-trait", q: "Build the trait chain in order.",
+        items: ["Trait: Johnny is brave.", "Detail: he tells Dally to leave the girls alone.", "Why: he is easily scared, yet he stands up to the toughest greaser."],
+        why: "Trait first, then the detail that proves it, then why it shows the trait.",
+      },
+      {
+        t: "type", skill: "ch-trait", q: "Fill the gap: trait → detail → ___",
+        ans: { words: ["why", "explain", "explanation"] }, hint: "It's a question word. Three letters.",
+        why: "After the detail, say WHY it shows the trait.",
+      },
+      { t: "learn", pic: "✍️", text: "Now write about Ponyboy and Darry.", more: "Think about what Ponyboy feels, and what Darry might really feel." },
+      {
+        t: "write", skill: "ch-write",
+        q: "What is Ponyboy's relationship with Darry like at the start of the novel?",
+        coach: {
+          kind: "lit",
+          facts: [
+            ...NOVEL_FACTS,
+            "Ponyboy (14) lives with his brothers Darry (20) and Sodapop (16). Their parents died in a car crash, so the three brothers live together without them.",
+            "Darry works two jobs to keep the family going. He is strict with Ponyboy.",
+            "Chapter 1: after Socs jump Ponyboy on his walk home from the movies and the gang chases them off, Darry tells Ponyboy off for walking home alone and not thinking.",
+            "Ponyboy feels Darry is always on at him and believes Darry doesn't like him. The relationship is tense at the start.",
+            "Ponyboy feels much closer to Sodapop, who is easy-going and whom everyone loves. The contrast makes Darry seem harder.",
+            "Because Ponyboy narrates, we only see Darry through Ponyboy's hurt feelings. A strong answer may suggest Darry's strictness could come from worry or responsibility, not dislike. That is a fair reading, not a fact.",
+          ],
+          model: "At the start of the novel, Ponyboy's relationship with Darry is tense, because Ponyboy believes his eldest brother doesn't like him. After the Socs jump Ponyboy in chapter 1, Darry tells him off for walking home alone instead of making him feel safe. This makes the reader feel Ponyboy's hurt, because his own brother seems hard and cold, especially next to Sodapop, whom everyone loves. However, Darry works two jobs to keep the family together, so the reader may wonder if his strictness comes from worry rather than dislike. Overall, the relationship seems strained, but because we only see it through Ponyboy's eyes, Darry may care more than Ponyboy realises.",
+        },
+        parts: LIT_PARTS,
+      },
+      { t: "check" },
+      { t: "learn", pic: "🌟", text: "Well done! You know the gang now.", more: "Trait → detail → why: use it in every character answer." },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- 3 */
+  {
+    id: "eng-3",
+    subject: "english",
+    day: "2026-12-16",
+    title: "Greasers and Socs: class and conflict",
+    pic: "⚖️",
+    goal: "Explain the greaser and Soc conflict and build a PEEL paragraph",
+    skills: {
+      "cl-groups": "I can describe the greasers and the Socs",
+      "cl-conflict": "I can show how the conflict appears in chapters 1 and 2",
+      "cl-theme": "I can explain what 'Things are rough all over' shows",
+      "cl-peel": "I can spot and order the parts of a PEEL paragraph",
+    },
+    passages: {
+      p1: "<b>Page one (chapter 1)</b><br>Ponyboy is walking home. A car pulls up beside him. A group of Socs gets out. They have money for nice cars and good clothes. Ponyboy has no car and no one with him. They jump him.",
+      p2: "<b>The drive-in (chapter 2)</b><br>At the drive-in, Ponyboy meets Cherry, a Soc girl. They talk, and find they like some of the same things. Cherry tells him, 'Things are rough all over.'",
+    },
+    steps: [
+      { t: "learn", pic: "💰", text: "Class means groups split by money and status.", more: "In the novel, the two groups are the greasers and the Socs." },
+      { t: "learn", pic: "🗺️", text: "Greasers: poor kids from the East Side. Socs: rich kids from the West Side.", more: "'Socs' is short for 'Socials'. Greasers wear their hair long and greased." },
+      {
+        t: "sort", skill: "cl-groups", q: "Greaser or Soc?", bins: ["Greaser 🧥", "Soc 🚘"],
+        items: [
+          { x: "Lives on the East Side", b: 0, why: "The greasers come from the poorer East Side." },
+          { x: "Lives on the West Side", b: 1, why: "The Socs come from the richer West Side." },
+          { x: "Long, greased hair", b: 0, why: "Greasers are named after their greased hair." },
+          { x: "Drives a smart car", b: 1, why: "Socs have money for nice cars." },
+          { x: "Not much money", b: 0, why: "Greasers are the poor kids." },
+          { x: "Comes from a rich family", b: 1, why: "Socs are the rich kids." },
+        ],
+      },
+      {
+        t: "type", skill: "cl-groups", q: "Fill the gap: greasers live on the ___ Side of town.",
+        ans: { words: ["East"] }, hint: "Socs live on the West Side.",
+        why: "Greasers are from the East Side. Socs are from the West Side.",
+        notes: { "West": "West is the Socs' side. Greasers live on the East Side." },
+      },
+      {
+        t: "mcq", skill: "cl-groups", q: "What is 'Socs' short for?", pic: "🔤",
+        c: ["The Socials", "The Society", "The Soccer lads", "The Southsiders"],
+        a: 0,
+        why: "Ponyboy explains that Socs is short for the Socials, the rich kids.",
+        notes: {
+          "The Society": "Close, but Ponyboy says it's short for the Socials.",
+          "The Soccer lads": "It isn't about sport. It means the rich 'Socials'.",
+          "The Southsiders": "The Socs come from the West Side, not the South Side.",
+        },
+      },
+      { t: "learn", pic: "🚗", text: "The conflict starts on page one: Socs in a car jump Ponyboy.", more: "Ponyboy says Socs jump greasers, and he feels it's unfair." },
+      {
+        t: "mcq", skill: "cl-conflict", p: "p1", q: "What does the Socs' car suggest in this scene?",
+        c: ["The Socs have money", "The Socs are lost here", "The car is stolen", "The car is broken"],
+        a: 0,
+        why: "A nice car is a sign of wealth. It shows the class gap.",
+        notes: {
+          "The Socs are lost here": "They aren't lost. They followed Ponyboy on purpose.",
+          "The car is stolen": "Nothing says it's stolen. It shows the Socs are rich.",
+          "The car is broken": "It works fine. The point is that Socs can afford cars.",
+        },
+      },
+      {
+        t: "mcq", skill: "cl-conflict", q: "How has the conflict changed Johnny?", pic: "🐶",
+        c: ["He's jumpy and scared", "He's proud and bossy", "He's cheerful and loud", "He's lazy and bored"],
+        a: 0,
+        why: "Since Socs beat him up badly, Johnny has been nervous and jumpy.",
+        notes: {
+          "He's proud and bossy": "That isn't Johnny. He's the quiet one.",
+          "He's cheerful and loud": "That sounds more like Two-Bit. Johnny is nervous.",
+          "He's lazy and bored": "The beating left him scared, not bored.",
+        },
+      },
+      {
+        t: "order", skill: "cl-conflict", q: "Put chapter 2 in order.",
+        items: ["Ponyboy, Johnny and Dally go to the drive-in", "Dally bothers two Soc girls", "Johnny tells Dally to leave them alone", "Dally walks off", "Cherry talks with Ponyboy"],
+        why: "Dally causes trouble, Johnny stands up to him, and then Cherry and Ponyboy get talking.",
+      },
+      { t: "learn", pic: "🍒", text: "At the drive-in, Ponyboy meets Cherry, a Soc girl.", more: "They talk, and find they have things in common." },
+      { t: "learn", pic: "💬", text: "Cherry says: 'Things are rough all over.'", more: "She means Socs have problems too, just different ones." },
+      {
+        t: "mcq", skill: "cl-theme", p: "p2", q: "What does 'Things are rough all over' suggest?",
+        c: ["Both groups have problems", "Only greasers have problems", "Socs never have problems", "Cherry wants to start a fight"],
+        a: 0,
+        why: "'All over' means everywhere: on the East Side and the West Side.",
+        notes: {
+          "Only greasers have problems": "Cherry says it's rough 'all over', not just for greasers.",
+          "Socs never have problems": "Cherry is a Soc, and she's saying Socs have problems too.",
+          "Cherry wants to start a fight": "Cherry is being honest and friendly, not looking for a fight.",
+        },
+      },
+      {
+        t: "type", skill: "cl-theme", q: "Finish Cherry's words: 'Things are rough all ___.'",
+        ans: { words: ["over"] }, hint: "It means everywhere.",
+        why: "'All over' means everywhere, for greasers and Socs alike.",
+      },
+      {
+        t: "mcq", skill: "cl-theme", q: "What does this moment add to the theme of class?", pic: "⚖️",
+        c: ["Money can't fix every problem", "Rich kids are always happier", "Both groups are exactly the same", "Greasers should become Socs"],
+        a: 0,
+        why: "Socs have money, but Cherry shows they still have troubles.",
+        notes: {
+          "Rich kids are always happier": "Cherry is rich, yet she says things are rough for her side too.",
+          "Both groups are exactly the same": "They are still very different. They just both have problems.",
+          "Greasers should become Socs": "The novel doesn't say that. It shows both sides struggle.",
+        },
+      },
+      { t: "learn", pic: "🧱", text: "PEEL = Point, Evidence, Explain, Link.", more: "Point answers. Evidence proves. Explain says how, and what the reader feels. Link goes back." },
+      {
+        t: "sort", skill: "cl-peel", q: "Which part of PEEL is each sentence?", bins: ["Point", "Evidence", "Explain", "Link"],
+        items: [
+          { x: "Hinton shows the conflict through violence from the first page.", b: 0, why: "It answers the question directly: that's the Point." },
+          { x: "In chapter 1, Socs in a car jump Ponyboy as he walks home.", b: 1, why: "A specific detail from the novel is Evidence." },
+          { x: "Cherry tells Ponyboy, 'Things are rough all over.'", b: 1, why: "A quote from the novel is Evidence." },
+          { x: "This makes the reader feel the greasers are never safe.", b: 2, why: "It says what the evidence makes the reader feel: Explain." },
+          { x: "The car shows the Socs have money and power.", b: 2, why: "It says what the detail shows: Explain." },
+          { x: "So, the opening shows a conflict between rich and poor.", b: 3, why: "It goes back to the question: that's the Link." },
+        ],
+      },
+      {
+        t: "order", skill: "cl-peel", q: "Put this jumbled PEEL paragraph in order.",
+        items: [
+          "Hinton shows the conflict between the groups as dangerous from the start.",
+          "In chapter 1, Socs in a car jump Ponyboy as he walks home alone.",
+          "We feel Ponyboy's fear, so the Socs seem a real threat.",
+          "So, the opening shows a conflict built on fear and violence.",
+        ],
+        why: "Point, then Evidence, then Explain, then Link back to the question.",
+      },
+      {
+        t: "mcq", skill: "cl-peel", q: "Which sentence is a Link?", pic: "🔗",
+        c: ["So, the conflict is about class.", "Socs jump Ponyboy in chapter 1.", "This makes us scared for him.", "Cherry is a Soc girl at the drive-in."],
+        a: 0,
+        why: "It goes back to the question about the conflict.",
+        notes: {
+          "Socs jump Ponyboy in chapter 1.": "That's a detail from the novel: Evidence.",
+          "This makes us scared for him.": "That says how the reader feels: Explain.",
+          "Cherry is a Soc girl at the drive-in.": "That's a detail: Evidence, not a Link.",
+        },
+      },
+      { t: "learn", pic: "✍️", text: "Your turn: write a PEEL paragraph.", more: "Use one detail or a short quote. Say what it makes the reader think or feel." },
+      {
+        t: "write", skill: "cl-conflict",
+        q: "How does Hinton show the conflict between the greasers and the Socs in the opening chapters?",
+        coach: {
+          kind: "lit",
+          facts: [
+            ...NOVEL_FACTS,
+            "Greasers have little money, wear their hair long and greased, and are seen as hoods. Socs have money, nice cars and good clothes.",
+            "Chapter 1: Ponyboy walks home alone from the movies. Socs in a car follow him, get out, jump him, hold a knife to him and threaten to cut his hair. The gang chases them off.",
+            "Ponyboy tells the reader that Socs jump greasers, and he feels the two groups are treated unfairly.",
+            "Johnny is nervous and jumpy because a group of Socs beat him badly before the story began.",
+            "Chapter 2: at the drive-in, Dally harasses two Soc girls, Cherry and Marcia. Johnny tells Dally to leave them alone, and Dally walks off.",
+            "Cherry then talks with Ponyboy. They find they have things in common. Cherry says, 'Things are rough all over', which suggests the Socs have problems too.",
+            "The conflict is shown through violence, fear, money (cars, clothes) and the East Side and West Side split. Ponyboy's first-person narration means we see it from the greasers' side.",
+          ],
+          model: "In the opening chapters, Hinton shows the conflict between the greasers and the Socs as violent and based on money. In chapter 1, Socs in a car follow Ponyboy as he walks home alone and jump him. The car shows the Socs' wealth, and the attack makes the reader feel that greasers are never safe, so we see the Socs as powerful and threatening. Hinton adds to this with Johnny, who has been nervous ever since Socs beat him badly. However, when Cherry tells Ponyboy, 'Things are rough all over', Hinton hints that both sides have problems. So, the opening chapters show a conflict built on class and fear, while suggesting the two groups may have more in common than they think.",
+        },
+        parts: LIT_PARTS,
+      },
+      { t: "check" },
+      { t: "learn", pic: "🏆", text: "Brilliant! Greasers vs Socs = poor vs rich.", more: "And Cherry shows: things are rough all over. You're ready for PEEL!" },
+    ],
+  },
+];
