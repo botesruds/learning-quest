@@ -8,16 +8,16 @@ export default [
   day: "2026-12-14",
   title: "What the test marks",
   pic: "🔬",
-  goal: "Know the four jobs the science test marks",
+  goal: "Know the three jobs the science test marks",
   skills: {
-    "d-jobs": "I can name the four jobs the test marks",
+    "d-jobs": "I can name the three jobs the test marks",
     "d-how": "I can explain how science is used to solve a problem",
     "d-pros-cons": "I can sort good effects (benefits) from bad effects (drawbacks)",
-    "d-types": "I can name the type of effect: health, social, economic, ethical or environmental",
-    "d-cite": "I can spot a citation and say what goes in it"
+    "d-types": "I can link an effect to a factor: social, economic, ethical or environmental",
+    "d-source": "I can take my facts from the sources and say which source"
   },
   steps: [
-    { t: "learn", pic: "📝", text: "On Monday 4 January you have a science test. It checks how science helps solve real problems.", more: "It marks four jobs. Today you meet all four." },
+    { t: "learn", pic: "📝", text: "On Monday 4 January you have a science test. It checks how science helps solve real problems.", more: "It marks three jobs. Today you meet all three." },
     { t: "learn", pic: "⌚", text: "Our example: a fitness tracker. It is a band you wear on your wrist.", more: "It counts your steps, checks your heart rate and tracks your sleep." },
     { t: "learn", pic: "1️⃣🔬", text: "Job 1: say HOW science is used to solve the problem.", more: "A movement sensor counts your steps. Light shone into your skin measures your heart rate." },
     { t: "mcq", skill: "d-how", pic: "👣", q: "How does a fitness tracker count your steps?",
@@ -50,15 +50,15 @@ export default [
     { t: "type", skill: "d-pros-cons", q: "A good effect is called a b_______.", ans: { words: ["benefit"] },
       why: "A benefit is a good effect. A drawback is a bad effect.", hint: "It starts with b.",
       notes: { "drawback": "A drawback is a bad effect. The good one is a benefit.", "bad": "Look for the word for a GOOD effect. It starts with b: benefit." } },
-    { t: "learn", pic: "🏷️", text: "Effects come in types. Health: your body and mind. Social: people and how they get on.", more: "Economic: money. Costs and savings." },
-    { t: "learn", pic: "⚖️🌍", text: "Ethical: is it right or fair? Environmental: nature, materials and waste.", more: "Naming the type shows the teacher you thought it through." },
-    { t: "sort", skill: "d-types", q: "Which type is it?", bins: ["Health 💪", "Social 👥", "Economic 💰"], items: [
-      { x: "People walk more each day", b: 0, why: "Walking more is good for your body: health." },
-      { x: "It can help you notice poor sleep", b: 0, why: "Sleep is about your body: health." },
-      { x: "Families do step challenges together", b: 1, why: "It is about people getting on together: social." },
-      { x: "Friends cheer each other on to move", b: 1, why: "Friends and people together: social." },
-      { x: "A tracker costs money to buy", b: 2, why: "Money: economic." },
-      { x: "A new strap costs extra", b: 2, why: "Money again: economic." }
+    { t: "learn", pic: "🏷️", text: "The test asks you to link each effect to a factor. Social: people and how they get on.", more: "Economic: money. Costs and savings." },
+    { t: "learn", pic: "⚖️🌍", text: "Ethical: is it right or fair? Environmental: nature, materials and waste.", more: "There are four factors. Naming one shows the teacher you thought it through." },
+    { t: "sort", skill: "d-types", q: "Social or economic?", bins: ["Social 👥", "Economic 💰"], items: [
+      { x: "Families do step challenges together", b: 0, why: "It is about people getting on together: social." },
+      { x: "Friends cheer each other on to move", b: 0, why: "Friends and people together: social." },
+      { x: "Some families can't afford one, so their children miss out", b: 0, why: "Some groups of people get left out: social." },
+      { x: "A tracker costs money to buy", b: 1, why: "Money: economic." },
+      { x: "A new strap costs extra", b: 1, why: "Money again: economic." },
+      { x: "Companies make money selling them", b: 1, why: "Money and business: economic." }
     ] },
     { t: "sort", skill: "d-types", q: "Ethical or environmental?", bins: ["Ethical ⚖️", "Environmental 🌍"], items: [
       { x: "Who should be allowed to see your heart data?", b: 0, why: "Is it right? Privacy questions are ethical." },
@@ -68,12 +68,12 @@ export default [
       { x: "Old batteries must be thrown away safely", b: 1, why: "Batteries can pollute nature: environmental." }
     ] },
     { t: "mcq", skill: "d-types", pic: "🔒", q: "\"The company keeps your heart data. Who can see it?\" Which type of effect is this?",
-      c: ["Ethical", "Economic", "Environmental", "Health"], a: 0,
+      c: ["Ethical", "Economic", "Environmental", "Social"], a: 0,
       why: "It asks if something is right and fair: who should see private data. That is ethical.",
       notes: {
         "Economic": "Economic is about money. This is about privacy, which is ethical.",
         "Environmental": "Environmental is about nature and waste. Privacy is ethical.",
-        "Health": "It is health data, but the question is who should see it. That is about what is right: ethical."
+        "Social": "It is about people, but the real question is whether it is right to share private data. That is ethical."
       } },
     { t: "learn", pic: "3️⃣🗣️", text: "Job 3: write clearly, with the right science words.", more: "Say \"sensor\" and \"heart rate\", not \"the thing on the watch\"." },
     { t: "mcq", skill: "d-jobs", pic: "🗣️", q: "Which sentence does Job 3 best?",
@@ -84,33 +84,32 @@ export default [
         "It does some stuff that counts walking": "\"Some stuff\" is not a science word. Say what does it: a sensor.",
         "The watch thingy just knows your steps": "\"Thingy\" is not clear. Use the science word: sensor."
       } },
-    { t: "learn", pic: "4️⃣📚", text: "Job 4: say where each fact came from.", more: "Put the author's surname and the year in brackets after the fact: (Lee, 2025)." },
-    { t: "mcq", skill: "d-jobs", pic: "📚", q: "What does Job 4 ask you to do?",
-      c: ["Say where your facts came from", "Say if you liked the topic", "Say what you will do next time", "Say which facts are the hardest"], a: 0,
-      why: "Job 4 is about sources: show where each fact came from.",
+    { t: "learn", pic: "📄📄", text: "In the test you get two sources. Take your facts from them.", more: "Say which source a fact is from: \"Source 2 says that…\"" },
+    { t: "mcq", skill: "d-source", pic: "📄", q: "In the test, where should your facts come from?",
+      c: ["The two sources you are given", "Things a friend told you once", "Whatever sounds about right", "Adverts you have seen online"], a: 0,
+      why: "The sources give you all the facts you need. Use them, and say which source.",
       notes: {
-        "Say if you liked the topic": "The test doesn't mark if you liked it. Job 4 is about sources.",
-        "Say what you will do next time": "That is a reflection on yourself. Job 4 is saying where facts came from.",
-        "Say which facts are the hardest": "Not this one. Job 4 is about sources: where facts came from."
+        "Things a friend told you once": "A friend might be wrong. Take your facts from the two sources.",
+        "Whatever sounds about right": "Guesses lose marks. The sources give you the facts.",
+        "Adverts you have seen online": "Adverts try to sell things. Take your facts from the sources."
       } },
-    { t: "mcq", skill: "d-cite", pic: "🔎", q: "Which sentence has a citation?",
-      c: ["Trackers count steps with a sensor (Lee, 2025).", "Trackers count steps with a sensor, I think.", "Trackers count steps with a clever sensor.", "Trackers count steps with a sensor, a website says."], a: 0,
-      why: "(Lee, 2025) is a citation: author's surname and year, in brackets, straight after the fact.",
+    { t: "mcq", skill: "d-source", pic: "🔎", q: "Which sentence shows where its fact came from?",
+      c: ["Source 1 says a sensor counts the steps.", "I think trackers count steps with a sensor.", "Trackers count steps with a clever sensor.", "Everyone knows trackers count steps somehow."], a: 0,
+      why: "\"Source 1 says\" shows the teacher exactly where the fact came from.",
       notes: {
-        "Trackers count steps with a sensor, I think.": "\"I think\" doesn't show where the fact came from. Add (Surname, Year).",
-        "Trackers count steps with a clever sensor.": "No source here. A citation looks like (Lee, 2025).",
-        "Trackers count steps with a sensor, a website says.": "\"A website says\" doesn't name which one. Add (Surname, Year)."
+        "I think trackers count steps with a sensor.": "\"I think\" sounds like a guess. Say which source: \"Source 1 says…\"",
+        "Trackers count steps with a clever sensor.": "True, but it doesn't say where the fact came from. Add \"Source 1 says…\"",
+        "Everyone knows trackers count steps somehow.": "\"Everyone knows\" is vague. Use the source: \"Source 1 says…\""
       } },
-    { t: "type", skill: "d-cite", q: "A citation has the author's surname and the ____.", ans: { words: ["year"] },
-      why: "Surname and year, in brackets: (Lee, 2025).", hint: "(Lee, 2025): what is 2025?",
-      notes: { "date": "Close! Just the year, like 2025.", "title": "The title goes in the full reference at the end. In the sentence, use the year." } },
+    { t: "type", skill: "d-source", q: "Finish the sentence starter: \"______ 2 says that…\"", ans: { words: ["source"] },
+      why: "\"Source 2 says that…\" tells the teacher where your fact came from.", hint: "The test gives you two of these to read.",
+      notes: { "text": "Close! The test calls them sources: \"Source 2 says that…\"", "article": "The test calls each one a source: \"Source 2 says that…\"" } },
     { t: "mcq", skill: "d-jobs", pic: "❓", q: "\"One drawback is that trackers cost money.\" Which job is this sentence doing?",
-      c: ["Job 2: good and bad effects", "Job 1: how science solves it", "Job 3: clear science words", "Job 4: where facts came from"], a: 0,
+      c: ["Job 2: good and bad effects", "Job 1: how science solves it", "Job 3: clear science words"], a: 0,
       why: "A drawback is a bad effect, so this is Job 2.",
       notes: {
         "Job 1: how science solves it": "Job 1 explains how it works, like the sensor. This one gives a bad effect.",
-        "Job 3: clear science words": "It is clear, but its main job is giving a drawback: Job 2.",
-        "Job 4: where facts came from": "There is no source in brackets. It gives a drawback: Job 2."
+        "Job 3: clear science words": "It is clear, but its main job is giving a drawback: Job 2."
       } },
     { t: "order", skill: "d-how", q: "Put this short answer in order.", items: [
       "Fitness trackers help people stay active.",
@@ -135,7 +134,7 @@ export default [
         { k: "evidence", label: "Evidence", hint: "Give a fact about how it works: the sensor, goals or reminders." }
       ] },
     { t: "check" },
-    { t: "learn", pic: "🏁", text: "Four jobs: How it works. Good and bad. Clear words. Sources.", more: "Tomorrow: what your bones need." }
+    { t: "learn", pic: "🏁", text: "Three jobs: How it works. Good and bad. Clear science words.", more: "Tomorrow: what your bones need." }
   ]
 },
 {
@@ -335,21 +334,21 @@ export default [
         "Someone who has milk on cereal": "Milk on cereal still counts. They get the vitamin D.",
         "Someone who loves milkshakes": "Milkshakes are made with milk, so they still get some."
       } },
-    { t: "sort", skill: "f-types", q: "Which type of effect is it?", bins: ["Health 💪", "Economic 💰", "Ethical ⚖️"], items: [
-      { x: "Fewer children get rickets", b: 0, why: "It is about the body: health." },
-      { x: "Too much vitamin D can harm", b: 0, why: "Harm to the body: health." },
+    { t: "sort", skill: "f-types", q: "Which type of effect is it?", bins: ["Social 👥", "Economic 💰", "Ethical ⚖️"], items: [
+      { x: "Children from every kind of family get the vitamin", b: 0, why: "It reaches all groups of people: social." },
+      { x: "People who don't drink milk miss out", b: 0, why: "One group of people is left out: social." },
       { x: "A cheap way to reach many people", b: 1, why: "Cheap = money: economic." },
       { x: "It costs the company a little more", b: 1, why: "Cost = money: economic." },
       { x: "People take in the nutrient without choosing to", b: 2, why: "Is it fair to decide for people? That is ethical." },
       { x: "\"Added vitamins\" on sugary cereal can mislead buyers", b: 2, why: "Misleading people is not fair: ethical." }
     ] },
     { t: "mcq", skill: "f-types", pic: "💰", q: "\"Fortifying flour costs very little for each loaf.\" Which type of effect is this?",
-      c: ["Economic", "Ethical", "Environmental", "Health"], a: 0,
+      c: ["Economic", "Ethical", "Environmental", "Social"], a: 0,
       why: "It is about cost, which is money: economic.",
       notes: {
         "Ethical": "Ethical is about right and fair. Cost is money: economic.",
         "Environmental": "Environmental is about nature and waste. Cost is economic.",
-        "Health": "It's about cost, not the body. Money is economic."
+        "Social": "Social is about people and groups. Cost is money: economic."
       } },
     { t: "learn", pic: "1️⃣2️⃣", text: "Job 1 sentence: the problem, and how science solves it.", more: "Job 2 sentence: a benefit AND a drawback." },
     { t: "mcq", skill: "f-problem", pic: "1️⃣", q: "Which sentence does Job 1: the problem and how science solves it?",
@@ -377,7 +376,7 @@ export default [
         "Overall, I found this topic very interesting to learn about.": "That's about you, not the question. Decide and give a reason.",
         "Overall, milk is a drink that lots of people really like.": "That doesn't answer \"should\". Decide and give a reason."
       } },
-    { t: "write", skill: "f-argue", q: "Should milk sold in the UAE be fortified with vitamin D?",
+    { t: "write", skill: "f-argue", q: "Should the school canteen sell milk fortified with vitamin D? Write a short paragraph for the school newsletter.",
       coach: { kind: "peel",
         facts: [
           "Fortified means a nutrient is added to a food.",
@@ -388,15 +387,17 @@ export default [
           "Drawback: people who don't drink milk would miss out.",
           "Drawback: too much vitamin D can be harmful if someone also takes lots of supplements.",
           "Drawback: it costs the company a little more, so milk might cost a little more.",
-          "Ethical point: people take in the added vitamin D without choosing to."
+          "Ethical point: people take in the added vitamin D without choosing to.",
+          "The question is for the school newsletter, so the answer speaks to students and parents.",
+          "The canteen could sell plain milk and other calcium foods as well, so students still have a choice."
         ],
-        model: "I think milk sold in the UAE should be fortified with vitamin D. Low vitamin D is common in the UAE because many people spend most of the day indoors or covered up, and many children and families drink milk. This means adding vitamin D to milk is a cheap way to reach lots of people without them changing what they eat, and it helps the body take in calcium, which helps prevent rickets. However, people who don't drink milk would miss out, and too much vitamin D could harm someone who also takes lots of supplements. Overall, milk should still be fortified, because the health benefit for many people is bigger than these drawbacks, as long as the amount added is safe."
+        model: "I think our school canteen should sell milk fortified with vitamin D. Low vitamin D is common in the UAE because many people spend most of the day indoors or covered up, and many children and families drink milk. This means adding vitamin D to milk is a cheap way to reach lots of people without them changing what they eat, and it helps the body take in calcium, which helps prevent rickets. However, people who don't drink milk would miss out, and too much vitamin D could harm someone who also takes lots of supplements. Overall, the canteen should sell fortified milk, because the health benefit for many students is bigger than these drawbacks, as long as plain milk and other calcium foods are there too."
       },
       parts: [
-        { k: "point", label: "Point", hint: "Decide: I think milk sold in the UAE should (or should not) be fortified with vitamin D." },
+        { k: "point", label: "Point", hint: "Decide: I think the school canteen should (or should not) sell fortified milk." },
         { k: "evidence", label: "Evidence", hint: "Give facts: low vitamin D is common in the UAE because… Many people drink milk." },
         { k: "explain", label: "Explain", hint: "This means… Then give the other side: However, …" },
-        { k: "link", label: "Link", hint: "Overall, milk should (or should not) be fortified, because…" }
+        { k: "link", label: "Link", hint: "Overall, the canteen should (or should not) sell fortified milk, because…" }
       ] },
     { t: "check" },
     { t: "learn", pic: "🏁", text: "Fortified foods solve a problem: people lacking a nutrient.", more: "Good answers give the benefit AND the drawback, then decide." }
