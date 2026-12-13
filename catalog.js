@@ -3,6 +3,10 @@
    save with Family.save("<id>", state, updatedMs), then add one line below.
    retired:true keeps a game playable from "For grown-ups" but off the player's home screen. */
 window.CATALOG=[
+  { subject:"Holiday Practice", emoji:"🎒", color:"var(--c4)", games:[
+    { id:"holiday-practice", title:"Holiday Practice", icon:"📅", path:"games/holiday-practice/",
+      blurb:"Winter break: five short activities a day, one for each subject. About 20 minutes each." }
+  ]},
   { subject:"Maths", emoji:"➗", color:"var(--c1)", games:[
     { id:"fort-defence", title:"Fort Defence", icon:"🏰", path:"games/fort-defence/",
       blurb:"Unit 3, y not x? Learn by day, build your fort, defend it at night." },
