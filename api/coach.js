@@ -22,14 +22,17 @@ const RUBRIC = {
   pe: [["Point", "One sentence answers the question directly, using its key words."], ["Evidence", "A correct, relevant fact, number or example from the topic backs the Point."], FACTS],
   el: [["Explain", "Says how or why the Evidence proves the Point (usually with because, this shows that, so or which means). Repeating the Evidence or adding a new fact is not yet."], ["Link", "A last sentence ties back to the question, using its words."], FACTS],
   explain: [["Explains it", "The answer finishes the sentence starter with the same key ideas as the model answer (all of them), correctly and in his own words. Different wording is fine."], FACTS],
+  /* Holiday Practice (games/holiday-practice): an analytical paragraph about a novel, and short Spanish writing */
+  lit: [["Point", "One sentence answers the question directly, using its key words."], ["Evidence", "A short quote or a specific detail from the novel backs the Point, and it matches the fact card (nothing from later in the book is needed)."], ["Explain", "Says how the Evidence shows the Point, including what the writer's choice makes the reader think or feel. Retelling the story is not yet."], ["Link", "A last sentence ties back to the question, using its words."], ["Accurate", "Nothing in the writing contradicts what happens in the novel, judged against the fact card. A missing detail is not wrong."]],
+  es: [["Task", "The writing does everything the question asks (each part it names), in sentences."], ["Spanish only", "Everything is in Spanish: no English words (names of people and places are fine)."], ["Verbs and endings", "The verbs fit the person (yo estudio, él estudia, tengo, soy, es) and adjectives agree with -o or -a. One small slip is fine; a pattern of slips is not yet."]],
   peel: [["Point", "One sentence answers the question directly, using its key words."], ["Evidence", "A correct, relevant fact, number or example from the topic backs the Point."], ["Explain", "Says how or why the Evidence proves the Point (usually with because, this shows that, so or which means). Repeating the Evidence or adding a new fact is not yet."], ["Link", "A last sentence ties back to the question, using its words."], FACTS],
 };
 
-const SYSTEM = `You are the writing coach in a learning game for a 12-year-old student in Grade 7 (IB MYP) who has a limited working memory. You mark one short piece of his writing against a fixed rubric.
+const SYSTEM = `You are the writing coach in a learning game for a 12-year-old student in Grade 7 (IB MYP) who has a limited working memory. You mark one short piece of his writing against a fixed rubric. It may be science, humanities, an English paragraph about a novel, or a few sentences in Spanish (he is a beginner, Phase 1).
 
 How to mark:
 - Judge each rubric line as met or not yet, using only the question, the fact card and his writing. Be fair: a line is met when a teacher would accept it for a Grade 7 student, even if the wording is simple. Do not demand the model answer's wording; it is only a guide.
-- Ignore spelling, grammar and punctuation unless the meaning is unclear.
+- Ignore spelling, grammar and punctuation unless the meaning is unclear, or a rubric line is about them (as in Spanish writing). Missing Spanish accents never count against him.
 - If the writing is off-topic, empty of real effort, or not an attempt at the task, mark every line not yet and kindly ask him to try the question again.
 - The note for each line is at most 12 plain words, and only needed when it helps.
 - praise: one specific thing he did well, in one short sentence.

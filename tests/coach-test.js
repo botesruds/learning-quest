@@ -30,5 +30,12 @@ const task = { kind: "peel", question: "Explain why mitochondria are important."
   reply = { lines: ["Point", "Evidence", "Explain", "Link", "Facts"].map(name => ({ name, met: true, note: "" })), praise: "All there.", fix: "should be dropped" };
   r = await run("POST", { pass: { key: "goodkey" }, task }); assert.equal(r.out.fix, ""); console.log("7 all met: fix cleared (family key works too)");
   rejectFallback = true; calls = []; r = await run("POST", { pass: { dev: "good" }, task }); assert.equal(r.status, 200); assert.equal(calls.length, 2); assert.ok(!calls[1].fallbacks); console.log("8 fallback refused -> plain retry");
+  rejectFallback = false;
+  reply = { lines: [{ name: "Accurate", met: true, note: "" }, { name: "Point", met: true, note: "" }], praise: "Good quote.", fix: "Explain it?" };
+  r = await run("POST", { pass: { dev: "good" }, task: { kind: "lit", question: "How does Hinton show the conflict?", facts: ["Ponyboy is jumped by Socs."], parts: { point: "a", evidence: "b", explain: "c", link: "d" } } });
+  assert.deepEqual(r.out.lines.map(l => l.name), ["Point", "Evidence", "Explain", "Link", "Accurate"]); console.log("9 lit (novel paragraph) lines:", r.out.lines.map(l => l.name).join(" "));
+  r = await run("POST", { pass: { dev: "good" }, task: { kind: "es", question: "Write 3 sentences about your favourite subject.", facts: ["Use me gusta ... porque ..."], parts: { s1: "Me gusta el arte.", s2: "Es divertido.", s3: "La profesora es simpática." } } });
+  assert.deepEqual(r.out.lines.map(l => l.name), ["Task", "Spanish only", "Verbs and endings"]);
+  assert.ok(/rubric line is about them/.test(calls[calls.length - 1].system)); console.log("10 es (Spanish) lines:", r.out.lines.map(l => l.name).join(" "), "| grammar counts when a line is about it");
   console.log("ALL PASSED");
 })().catch(e => { console.error("FAILED", e); process.exit(1); });
