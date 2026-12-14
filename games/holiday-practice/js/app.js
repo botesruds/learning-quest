@@ -179,6 +179,22 @@ let CUR = null;
 function run(i, fixing) {
   const s = steps()[i]; CUR = { i, fixing, t: s.t };
   ({ learn, mcq, sort, order, type, work, write }[s.t] || learn)(s, i, fixing);
+  if (["mcq", "order", "type"].includes(s.t)) hold(fixing);   // sort holds each item itself
+}
+/* an activity with wait: N keeps the answers locked for N seconds on each new screen (first try only), so he reads first */
+function hold(fixing) {
+  const sec = A && A.wait; if (!sec || fixing || window.__hpNoWait) return;
+  app.querySelectorAll(".wait").forEach(n => n.remove());
+  const els = [...app.querySelectorAll(".choices button, .bins button, .pool button, input.answer")].filter(e => !e.disabled);
+  if (!els.length) return;
+  els.forEach(e => (e.disabled = true));
+  let left = sec; const note = h("p", { class: "muted small wait" }, `Read it first… ${left}`);
+  const q = app.querySelector(".q"); q ? q.after(note) : app.append(note);
+  const tick = setInterval(() => {
+    if (--left > 0) { note.textContent = `Read it first… ${left}`; return; }
+    clearInterval(tick); note.remove(); els.forEach(e => (e.disabled = false));
+    const inp = els.find(e => e.tagName === "INPUT"); if (inp && inp.isConnected) inp.focus();
+  }, 1000);
 }
 
 function learn(s, i) {
@@ -227,6 +243,7 @@ function sort(s, i, fixing) {
     box.replaceChildren(h("p", { class: "muted small" }, `${pos + 1} of ${idxs.length}`), h("div", { class: "sortitem", "data-k": idxs[pos], html: it.x }),
       h("div", { class: "bins" }, ...s.bins.map((b, k) => { const x = btn(h("span", { html: b }), () => place(k), "btn bin"); x.dataset.b = k; return x; })));
     fb.replaceChildren(); act.replaceChildren();
+    if (box.isConnected) hold(fixing);
   }
   function place(k) {
     const it = s.items[idxs[pos]];

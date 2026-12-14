@@ -26,6 +26,7 @@ async function ctxFor(b, opts = {}) {
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(out) });
   });
   if (opts.allMet) await c.addInitScript(() => { window.__coachAllMet = true; });
+  if (!opts.wait) await c.addInitScript(() => { window.__hpNoWait = true; });   // the read-first wait has its own check (5c)
   if (!opts.practice) await c.addInitScript(() => { localStorage.setItem("family.link.v1", JSON.stringify({ k: "testkey", p: "oliver" })); });
   await c.addInitScript(() => {
     window.__coachCalls = []; window.__guessCalls = [];
@@ -204,6 +205,19 @@ async function playThrough(p, id, wrongAt) {
   await p.click(".actions >> text=Check again"); await p.waitForTimeout(50);
   check(await p.evaluate(() => window.__coachCalls.length) === calls1 + 1, "second check sent once");
   check(!errs.length, "no page errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+  await c.close();
+
+  console.log("5c. read-first wait (hum-2): answers stay locked for 5 seconds on a new screen, not in the fix-up");
+  ({ c, db } = await ctxFor(b, { wait: true })); p = await c.newPage(); errs = errsOf(p);
+  await p.goto(URL + "?day=2026-12-15"); await p.waitForSelector(".card"); await inject(p);
+  await p.click('.card:has-text("Reading climate graphs") .btn');
+  await p.click("text=Next ▸");
+  check(await p.evaluate(() => document.querySelector('.bin[data-b="0"]').disabled) && await p.isVisible(".wait"), "sort answers wait, with a read-first note");
+  await p.waitForTimeout(5300);
+  check(!(await p.evaluate(() => document.querySelector('.bin[data-b="0"]').disabled)) && !(await p.$(".wait")), "answers open after 5 seconds");
+  await p.click('.bin[data-b="0"]'); await p.click(".fb + .actions .btn");
+  check(await p.evaluate(() => document.querySelector('.bin[data-b="0"]').disabled), "the next item waits too");
+  check(errs.length === 0, "no page errors" + (errs.length ? ": " + errs[0] : ""));
   await c.close();
 
   console.log("5. practice mode");

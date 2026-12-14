@@ -159,6 +159,8 @@ export default [
     "m-power": "I can keep x and x² apart",
   },
   steps: [
+    // Reminder from Monday: his slips and his written answer missed why working matters.
+    { t: "learn", pic: "✍️", text: "Show every line of working.", more: "In a test, a right answer with no working can lose marks. If you make a slip, the lines you showed can still earn marks. Check each line for signs before you write the next one." },
     { t: "learn", pic: "🍎", text: "Like terms have exactly the same letters with the same powers.", more: "3x and 5x are like terms. Together they make 8x." },
     { t: "learn", pic: "🔀", text: "2xy and yx are like terms too, because x × y = y × x.", more: "x and x² are not like terms. Neither are x and 3." },
     { t: "sort", skill: "m-like", q: "Like terms or not?", bins: ["Like terms", "Not like terms"], items: [

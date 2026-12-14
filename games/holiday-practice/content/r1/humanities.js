@@ -282,12 +282,39 @@ export default [
       "g-range": "I can work out the temperature range",
       "g-pattern": "I can spot the rain pattern and match a graph to a biome",
       "g-describe": "I can describe a climate graph with numbers and units",
+      "wc-sort": "I can tell a weather fact from a climate fact",
+      "c-factors": "I can name the factors that affect climate",
     },
+    wait: 5,   // answers wait 5 seconds on each new screen: on Monday he did all of hum-1 in 4 minutes
     passages: {
       desert: desertGraph(),
       forest: forestGraph(),
     },
     steps: [
+      // Warm-up from Monday: he sorted three Dubai CLIMATE facts as weather, and missed prevailing winds as a factor.
+      { t: "learn", pic: "🔁", text: "Quick warm-up from Monday.", more: "Weather = one time, like today or this morning. Climate = the usual pattern, year after year. A fact about Dubai can be either, so ask: is it one time, or every year?" },
+      {
+        t: "sort", skill: "wc-sort", q: "Weather or climate?", bins: ["Weather", "Climate"],
+        items: [
+          { x: "Dubai is hot every summer", b: 1, why: "'Every summer' is a pattern, year after year. That is climate." },
+          { x: "It is 38 °C in Dubai today", b: 0, why: "Today = one time. That is weather." },
+          { x: "Dubai gets very little rain in a normal year", b: 1, why: "'In a normal year' is the usual pattern. That is climate." },
+          { x: "It rained in Dubai last Tuesday", b: 0, why: "Last Tuesday = one time. That is weather." },
+          { x: "Winters in Dubai are usually mild", b: 1, why: "'Usually' means the long-term pattern. That is climate." },
+        ],
+      },
+      { t: "learn", pic: "🌬️", text: "Prevailing winds = the wind that blows MOST often, year after year.", more: "Because it is the usual wind over many years, it is a factor that affects climate. Today's wind is weather." },
+      {
+        t: "mcq", skill: "c-factors", q: "Which one is a factor that affects climate?",
+        c: ["Prevailing winds", "Today's wind speed", "This morning's cloud cover", "Yesterday's rainfall"],
+        a: 0,
+        why: "Prevailing winds blow the same way year after year, so they shape the climate.",
+        notes: {
+          "Today's wind speed": "Today = one time. That is an element of weather.",
+          "This morning's cloud cover": "This morning = one time. That is an element of weather.",
+          "Yesterday's rainfall": "Yesterday = one time. That is an element of weather.",
+        },
+      },
       { t: "learn", pic: desertGraph(), text: "A climate graph shows the climate of one place for a whole year.", more: "These numbers are rounded examples, not one real city." },
       { t: "learn", pic: desertGraph("temp"), text: "The red line = the average temperature each month.", more: "Read it on the LEFT axis, in °C." },
       { t: "learn", pic: desertGraph("rain"), text: "The blue bars = the rainfall each month.", more: "Read them on the RIGHT axis, in mm (millimetres)." },
