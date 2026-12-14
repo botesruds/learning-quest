@@ -42,6 +42,9 @@ export default [{
   Maths working: he types his working one line per box (at least `lines` lines, then the answer). The engine checks that
   every line is still equal to `start`, so it can show him exactly which line the slip happened on. Use for multi-step algebra.
 - `{t:"write", skill, q:"Question he answers in writing", coach:{kind:"peel"|"pe"|"explain"|"lit"|"es", facts:["fact card line", ...], model:"model answer (never shown)"}, parts:[{k:"point", label:"Point", hint:"Answer the question in one sentence."}, ...]}`
+  - The parts come one at a time ("Step 1 of 4"), each with its hint. Give a part `start:"Sentence starter "` to put in the box when he reaches it; he can change it, and the part only counts once he has added his own words. Point/pe/lit writing gets "For example, ", "This shows that " and "Overall, " for evidence, explain and link unless a part gives its own `start` (`start:""` gives none).
+  - Optional `keys:["key words", "from the question"]` on the step: shown by the point box and ticked off as he uses them.
+  - The coach check stays off until his writing has changed since the last check (two checks at most).
   Written answer marked by the site's AI writing coach against a fixed rubric. Use at most 2 per activity.
   Kinds: `pe` (Point, Evidence), `peel` (Point, Evidence, Explain, Link: science and humanities),
   `explain` (one explanation sentence), `lit` (English: Point, Evidence = quote or detail from the novel, Explain, Link),

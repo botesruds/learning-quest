@@ -130,7 +130,7 @@ export default [
         model: "A fitness tracker helps people stay healthy by encouraging them to be more active. A movement sensor counts their steps, and the tracker sets goals and sends reminders to move, so people can see if they are active enough and feel motivated to do more."
       },
       parts: [
-        { k: "point", label: "Point", hint: "Answer in one sentence: A fitness tracker helps people stay healthy by…" },
+        { k: "point", label: "Point", hint: "Finish the sentence: how does it help?", start: "A fitness tracker helps people stay healthy by " },
         { k: "evidence", label: "Evidence", hint: "Give a fact about how it works: the sensor, goals or reminders." }
       ] },
     { t: "check" },
@@ -244,7 +244,7 @@ export default [
         "A banana and a glass of water": "Bananas are healthy, but they have little calcium and no vitamin D.",
         "Plain rice and a cup of tea": "Neither gives much calcium or vitamin D."
       } },
-    { t: "write", skill: "b-vitd", q: "Why does the body need vitamin D as well as calcium?",
+    { t: "write", skill: "b-vitd", q: "Why does the body need vitamin D as well as calcium?", keys: ["vitamin D", "calcium"],
       coach: { kind: "peel",
         facts: [
           "Calcium is a mineral that makes bones hard and strong.",
@@ -258,10 +258,10 @@ export default [
         model: "The body needs vitamin D as well as calcium because vitamin D helps the body take the calcium in. Calcium makes bones hard, and vitamin D helps the gut take in calcium from food. This means that without enough vitamin D, the body takes in much less calcium even if you eat plenty, so bones become soft and weak, and in children this can cause rickets. So calcium and vitamin D work as a team: calcium builds hard bones, and vitamin D makes sure the calcium gets in."
       },
       parts: [
-        { k: "point", label: "Point", hint: "Answer in one sentence: The body needs vitamin D as well as calcium because…" },
+        { k: "point", label: "Point", hint: "Finish the sentence: why both?", start: "The body needs vitamin D as well as calcium because " },
         { k: "evidence", label: "Evidence", hint: "Give the facts: what calcium does, and what vitamin D does." },
-        { k: "explain", label: "Explain", hint: "This means that without vitamin D… so bones…" },
-        { k: "link", label: "Link", hint: "Link back to the question: So calcium and vitamin D…" }
+        { k: "explain", label: "Explain", hint: "What happens without vitamin D? So bones…", start: "This means that without vitamin D, " },
+        { k: "link", label: "Link", hint: "Link back to the question.", start: "So calcium and vitamin D " }
       ] },
     { t: "check" },
     { t: "learn", pic: "🦴🤝", text: "Bones need a team: calcium, vitamin D and exercise.", more: "Tomorrow: foods with nutrients added, and the problem they solve." }
@@ -376,7 +376,7 @@ export default [
         "Overall, I found this topic very interesting to learn about.": "That's about you, not the question. Decide and give a reason.",
         "Overall, milk is a drink that lots of people really like.": "That doesn't answer \"should\". Decide and give a reason."
       } },
-    { t: "write", skill: "f-argue", q: "Should the school canteen sell milk fortified with vitamin D? Write a short paragraph for the school newsletter.",
+    { t: "write", skill: "f-argue", q: "Should the school canteen sell milk fortified with vitamin D? Write a short paragraph for the school newsletter.", keys: ["canteen", "fortified"],
       coach: { kind: "peel",
         facts: [
           "Fortified means a nutrient is added to a food.",
@@ -394,10 +394,10 @@ export default [
         model: "I think our school canteen should sell milk fortified with vitamin D. Low vitamin D is common in the UAE because many people spend most of the day indoors or covered up, and many children and families drink milk. This means adding vitamin D to milk is a cheap way to reach lots of people without them changing what they eat, and it helps the body take in calcium, which helps prevent rickets. However, people who don't drink milk would miss out, and too much vitamin D could harm someone who also takes lots of supplements. Overall, the canteen should sell fortified milk, because the health benefit for many students is bigger than these drawbacks, as long as plain milk and other calcium foods are there too."
       },
       parts: [
-        { k: "point", label: "Point", hint: "Decide: I think the school canteen should (or should not) sell fortified milk." },
+        { k: "point", label: "Point", hint: "Decide: should it, or should it not, sell fortified milk?", start: "I think the school canteen " },
         { k: "evidence", label: "Evidence", hint: "Give facts: low vitamin D is common in the UAE because… Many people drink milk." },
-        { k: "explain", label: "Explain", hint: "This means… Then give the other side: However, …" },
-        { k: "link", label: "Link", hint: "Overall, the canteen should (or should not) sell fortified milk, because…" }
+        { k: "explain", label: "Explain", hint: "Say what this means. Then give the other side: However, …", start: "This means " },
+        { k: "link", label: "Link", hint: "Decide again, and say why your side wins.", start: "Overall, the canteen " }
       ] },
     { t: "check" },
     { t: "learn", pic: "🏁", text: "Fortified foods solve a problem: people lacking a nutrient.", more: "Good answers give the benefit AND the drawback, then decide." }

@@ -257,8 +257,8 @@ export default [
           model: "Weather is the conditions of the atmosphere at one place and time, whereas climate is the average weather of a place over a long time, usually about 30 years. For example, a sandstorm in Dubai this morning is weather, but Dubai's climate is hot desert, with very hot summers, mild winters and very little rain.",
         },
         parts: [
-          { k: "point", label: "Point", hint: "Say what weather is AND what climate is, in one sentence. Use 'whereas' or 'but'." },
-          { k: "evidence", label: "Evidence", hint: "Give one example of weather and one example of climate. Use Dubai." },
+          { k: "point", label: "Point", hint: "Say what weather is AND what climate is, in one sentence. Use 'whereas' or 'but'.", start: "Weather is " },
+          { k: "evidence", label: "Evidence", hint: "Give one example of weather and one example of climate. Use Dubai.", start: "For example, in Dubai " },
         ],
       },
       { t: "check" },
@@ -454,8 +454,8 @@ export default [
           model: "The desert city is hot and very dry. The temperature rises from 19°C in January to a peak of 36°C in August, then falls again, so the range is 17°C. It gets only about 70 mm of rain a year, with the most in February (20 mm) and no rain at all from May to October.",
         },
         parts: [
-          { k: "point", label: "Point", hint: "Give the overall pattern in one sentence: hot or mild? wet or dry?" },
-          { k: "evidence", label: "Evidence", hint: "Give numbers with units and months: the hottest, the coldest, the range, the wettest, the total rain." },
+          { k: "point", label: "Point", hint: "Give the overall pattern in one sentence: hot or mild? wet or dry?", start: "The desert city has a " },
+          { k: "evidence", label: "Evidence", hint: "Give numbers with units and months: the hottest, the coldest, the range, the wettest, the total rain.", start: "The hottest month is " },
         ],
       },
       { t: "check" },
@@ -612,7 +612,7 @@ export default [
       },
       { t: "learn", pic: "✍️", text: "PEEL: Point, Evidence, Explain, Link.", more: "Point: answer. Evidence: a fact or example. Explain: how it causes heat. Link: back to the question." },
       {
-        t: "write", skill: "lat-explain", q: "Explain why places near the equator are hotter than places near the poles.",
+        t: "write", skill: "lat-explain", q: "Explain why places near the equator are hotter than places near the poles.", keys: ["equator", "poles", "hotter"],
         coach: {
           kind: "peel",
           facts: [
@@ -628,10 +628,10 @@ export default [
           model: "Places near the equator are hotter than places near the poles because of the angle of the Sun's rays. At the equator the Sun is high in the sky, so its rays hit the ground straight on, for example in Singapore at about 1°N. This concentrates the energy on a small area, like a torch shining straight down, so the ground and air heat up a lot. Near the poles the rays hit at a low angle, so the same energy spreads over a bigger area and passes through more atmosphere. This is why Antarctica is freezing while places near the equator are hot all year.",
         },
         parts: [
-          { k: "point", label: "Point", hint: "Answer the question in one sentence: it is about the angle of the Sun's rays." },
-          { k: "evidence", label: "Evidence", hint: "Give a fact: where is the Sun in the sky at the equator, and near the poles? Name a place." },
-          { k: "explain", label: "Explain", hint: "Explain how the angle changes the heat: small area or big area? Use the torch idea." },
-          { k: "link", label: "Link", hint: "Link back: so the equator is hotter than the poles." },
+          { k: "point", label: "Point", hint: "Finish the sentence: it is about the angle of the Sun's rays.", start: "Places near the equator are hotter than places near the poles because " },
+          { k: "evidence", label: "Evidence", hint: "Give a fact: where is the Sun in the sky at the equator, and near the poles? Name a place.", start: "At the equator, " },
+          { k: "explain", label: "Explain", hint: "Explain how the angle changes the heat: small area or big area? Use the torch idea.", start: "This means that " },
+          { k: "link", label: "Link", hint: "Link back to the question.", start: "So the equator is hotter than the poles because " },
         ],
       },
       { t: "check" },

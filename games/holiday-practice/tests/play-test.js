@@ -74,13 +74,20 @@ async function answer(p, wrong) {
     await sure(); await next(); return "work";
   }
   if (s.t === "write") {
-    const n = await p.$$eval("textarea", x => x.length);
-    for (let k = 0; k < n; k++) await p.fill(`textarea >> nth=${k}`, "This is my answer, number " + (k + 1) + ".");
+    await writeAll(p, k => "This is my answer, number " + (k + 1) + ".");
     await p.click("text=Check my writing"); await p.waitForSelector(".rubric, .selfcheck");
-    if (await p.$("text=Check again")) { await p.click(".actions >> text=Check again"); await p.waitForTimeout(50); }
+    if (await p.$(".actions >> text=Check again")) { await p.fill("textarea >> nth=0", "This is my answer, changed."); await p.click(".actions >> text=Check again"); await p.waitForTimeout(50); }
     await next(); return "write";
   }
   return "?";
+}
+// Written answers come one part at a time: fill the part showing, press "Next part", until the check button shows.
+async function writeAll(p, say) {
+  for (let k = 0; k < 8; k++) {
+    const n = await p.$$eval("textarea", x => x.length);
+    await p.fill(`textarea >> nth=${n - 1}`, say(n - 1));
+    if (await p.$(".actions >> text=Next part")) await p.click(".actions >> text=Next part"); else return;
+  }
 }
 async function playThrough(p, id, wrongAt) {
   await p.click(`.card:has-text("${await p.evaluate(id => window.__content.find(a => a.id === id).title, id)}") .btn`);
@@ -170,6 +177,35 @@ async function playThrough(p, id, wrongAt) {
   check((await p.$$("text=🤖 Coach:")).length === 0 || !(await p.textContent(".fb")).includes(s3.ans.expr || "@@"), "a nudge with the answer in it is dropped");
   await c.close();
 
+  console.log("5b. written answers: one part at a time, starters, key words, and the check waits for a change (eng-1)");
+  ({ c, db } = await ctxFor(b)); p = await c.newPage(); errs = errsOf(p);
+  await p.goto(URL + "?day=2026-12-14"); await p.waitForSelector(".card"); await inject(p);
+  await p.click('.card:has-text("Ponyboy") .btn');
+  for (let g = 0; g < 80; g++) { const cur = await p.evaluate(() => window.__hp.cur); if (cur.t === "write") break; await answer(p); }
+  check((await p.$$("textarea")).length === 1 && await p.isVisible("text=Step 1 of 4"), "one part at a time: step 1 of 4");
+  const v0 = await p.$$eval("textarea", x => x[0].value);
+  check(v0.startsWith("Hinton uses Ponyboy's point of view"), "point box starts with its sentence starter");
+  check((await p.$$(".key")).length === 3 && (await p.$$(".key.used")).length === 3, "key words shown and ticked when used");
+  check(!(await p.$(".actions >> text=Next part")), "no Next part until he adds his own words");
+  await p.fill("textarea >> nth=0", v0 + "showing the Socs attacking him.");
+  await p.click(".actions >> text=Next part");
+  check((await p.$$("textarea")).length === 2 && await p.isVisible("text=Step 2 of 4"), "step 2 shows, step 1 stays above");
+  check((await p.$$eval("textarea", x => x[1].value)) === "For example, ", "evidence starts with For example");
+  await p.fill("textarea >> nth=1", "For example, the Socs jump him on his way home."); await p.click(".actions >> text=Next part");
+  await p.fill("textarea >> nth=2", "This makes the reader feel sorry for him."); await p.click(".actions >> text=Next part");
+  await p.fill("textarea >> nth=3", "Overall, Ponyboy's point of view makes the reader side with the greasers because we feel his fear.");
+  await p.click("text=Check my writing"); await p.waitForSelector(".rubric");
+  const again = (await p.$$(".actions .btn")).find(x => x.textContent.includes("Check again"));
+  check(again && again.disabled && await p.isVisible("text=Change your writing, then check again"), "check again waits for a change");
+  const calls1 = await p.evaluate(() => window.__coachCalls.length);
+  await p.fill("textarea >> nth=2", "This makes the reader feel sorry for him and dislike the Socs.");
+  const again2 = (await p.$$(".actions .btn")).find(x => x.textContent.includes("Check again"));
+  check(again2 && !again2.disabled, "check again works once the writing has changed");
+  await p.click(".actions >> text=Check again"); await p.waitForTimeout(50);
+  check(await p.evaluate(() => window.__coachCalls.length) === calls1 + 1, "second check sent once");
+  check(!errs.length, "no page errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+  await c.close();
+
   console.log("5. practice mode");
   ({ c, db } = await ctxFor(b, { practice: true })); p = await c.newPage(); errs = errsOf(p);
   await p.addInitScript(() => { delete window.__hpCoach; Object.defineProperty(window, "__hpCoach", { value: undefined, writable: false }); });
@@ -177,7 +213,7 @@ async function playThrough(p, id, wrongAt) {
   check(await p.isVisible("text=Practice: saved on this device only"), "says practice");
   await p.click('.card:has-text("Weather or climate") .btn');
   for (let g = 0; g < 80; g++) { const cur = await p.evaluate(() => window.__hp.cur); if (cur.t === "write") break; await answer(p); }
-  const n = await p.$$eval("textarea", x => x.length); for (let k = 0; k < n; k++) await p.fill(`textarea >> nth=${k}`, "Weather is today, climate is the average.");
+  await writeAll(p, () => "Weather is today, climate is the average.");
   await p.click("text=Check my writing"); await p.waitForTimeout(100);
   check(await p.isVisible(".selfcheck"), "no coach in practice: self-check list");
   await flushLog(p);
