@@ -111,7 +111,8 @@ async function playThrough(p, id, wrongAt) {
   let { c, db } = await ctxFor(b); let p = await c.newPage(); let errs = errsOf(p);
   await p.goto(URL + "?day=2026-12-14"); await p.waitForSelector(".card"); await inject(p);
   check((await p.$$(".card")).length === 5, "five activities today");
-  check(await p.isVisible("text=3 more days to come") || await p.isVisible("text=2 more days to come"), "later days locked");
+  const nLater = await p.evaluate(() => new Set(window.__content.map(a => a.day).filter(d => d > "2026-12-14")).size);
+  check(nLater > 0 && await p.isVisible(`text=${nLater} more day${nLater > 1 ? "s" : ""} to come`), `later days locked (${nLater})`);
   if (SHOTS) await p.screenshot({ path: SHOTS + "home.png", fullPage: true });
   await p.goto(URL + "?day=2026-12-13"); await p.waitForSelector(".panel");
   check(await p.isVisible("text=Holiday Practice starts on Monday 14 December"), "before the start: when it starts");
@@ -135,7 +136,8 @@ async function playThrough(p, id, wrongAt) {
   check(evs.filter(e => e.k === "task" && e.d.a === "done").length >= 15, "15 activities logged as done");
   check(!JSON.stringify(evs).includes("This is my answer"), "no written text in the log");
   const saved = db.progress["holiday-practice"];
-  check(saved && Object.keys(saved.state.done).length === 15, "cloud save has all 15 done");
+  const nAll = await p.evaluate(() => window.__content.length);
+  check(saved && Object.keys(saved.state.done).length === nAll, `cloud save has all ${nAll} done`);
   check(saved && Object.keys(saved.state.writing).length >= 10 && JSON.stringify(saved.state.writing).includes("This is my answer"), "written pieces kept in the save");
   check(!db.rpc.some(r => /fort-defence|space/.test(r)), "Fort Defence's save never touched");
   await c.close();
