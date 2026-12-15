@@ -179,6 +179,8 @@ export default [
       "r-gist": "I can say what a text is mostly about",
       "r-detail": "I can find key details: times, opinions and reasons",
       "r-compare": "I can compare with más … que and menos … que",
+      "s-time": "I can read and say the time in Spanish",
+      "s-endings": "I can match -o and -a endings",
     },
     passages: {
       p1:
@@ -197,6 +199,41 @@ export default [
         "📜 Para mí, la historia es más difícil que la informática. Pero la historia es menos aburrida que la geografía.",
     },
     steps: [
+      // Warm-up from Monday: time phrases (1 of 4 first time) and -o / -a endings (0 of 2); "es soy" slip in his writing.
+      { t: "learn", pic: "🕐", text: "Warm-up: time and endings from Monday.", more: "1:00 = Es la una. Other hours: Son las dos, son las tres… · y cuarto = quarter past · y media = half past" },
+      {
+        t: "mcq", skill: "s-time",
+        q: "How do you say <b>4:00</b>?",
+        c: ["Son las cuatro", "Es la cuatro", "Son las catorce", "Es las cuatro"], a: 0,
+        why: "Four o'clock is more than one, so we use son las: Son las cuatro.",
+        notes: { "Es la cuatro": "Es la is only for one o'clock: Es la una.", "Son las catorce": "catorce is 14, not 4.", "Es las cuatro": "Use son with las: Son las cuatro." },
+      },
+      {
+        t: "mcq", skill: "s-time",
+        q: "What time is <b>Son las seis y media</b>?",
+        c: ["6:30", "6:15", "5:30", "7:30"], a: 0,
+        why: "seis = 6 and y media = half past, so 6:30.",
+        notes: { "6:15": "6:15 is las seis y cuarto. Y media is half past.", "5:30": "The hour is seis, which is 6.", "7:30": "seis is 6, not 7." },
+      },
+      {
+        t: "type", skill: "s-time",
+        q: "Write <b>5:15</b> in Spanish. Start with <i>Son las…</i>",
+        ans: { es: ["son las cinco y cuarto", "son las cinco y quince"] },
+        hint: "Quarter past = y cuarto.",
+        why: "5:15 = Son las cinco y cuarto.",
+        notes: { "son las cinco y media": "y media is half past (5:30). Quarter past is y cuarto.", "es la cinco y cuarto": "Only one o'clock uses es la. For 5:15 say son las cinco y cuarto." },
+      },
+      {
+        t: "mcq", skill: "s-endings",
+        q: "<i>My sister is fun.</i> Pick the correct sentence.",
+        c: ["Mi hermana es divertida.", "Mi hermana es divertido.", "Mi hermana soy divertida.", "Mi hermana es soy divertida."], a: 0,
+        why: "Hermana is a girl, so the ending is -a: divertida. She is = es.",
+        notes: {
+          "Mi hermana es divertido.": "Hermana is a girl, so the ending is -a: divertida.",
+          "Mi hermana soy divertida.": "Soy means I am. For she is, use es.",
+          "Mi hermana es soy divertida.": "Use one verb only. es = she is, soy = I am. Never es soy together.",
+        },
+      },
       { t: "learn", pic: "🔎", text: "Big idea: you do not need every word to understand a text.", more: "Good readers use clues first." },
       { t: "learn", pic: "👀", text: "Step 1: read the title and look at the pictures (emoji).", more: "Step 2: find words you know. Step 3: read the question, then find the answer." },
       {

@@ -179,6 +179,22 @@ let CUR = null;
 function run(i, fixing) {
   const s = steps()[i]; CUR = { i, fixing, t: s.t };
   ({ learn, mcq, sort, order, type, work, write }[s.t] || learn)(s, i, fixing);
+  if (["mcq", "order", "type"].includes(s.t)) hold(fixing);   // sort holds each item itself
+}
+/* an activity with wait: N keeps the answers locked for N seconds on each new screen (first try only), so he reads first */
+function hold(fixing) {
+  const sec = A && A.wait; if (!sec || fixing || window.__hpNoWait) return;
+  app.querySelectorAll(".wait").forEach(n => n.remove());
+  const els = [...app.querySelectorAll(".choices button, .bins button, .pool button, input.answer")].filter(e => !e.disabled);
+  if (!els.length) return;
+  els.forEach(e => (e.disabled = true));
+  let left = sec; const note = h("p", { class: "muted small wait" }, `Read it first… ${left}`);
+  const q = app.querySelector(".q"); q ? q.after(note) : app.append(note);
+  const tick = setInterval(() => {
+    if (--left > 0) { note.textContent = `Read it first… ${left}`; return; }
+    clearInterval(tick); note.remove(); els.forEach(e => (e.disabled = false));
+    const inp = els.find(e => e.tagName === "INPUT"); if (inp && inp.isConnected) inp.focus();
+  }, 1000);
 }
 
 function learn(s, i) {
@@ -227,6 +243,7 @@ function sort(s, i, fixing) {
     box.replaceChildren(h("p", { class: "muted small" }, `${pos + 1} of ${idxs.length}`), h("div", { class: "sortitem", "data-k": idxs[pos], html: it.x }),
       h("div", { class: "bins" }, ...s.bins.map((b, k) => { const x = btn(h("span", { html: b }), () => place(k), "btn bin"); x.dataset.b = k; return x; })));
     fb.replaceChildren(); act.replaceChildren();
+    if (box.isConnected) hold(fixing);
   }
   function place(k) {
     const it = s.items[idxs[pos]];
@@ -376,21 +393,64 @@ async function guess(s, typed, fb) {
   fb.append(h("p", { class: "hint" }, h("b", {}, "🤖 Coach: "), res.guess + (res.nudge ? " " + res.nudge : "")));
 }
 
+/* Written answers come one part at a time (point, then evidence, then explain, then link), each with a sentence
+   starter he can change, and the question's key words beside the point. The coach check waits until his text has
+   changed since the last check, so a second check is never spent on the same words. */
+const STARTS = { evidence: "For example, ", explain: "This shows that ", link: "Overall, " };
 function write(s, i, fixing) {
   const key = A.id + ":" + i, t0 = Date.now();
   const prev = (S.writing[key] && S.writing[key].parts) || {};
-  let checks = 0, first = null;
+  const framed = ["peel", "pe", "lit"].includes(s.coach.kind);
+  let checks = 0, first = null, sent = null;
   const boxes = s.parts.map(p => {
     const ta = h("textarea", { rows: 3, "aria-label": p.label, spellcheck: s.coach.kind === "es" ? "false" : "true", lang: s.coach.kind === "es" ? "es" : "en-GB" });
+    const start = "start" in p ? p.start : framed ? STARTS[p.k] || "" : "";
     ta.value = prev[p.k] || ""; ta.addEventListener("input", () => { keep(); refresh(); });
-    return { p, ta };
+    return { p, ta, start };
   });
+  const text = () => JSON.stringify(boxes.map(b => b.ta.value.trim()));
+  function enough(b) {
+    const v = b.ta.value.trim(), st = b.start.trim();
+    return v.length >= 3 && !(st && v.startsWith(st) && v.length - st.length < 3);
+  }
+  let cur = 0; while (cur < boxes.length - 1 && enough(boxes[cur])) cur++;
+  const stack = h("div", { class: "frame" }), keysRow = h("span", { class: "keys" });
   const fb = h("div", { class: "fb" }), act = h("div", { class: "actions" });
   function keep() { const parts = {}; boxes.forEach(b => (parts[b.p.k] = b.ta.value)); S.writing[key] = Object.assign(S.writing[key] || {}, { q: plainText(s.q), parts, at: Date.now() }); writeLocal(); }
-  function filled() { return boxes.every(b => b.ta.value.trim().length >= 3); }
-  function refresh() { if (act.querySelector(".go")) return; act.replaceChildren(filled() ? btn(checks ? "Check again" : "Check my writing", check) : h("p", { class: "muted small" }, "Write something in every box."), checks ? btn("Next ▸", finishWrite, "btn quiet") : ""); }
+  function filled() { return boxes.every(enough); }
+  function showKeys() {
+    if (!s.keys || !s.keys.length || !boxes[0]) return;
+    const v = boxes[0].ta.value.toLowerCase();
+    keysRow.replaceChildren(h("span", { class: "muted small" }, "Key words from the question: "),
+      ...s.keys.map(k => h("span", { class: "key" + (v.includes(k.toLowerCase()) ? " used" : "") }, (v.includes(k.toLowerCase()) ? "✓ " : "") + k)));
+  }
+  function draw() {
+    const b = boxes[cur];
+    if (b && !b.ta.value.trim() && b.start) { b.ta.value = b.start; keep(); }
+    stack.replaceChildren(...boxes.slice(0, cur + 1).map((b, k) => h("label", { class: "part" + (k === cur && boxes.length > 1 ? " now" : "") },
+      boxes.length > 1 ? h("span", { class: "step muted small" }, "Step " + (k + 1) + " of " + boxes.length + " · ") : "",
+      h("span", { class: "plabel" }, b.p.label),
+      k === cur && b.p.hint ? h("span", { class: "muted small" }, " " + b.p.hint) : "",
+      k === 0 ? keysRow : "", b.ta)));
+    showKeys();
+    try { b.ta.focus(); const n = b.ta.value.length; b.ta.setSelectionRange(n, n); } catch (e) {}
+  }
+  function nextPart() { keep(); commit(); cur++; draw(); refresh(); }
+  function refresh() {
+    showKeys();
+    if (act.querySelector(".go")) return;
+    if (cur < boxes.length - 1) {
+      act.replaceChildren(enough(boxes[cur]) ? btn("Next part ▸", nextPart) : h("p", { class: "muted small" }, "Finish this part, then go on."));
+      return;
+    }
+    if (!filled()) { act.replaceChildren(h("p", { class: "muted small" }, "Write something in every box."), checks ? btn("Next ▸", finishWrite, "btn quiet") : ""); return; }
+    const same = checks && sent === text();
+    const go = btn(checks ? "Check again" : "Check my writing", check); if (same) go.disabled = true;
+    act.replaceChildren(same ? h("p", { class: "muted small" }, "Change your writing, then check again.") : "", go, checks ? btn("Next ▸", finishWrite, "btn quiet") : "");
+  }
   async function check() {
-    keep(); commit(); checks++;
+    if (checks && sent === text()) return;
+    keep(); commit(); checks++; sent = text();
     act.replaceChildren(h("p", { class: "muted" }, "The coach is reading it…"));
     const parts = {}; boxes.forEach(b => (parts[b.p.k] = b.ta.value.trim()));
     const res = await coach({ kind: s.coach.kind, question: plainText(s.q), facts: s.coach.facts || [], model: s.coach.model || "", parts });
@@ -408,7 +468,7 @@ function write(s, i, fixing) {
     fb.replaceChildren(h("ul", { class: "rubric" }, ...res.lines.map(l => h("li", { class: l.met ? "right" : "todo" }, h("b", {}, (l.met ? "✓ " : "○ ") + l.name), l.note ? " · " + l.note : ""))),
       res.praise ? h("p", { class: "good" }, "👍 " + res.praise) : "", res.fix ? h("p", { class: "hint" }, "💡 " + res.fix) : "");
     if (met === res.lines.length || checks >= 2) act.replaceChildren(btn("Next ▸", finishWrite, "btn go"));
-    else act.replaceChildren(h("p", { class: "muted small" }, "Change your writing, then check again."), btn("Check again", check), btn("Next ▸", finishWrite, "btn quiet"));
+    else refresh();
   }
   function finishWrite() {
     keep();
@@ -416,10 +476,8 @@ function write(s, i, fixing) {
     record(i, fixing, first ? { ok: first.met === first.n ? 1 : 0, r: last, n: first.n, f: first.met, ms: Date.now() - t0 } : { ok: 0, away: 1, ms: Date.now() - t0 });
     advance();
   }
-  frame(i, [passage(s), pic(s), H("p", "q", s.q),
-    ...boxes.map(b => h("label", { class: "part" }, h("span", { class: "plabel" }, b.p.label), b.p.hint ? h("span", { class: "muted small" }, " " + b.p.hint) : "", b.ta)),
-    fb, act], fixing);
-  refresh();
+  frame(i, [passage(s), pic(s), H("p", "q", s.q), stack, fb, act], fixing);
+  draw(); refresh();
 }
 
 /* ---------------- the end of an activity ---------------- */

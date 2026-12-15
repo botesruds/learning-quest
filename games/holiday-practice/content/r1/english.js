@@ -1,11 +1,12 @@
 // English: "Seeing Through Different Eyes" (The Outsiders by S. E. Hinton), chapters 1 and 2 only.
 // No events after chapter 2 are mentioned anywhere in this file.
 
-const LIT_PARTS = [
-  { k: "point", label: "Point", hint: "Answer the question in one sentence. Use its key words." },
-  { k: "evidence", label: "Evidence", hint: "A short quote or a specific detail from the novel." },
-  { k: "explain", label: "Explain", hint: "How does it show your point? What does it make the reader think or feel?" },
-  { k: "link", label: "Link", hint: "One last sentence that goes back to the question." },
+// Written answers come one part at a time, each with a sentence starter he can change (see CONTENT.md).
+const litParts = (point, link) => [
+  { k: "point", label: "Point", hint: "Finish the sentence. Answer the question, using its key words.", start: point },
+  { k: "evidence", label: "Evidence", hint: "A short quote or a specific detail from the novel.", start: "For example, " },
+  { k: "explain", label: "Explain", hint: "What does this make the reader think or feel?", start: "This makes the reader " },
+  { k: "link", label: "Link", hint: "Go back to the question, using its key words again.", start: link },
 ];
 
 const NOVEL_FACTS = [
@@ -171,7 +172,8 @@ export default [
           ],
           model: "Hinton uses Ponyboy's first-person point of view to make the reader side with the greasers from the very first pages. In chapter 1, a car of Socs follows Ponyboy as he walks home alone, and they jump him and threaten him with a knife. Because we are inside Ponyboy's head, we feel his terror as it happens, so the Socs seem cruel and frightening and we feel protective of him. Ponyboy also describes his gang warmly, like Johnny, the gang's nervous 'pet' who was beaten by Socs, which makes the greasers seem human and loyal. As a result, Ponyboy's point of view pulls the reader onto the greasers' side, even though we only hear one side of the story.",
         },
-        parts: LIT_PARTS,
+        keys: ["point of view", "side with", "greasers"],
+        parts: litParts("Hinton uses Ponyboy's point of view to make the reader side with the greasers by ", "Overall, Ponyboy's point of view makes the reader side with the greasers because "),
       },
       { t: "check" },
       { t: "learn", pic: "🌅", text: "Great work! Point of view = whose eyes we see through.", more: "Ponyboy's eyes make us side with the greasers. Keep asking: what can't he see?" },
@@ -334,7 +336,8 @@ export default [
           ],
           model: "At the start of the novel, Ponyboy's relationship with Darry is tense, because Ponyboy believes his eldest brother doesn't like him. After the Socs jump Ponyboy in chapter 1, Darry tells him off for walking home alone instead of making him feel safe. This makes the reader feel Ponyboy's hurt, because his own brother seems hard and cold, especially next to Sodapop, whom everyone loves. However, Darry works two jobs to keep the family together, so the reader may wonder if his strictness comes from worry rather than dislike. Overall, the relationship seems strained, but because we only see it through Ponyboy's eyes, Darry may care more than Ponyboy realises.",
         },
-        parts: LIT_PARTS,
+        keys: ["relationship", "Darry", "start"],
+        parts: litParts("At the start of the novel, Ponyboy's relationship with Darry is ", "Overall, at the start of the novel, Ponyboy's relationship with Darry is "),
       },
       { t: "check" },
       { t: "learn", pic: "🌟", text: "Well done! You know the gang now.", more: "Trait → detail → why: use it in every character answer." },
@@ -498,7 +501,8 @@ export default [
           ],
           model: "In the opening chapters, Hinton shows the conflict between the greasers and the Socs as violent and based on money. In chapter 1, Socs in a car follow Ponyboy as he walks home alone and jump him. The car shows the Socs' wealth, and the attack makes the reader feel that greasers are never safe, so we see the Socs as powerful and threatening. Hinton adds to this with Johnny, who has been nervous ever since Socs beat him badly. However, when Cherry tells Ponyboy, 'Things are rough all over', Hinton hints that both sides have problems. So, the opening chapters show a conflict built on class and fear, while suggesting the two groups may have more in common than they think.",
         },
-        parts: LIT_PARTS,
+        keys: ["conflict", "greasers", "Socs"],
+        parts: litParts("Hinton shows the conflict between the greasers and the Socs by ", "Overall, Hinton shows the conflict between the greasers and the Socs by "),
       },
       { t: "check" },
       { t: "learn", pic: "🏆", text: "Brilliant! Greasers vs Socs = poor vs rich.", more: "And Cherry shows: things are rough all over. You're ready for PEEL!" },
