@@ -283,7 +283,7 @@ export default [
   {
     id: "eng-5",
     subject: "english",
-    day: "2026-12-18",
+    day: "2026-12-21",
     title: "Character traits with evidence",
     pic: "🧑‍🤝‍🧑",
     goal: "Pick precise trait words and back them up with a detail and a why",
@@ -517,7 +517,7 @@ export default [
   {
     id: "eng-6",
     subject: "english",
-    day: "2026-12-21",
+    day: "2026-12-22",
     title: "Through Ponyboy's eyes: limits and trust",
     pic: "🔦",
     goal: "Judge what Ponyboy can know, whether to trust him, and fix a weak paragraph",

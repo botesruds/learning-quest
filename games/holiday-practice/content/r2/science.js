@@ -201,13 +201,13 @@ export default [
         { k: "link", label: "So", hint: "Finish: so how does this help their heart?", start: "So " }
       ] },
     { t: "check" },
-    { t: "learn", pic: "🏁", text: "Muscles need more oxygen, so heart rate rises. A tracker measures it with light.", more: "Tomorrow: sorting effects into social, economic, ethical and environmental." }
+    { t: "learn", pic: "🏁", text: "Muscles need more oxygen, so heart rate rises. A tracker measures it with light.", more: "Next time: sorting effects into social, economic, ethical and environmental." }
   ]
 },
 {
   id: "sci-5",
   subject: "science",
-  day: "2026-12-18",
+  day: "2026-12-21",
   title: "Social, economic, ethical, environmental",
   pic: "🏷️",
   goal: "Link each effect to the right factor, and use science words",
@@ -392,7 +392,7 @@ export default [
 {
   id: "sci-6",
   subject: "science",
-  day: "2026-12-21",
+  day: "2026-12-22",
   title: "Practice test: two sources",
   pic: "📄",
   goal: "Answer test-style questions using facts from two sources",

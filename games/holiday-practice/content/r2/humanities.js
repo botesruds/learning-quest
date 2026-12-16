@@ -365,7 +365,7 @@ export default [
   {
     id: "hum-5",
     subject: "humanities",
-    day: "2026-12-18",
+    day: "2026-12-21",
     title: "Describe and compare graphs",
     pic: "📈",
     goal: "Describe a climate graph with figures, and compare two graphs",
@@ -610,7 +610,7 @@ export default [
   {
     id: "hum-6",
     subject: "humanities",
-    day: "2026-12-21",
+    day: "2026-12-22",
     title: "Biomes as systems",
     pic: "🔄",
     goal: "Explain how the parts of the rainforest depend on each other, and what happens when people change them",

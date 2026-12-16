@@ -47,35 +47,37 @@ async function answer(p, wrong) {
   if (cur.intro) { await p.click("text=Go ▸"); return "intro"; }
   if (cur.end) { await p.click("text=Back to today ▸"); return "end"; }
   const s = await p.evaluate(({ id, i }) => window.__content.find(a => a.id === id).steps[i], { id: await p.evaluate(() => window.__hp.act), i: cur.i });
+  const tm = !cur.fixing && await p.evaluate(id => !!window.__content.find(a => a.id === id).test, await p.evaluate(() => window.__hp.act));   // a test's first pass: one go
   const sure = () => p.click(".lock .btn >> nth=0");
   const next = () => p.click("text=Next ▸");
   if (s.t === "learn") { await next(); return "learn"; }
   if (s.t === "mcq") {
-    if (wrong) { const k = s.a === 0 ? 1 : 0; await p.click(`.choice[data-k="${k}"]`); await sure(); }
+    if (wrong) { const k = s.a === 0 ? 1 : 0; await p.click(`.choice[data-k="${k}"]`); await sure(); if (tm) { await next(); return "mcq"; } }
     await p.click(`.choice[data-k="${s.a}"]`); await sure(); await next(); return "mcq";
   }
   if (s.t === "sort") {
     for (;;) { const k = await p.getAttribute(".sortitem", "data-k").catch(() => null); if (k == null) break;
       const it = s.items[+k]; const bin = wrong ? (it.b + 1) % s.bins.length : it.b; wrong = false;
-      await p.click(`.bin[data-b="${bin}"]`); await p.click(".fb + .actions .btn"); }
+      await p.click(`.bin[data-b="${bin}"]`); if (!tm) await p.click(".fb + .actions .btn"); }
     await next(); return "sort";
   }
   if (s.t === "order") { for (let k = 0; k < s.items.length; k++) await p.click(`.pool .chip[data-k="${k}"]`); await sure(); await next(); return "order"; }
   const ansText = a => a.es ? a.es[0] : a.words ? a.words[0] : "expr" in a ? a.expr : String(a.num);
   if (s.t === "type") {
-    if (wrong) { await p.fill(".answer", "expr" in s.ans ? "999z" : "num" in s.ans ? "999" : "zzzz"); await sure(); }
+    if (wrong) { await p.fill(".answer", "expr" in s.ans ? "999z" : "num" in s.ans ? "999" : "zzzz"); await sure(); if (tm) { await next(); return "type"; } }
     await p.fill(".answer", ansText(s.ans)); await sure(); await next(); return "type";
   }
   if (s.t === "work") {
     const need = s.lines || 2;
     const lines = Array.from({ length: need }, (_, k) => k === need - 1 ? s.ans.expr : s.start);
-    if (wrong) { const n = await p.$$eval(".work .answer", x => x.length); for (let k = 0; k < n; k++) await p.fill(`.work .answer >> nth=${k}`, k === 0 ? s.start + "+1" : "zz"); await sure(); }
+    if (wrong) { const n = await p.$$eval(".work .answer", x => x.length); for (let k = 0; k < n; k++) await p.fill(`.work .answer >> nth=${k}`, k === 0 ? s.start + "+1" : "zz"); await sure(); if (tm) { await next(); return "work"; } }
     let n = await p.$$eval(".work .answer", x => x.length); while (n < lines.length) { await p.click("text=+ Add a line"); n++; }
     for (let k = 0; k < n; k++) await p.fill(`.work .answer >> nth=${k}`, lines[k] || "");
     await sure(); await next(); return "work";
   }
   if (s.t === "write") {
     await writeAll(p, k => "This is my answer, number " + (k + 1) + ".");
+    if (tm) { const before = JSON.stringify(cur); await p.click("text=Hand it in"); for (let g = 0; g < 40 && JSON.stringify(await p.evaluate(() => window.__hp.cur)) === before; g++) await p.waitForTimeout(25); return "write"; }
     await p.click("text=Check my writing"); await p.waitForSelector(".rubric, .selfcheck");
     if (await p.$(".actions >> text=Check again")) { await p.fill("textarea >> nth=0", "This is my answer, changed."); await p.click(".actions >> text=Check again"); await p.waitForTimeout(50); }
     await next(); return "write";
@@ -167,6 +169,39 @@ async function playThrough(p, id, wrongAt) {
   check(d2 && d2.first < d2.total, `first-try score counts the misses (${d2.first}/${d2.total})`);
   await p.goto(URL + "?day=2026-12-15"); await p.waitForSelector(".card");
   check(await p.evaluate(() => [...document.querySelectorAll(".card")].some(c => /Like terms/.test(c.textContent) && c.querySelector(".dot.green, .dot.amber, .dot.red"))), "card shows skill lights");
+
+  console.log("3b. a test (mat-t1): one go, no feedback, a clock, the mark, then the fix-up with help");
+  ({ c, db } = await ctxFor(b)); p = await c.newPage(); errs = errsOf(p);
+  await p.goto(URL + "?day=2026-12-18"); await p.waitForSelector(".card"); await inject(p);
+  check(await p.evaluate(() => [...document.querySelectorAll(".card .eyebrow")].filter(e => e.textContent.includes("Test")).length) === 5, "the five test cards are marked Test");
+  const tSteps = await p.evaluate(() => window.__content.find(a => a.id === "mat-t1").steps.map(s => s.t));
+  const tWrong = tSteps.map((t, i) => ["mcq", "type", "work"].includes(t) ? i : -1).filter(i => i >= 0).slice(0, 3);
+  await p.click(`.card:has-text("${await p.evaluate(() => window.__content.find(a => a.id === "mat-t1").title)}") .btn`);
+  let tGuard = 0, fbSeen = false, savedSeen = false, clockSeen = false, tIntro = "", tFix = 0, nudges = 0;
+  for (;;) { if (++tGuard > 120) throw new Error("stuck in mat-t1");
+    const cur = await p.evaluate(() => window.__hp.cur);
+    if (cur.intro) tIntro = await p.textContent("h2");
+    if (cur.fixing) tFix++;
+    if (!cur.intro && !cur.end && !cur.fixing && await p.isVisible(".clock")) clockSeen = true;
+    const wrongHere = !cur.fixing && tWrong.includes(cur.i);
+    if (wrongHere && cur.t === "type") { await p.fill(".answer", "999z"); await p.click(".lock .btn >> nth=0");
+      fbSeen = fbSeen || await p.isVisible(".fb .bad, .fb .good, .hint"); savedSeen = savedSeen || await p.isVisible("text=Answer saved."); await p.click("text=Next ▸"); continue; }
+    const t = await answer(p, wrongHere);
+    if (t === "end") break;
+  }
+  nudges = await p.evaluate(() => window.__guessCalls.length);
+  check(clockSeen, "a clock in the bar during the test");
+  check(savedSeen && !fbSeen, "a wrong answer says only Answer saved: no notes, hints or right answer");
+  check(nudges === 0, "no AI nudge during a test");
+  check(/^Test done: \d+ of \d+$/.test(tIntro.trim()), "the mark comes before the fix-up: " + tIntro.trim());
+  check(tFix === tWrong.length, `fix-up brings back only the ${tWrong.length} missed (${tFix})`);
+  const dT = await p.evaluate(() => window.__hp.S.done["mat-t1"]);
+  check(dT && dT.test === 1 && dT.total - dT.first === tWrong.length, `test saved with its mark (${dT && dT.first}/${dT && dT.total})`);
+  await flushLog(p); await p.waitForTimeout(300);
+  const tEv = db.logs.flatMap(l => l.p_events);
+  check(tEv.some(e => e.k === "task" && e.d.a === "done" && e.d.act === "mat-t1" && e.d.test === 1), "log marks it as a test");
+  check(!errs.length, "no page errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+  await c.close();
 
   console.log("4. maths nudge, and a nudge that gives the answer away");
   await p.goto(URL + "?day=2026-12-16"); await p.waitForSelector(".card"); await inject(p);

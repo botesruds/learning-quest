@@ -213,7 +213,7 @@ export default [
 {
   id: "mat-5",
   subject: "maths",
-  day: "2026-12-18",
+  day: "2026-12-21",
   title: "Expand and simplify",
   pic: "🔲",
   goal: "Expand brackets with the grid, including negatives, then collect",
@@ -347,7 +347,7 @@ export default [
 {
   id: "mat-6",
   subject: "maths",
-  day: "2026-12-21",
+  day: "2026-12-22",
   title: "Exam practice: every line counts",
   pic: "📝",
   goal: "Substitute, simplify and expand, showing every line like in the exam",

@@ -10,6 +10,11 @@ import hum2 from "../content/r2/humanities.js";
 import eng2 from "../content/r2/english.js";
 import mat2 from "../content/r2/maths.js";
 import spa2 from "../content/r2/spanish.js";
+import sciT1 from "../content/t1/science.js";
+import humT1 from "../content/t1/humanities.js";
+import engT1 from "../content/t1/english.js";
+import matT1 from "../content/t1/maths.js";
+import spaT1 from "../content/t1/spanish.js";
 
 export const SUBJECTS = [
   { k: "science", name: "Science", color: "#0B8577" },
@@ -20,7 +25,7 @@ export const SUBJECTS = [
 ];
 const order = k => SUBJECTS.findIndex(s => s.k === k);
 const r1 = [...sci1, ...hum1, ...eng1, ...mat1, ...spa1].map(a => Object.assign({ round: 1 }, a));
-const r2 = [...sci2, ...hum2, ...eng2, ...mat2, ...spa2].map(a => Object.assign({ round: 2 }, a));
+const r2 = [...sci2, ...hum2, ...eng2, ...mat2, ...spa2, ...sciT1, ...humT1, ...engT1, ...matT1, ...spaT1].map(a => Object.assign({ round: 2 }, a));
 export const ACTIVITIES = [...r1, ...r2]
   .sort((a, b) => a.day.localeCompare(b.day) || order(a.subject) - order(b.subject));
 export const byId = id => ACTIVITIES.find(a => a.id === id);

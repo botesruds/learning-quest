@@ -6,6 +6,9 @@
      note covers get one nudge from /api/diagnose (at most 10 a day). Neither ever gives him the answer.
    - The save (family cloud save, game "holiday-practice") keeps finished activities, skill scores and his written
      pieces. The log (js/log.js) keeps the answer-by-answer record that the next round is designed from.
+   - Tests (activity test: true): one go per question and no feedback until the end, a clock in the bar, then the mark,
+     then the missed questions come back with the usual help.
+   - A page left open for hours, or past midnight, reloads itself when he comes back to the home screen.
    - Practice mode (?practice, or a device not connected to the family): saves in this browser only, no log, no AI.
    Test and preview hooks: ?day=YYYY-MM-DD sets today, ?all opens every day, window.__hpCoach / __hpGuess stand in for the AI. */
 import { h, shuffle, say } from "../../fort-defence/js/qcore.js";
@@ -61,7 +64,10 @@ const dot = c => h("span", { class: "dot " + (c || "none"), "aria-label": c || "
 function screen(...kids) { app.replaceChildren(...kids.flat().filter(Boolean)); scrollTo(0, 0); }
 
 /* ---------------- home ---------------- */
+const LOADED = Date.now();
+const stale = () => !Q.has("day") && (dubaiDay() !== TODAY || Date.now() - LOADED > 2 * 3600e3);
 function home() {
+  if (stale()) { location.reload(); return; }
   const todays = ACTIVITIES.filter(a => a.day === TODAY);
   const unfinished = ACTIVITIES.filter(a => isOpen(a.day) && a.day !== TODAY && !doneOf(a));
   const first = DAYS[0];
@@ -90,7 +96,7 @@ function card(a) {
   const sk = d ? Object.values(d.skills || {}) : [];
   return h("div", { class: "card", style: `--cc:${s.color}` },
     h("div", { class: "pic" }, a.pic || "📘"),
-    h("div", { class: "body" }, h("div", { class: "eyebrow" }, s.name), h("h3", {}, a.title), h("p", { class: "muted" }, a.goal || ""),
+    h("div", { class: "body" }, h("div", { class: "eyebrow" }, s.name + (a.test ? " · 📝 Test" : "")), h("h3", {}, a.title), h("p", { class: "muted" }, a.goal || ""),
       d ? h("p", { class: "small" }, "✅ Done · ", ...sk.map(([r, t]) => dot(light(r, t)))) : null),
     btn(going ? "Carry on" : d ? "Again" : "Start", () => begin(a, going), d && !going ? "btn quiet" : "btn"));
 }
@@ -99,7 +105,7 @@ function card(a) {
 function grownUps() {
   const done = ACTIVITIES.filter(doneOf);
   const rows = done.map(a => { const d = doneOf(a), s = subjectOf(a);
-    return h("tr", {}, h("td", {}, a.day.slice(5)), h("td", {}, s.name), h("td", {}, a.title), h("td", {}, `${d.first}/${d.total}`), h("td", {}, d.mins + " min"),
+    return h("tr", {}, h("td", {}, a.day.slice(5)), h("td", {}, s.name), h("td", {}, (a.test ? "📝 " : "") + a.title), h("td", {}, `${d.first}/${d.total}`), h("td", {}, d.mins + " min"),
       h("td", {}, ...Object.entries(d.skills || {}).map(([k, [r, t]]) => h("div", { class: "small" }, dot(light(r, t)), ` ${a.skills[k] || k} (${r}/${t})`)))); });
   const pieces = Object.entries(S.writing || {}).sort((x, y) => (y[1].at || 0) - (x[1].at || 0)).map(([k, w]) =>
     h("div", { class: "panel" }, h("p", {}, h("b", {}, w.q)), ...Object.entries(w.parts || {}).map(([pk, v]) => h("p", {}, h("span", { class: "eyebrow" }, pk + " "), v)),
@@ -116,11 +122,13 @@ let A = null, R = null;   // the activity, and the run { act, i, res, fix, fq, f
 function begin(a, resume) {
   A = a;
   if (resume && S.run && S.run.act === a.id) R = S.run;
-  else { R = { act: a.id, i: 0, res: {}, fix: false, fq: null, fp: 0, t0: Date.now() }; logTask("start", a.id, { r: a.round }); }
+  else { R = { act: a.id, i: 0, res: {}, fix: false, fq: null, fp: 0, t0: Date.now() }; logTask("start", a.id, a.test ? { r: a.round, test: 1 } : { r: a.round }); }
   S.run = R; commit(); show();
 }
 function quit() { commit(); flush(); A = null; home(); }
 const steps = () => A.steps;
+const testing = fixing => !!(A && A.test && !fixing);   // first pass of a test: one go, no feedback
+const saved = () => h("p", { class: "muted" }, "Answer saved.");
 /* the questions he missed first time (sort: only the items he missed) */
 function missed() {
   const out = [];
@@ -148,15 +156,17 @@ function frame(stepIdx, kids, fixing) {
   const s = steps()[stepIdx];
   const readBtn = h("button", { class: "say", type: "button", title: "Read this out loud", onclick: () => say(plainText((s.q || s.text || "") + " " + (s.more || "") + " " + (s.c ? s.c.join(". ") : ""))) }, "🔊");
   screen(h("div", { class: "bar" }, h("button", { class: "x", type: "button", title: "Stop for now (it saves)", onclick: quit }, "✕"),
-      h("div", { class: "prog" }, h("i", { style: `width:${pct}%` })), readBtn),
-    fixing ? h("p", { class: "eyebrow fixing" }, "🔁 Fix-up") : h("p", { class: "eyebrow" }, subjectOf(A).name + " · " + A.title),
+      h("div", { class: "prog" }, h("i", { style: `width:${pct}%` })), readBtn,
+      A.test && !fixing ? h("span", { class: "muted small clock", title: "Time so far" }, "⏱ " + Math.floor((Date.now() - R.t0) / 60000) + " min") : null),
+    fixing ? h("p", { class: "eyebrow fixing" }, "🔁 Fix-up") : h("p", { class: "eyebrow" }, subjectOf(A).name + " · " + (A.test ? "📝 " : "") + A.title),
     kids);
 }
 function passage(s) { const p = s.p && A.passages && A.passages[s.p]; return p ? h("details", { class: "passage", open: true }, h("summary", {}, "📄 Read this"), H("div", "ptext", p)) : null; }
 const pic = s => s.pic ? H("div", "spic", s.pic) : null;
 function fixIntro() {
   frame(R.i < steps().length ? R.i : steps().length - 1, [h("div", { class: "center" }, H("div", "spic", "🔁"),
-    h("h2", {}, `Let's fix the ${R.fq.length === 1 ? "one" : R.fq.length} you missed`), h("p", { class: "muted" }, "Same questions, one more go. This is where the learning sticks."),
+    A.test ? h("h2", {}, `Test done: ${tally().first} of ${tally().total}`) : null,
+    h(A.test ? "p" : "h2", { class: A.test ? "big" : "" }, `Let's fix the ${R.fq.length === 1 ? "one" : R.fq.length} you missed`), h("p", { class: "muted" }, A.test ? "Same questions, with help this time. This is where the learning sticks." : "Same questions, one more go. This is where the learning sticks."),
     btn("Go ▸", () => { R.fp = 0; commit(); show(); }))]);
 }
 
@@ -210,6 +220,11 @@ function mcq(s, i, fixing) {
   function lock(c) {
     if (pickIdx < 0) return; tries++; if (tries === 1) conf = c;
     const ok = pickIdx === s.a, b = buttons[order.indexOf(pickIdx)];
+    if (testing(fixing)) {
+      buttons.forEach(x => (x.disabled = true)); fb.replaceChildren(saved());
+      record(i, fixing, Object.assign({ ok: ok ? 1 : 0, tr: 1, cf: conf, ms: Date.now() - t0 }, ok ? {} : { pk: plainText(s.c[pickIdx]).slice(0, 60) }));
+      act.replaceChildren(nextBtn()); return;
+    }
     if (firstOk === null) firstOk = ok;
     if (ok) {
       b.classList.add("right"); buttons.forEach(x => (x.disabled = true));
@@ -248,12 +263,14 @@ function sort(s, i, fixing) {
   function place(k) {
     const it = s.items[idxs[pos]];
     box.querySelectorAll(".bin").forEach(b => (b.disabled = true));
+    if (testing(fixing)) { if (k === it.b) right++; else wrong.push(idxs[pos]); pos++; item(); return; }
     if (k === it.b) { right++; fb.replaceChildren(H("p", "good", "✓ " + (it.why ? it.why : s.bins[it.b]))); }
     else { wrong.push(idxs[pos]); fb.replaceChildren(H("p", "bad", `✗ This one goes in <b>${s.bins[it.b]}</b>. ` + (it.why || ""))); }
     pos++; act.replaceChildren(btn(pos >= idxs.length ? "Done ▸" : "Next item ▸", item, "btn go"));
   }
   function done() {
     record(i, fixing, { ok: wrong.length ? 0 : 1, r: right, n: idxs.length, wrong, ms: Date.now() - t0 });
+    if (testing(fixing)) { box.replaceChildren(saved()); act.replaceChildren(nextBtn()); return; }
     box.replaceChildren(H("p", "big", wrong.length ? `${right} of ${idxs.length} right first time.` : `All ${idxs.length} right!`));
     fb.replaceChildren(s.why ? H("p", "", s.why) : "");
     act.replaceChildren(nextBtn());
@@ -275,6 +292,10 @@ function order(s, i, fixing) {
     tries++; if (tries === 1) conf = c;
     const marks = placed.map((k, p) => k === p), ok = marks.every(Boolean);
     if (firstOk === null) firstOk = ok;
+    if (testing(fixing)) {
+      list.querySelectorAll("button").forEach(b => (b.disabled = true)); fb.replaceChildren(saved());
+      record(i, fixing, { ok: ok ? 1 : 0, tr: 1, cf: conf, ms: Date.now() - t0 }); act.replaceChildren(nextBtn()); return;
+    }
     if (ok) { draw(marks); fb.replaceChildren(H("p", "good", "✓ " + (s.why || "Right order!"))); record(i, fixing, { ok: firstOk ? 1 : 0, tr: tries, cf: conf, ms: Date.now() - t0 }); act.replaceChildren(nextBtn()); return; }
     if (tries < 2) {
       draw(marks); fb.replaceChildren(H("p", "bad", `✗ ${marks.filter(Boolean).length} of ${marks.length} are in the right place (green).`));
@@ -302,6 +323,10 @@ function type(s, i, fixing) {
     if (r.msg && !r.ok && !r.close) { fb.replaceChildren(h("p", { class: "muted" }, r.msg)); return; }   // couldn't read it: not a try
     tries++; if (tries === 1) conf = c;
     if (firstOk === null) firstOk = !!r.ok;
+    if (testing(fixing)) {
+      inp.disabled = true; fb.replaceChildren(saved());
+      record(i, fixing, { ok: r.ok ? 1 : 0, tr: 1, cf: conf, ms: Date.now() - t0, ac: r.accent ? 1 : 0 }); act.replaceChildren(nextBtn()); return;
+    }
     if (r.ok) {
       inp.disabled = true; inp.classList.add("right");
       const extra = r.accent ? `Watch the accent: <b>${r.accent}</b>. ` : r.spell ? `Spelling: <b>${r.spell}</b>. ` : "";
@@ -346,6 +371,11 @@ function work(s, i, fixing) {
     tries++; if (tries === 1) conf = c;
     if (firstOk === null) firstOk = !!r.ok;
     const filled = inputs.filter(x => x.value.trim());
+    if (testing(fixing)) {
+      inputs.forEach(x => (x.disabled = true)); fb.replaceChildren(saved());
+      record(i, fixing, { ok: r.ok ? 1 : 0, tr: 1, cf: conf, ms: Date.now() - t0, ln: filled.length, bl: r.ok ? -1 : r.bad });
+      act.replaceChildren(nextBtn()); return;
+    }
     if (r.ok) {
       inputs.forEach(x => { x.disabled = true; }); filled.forEach(x => x.classList.add("right"));
       fb.replaceChildren(H("p", "good", "✓ Every line is equal and it's finished. " + (s.why || "")));
@@ -445,15 +475,19 @@ function write(s, i, fixing) {
     }
     if (!filled()) { act.replaceChildren(h("p", { class: "muted small" }, "Write something in every box."), checks ? btn("Next ▸", finishWrite, "btn quiet") : ""); return; }
     const same = checks && sent === text();
-    const go = btn(checks ? "Check again" : "Check my writing", check); if (same) go.disabled = true;
+    const go = btn(checks ? "Check again" : testing(fixing) ? "Hand it in" : "Check my writing", check); if (same) go.disabled = true;
     act.replaceChildren(same ? h("p", { class: "muted small" }, "Change your writing, then check again.") : "", go, checks ? btn("Next ▸", finishWrite, "btn quiet") : "");
   }
   async function check() {
     if (checks && sent === text()) return;
     keep(); commit(); checks++; sent = text();
-    act.replaceChildren(h("p", { class: "muted" }, "The coach is reading it…"));
+    act.replaceChildren(h("p", { class: "muted" }, testing(fixing) ? "Handing it in…" : "The coach is reading it…"));
     const parts = {}; boxes.forEach(b => (parts[b.p.k] = b.ta.value.trim()));
     const res = await coach({ kind: s.coach.kind, question: plainText(s.q), facts: s.coach.facts || [], model: s.coach.model || "", parts });
+    if (res.away && testing(fixing)) {
+      logWrite({ act: A.id, st: i, sk: s.skill || "", away: 1, why: String(res.why || "").slice(0, 30) });
+      S.writing[key].coach = null; commit(); return finishWrite();
+    }
     if (res.away) {
       fb.replaceChildren(h("p", {}, practice ? "In practice mode the coach is off, so check it yourself:" : "The coach can't check it right now, so it's saved for a grown-up to read. Check it yourself:"),
         h("ul", { class: "selfcheck" }, ...s.parts.map(p => h("li", {}, h("b", {}, p.label + ": "), p.hint || ""))));
@@ -465,6 +499,7 @@ function write(s, i, fixing) {
     if (first === null) first = { met, n: res.lines.length };
     S.writing[key].coach = { lines: res.lines, praise: res.praise, fix: res.fix, tries: checks }; commit();
     logWrite({ act: A.id, st: i, sk: s.skill || "", try: checks, met: res.lines.map(l => (l.met ? 1 : 0)), names: res.lines.map(l => l.name.slice(0, 14)) });
+    if (testing(fixing)) return finishWrite();   // a test hands it in once; the coach's lines show at the end
     fb.replaceChildren(h("ul", { class: "rubric" }, ...res.lines.map(l => h("li", { class: l.met ? "right" : "todo" }, h("b", {}, (l.met ? "✓ " : "○ ") + l.name), l.note ? " · " + l.note : ""))),
       res.praise ? h("p", { class: "good" }, "👍 " + res.praise) : "", res.fix ? h("p", { class: "hint" }, "💡 " + res.fix) : "");
     if (met === res.lines.length || checks >= 2) act.replaceChildren(btn("Next ▸", finishWrite, "btn go"));
@@ -481,7 +516,7 @@ function write(s, i, fixing) {
 }
 
 /* ---------------- the end of an activity ---------------- */
-function finish() {
+function tally() {
   const sk = {}; let first = 0, total = 0;
   steps().forEach((s, i) => {
     const r = R.res[i]; if (!QUESTION.has(s.t) || !r) return;
@@ -492,15 +527,22 @@ function finish() {
     first += got; total += of;
     const k = s.skill || "other"; sk[k] = sk[k] || [0, 0]; sk[k][0] += got; sk[k][1] += of;
   });
+  return { sk, first, total };
+}
+function finish() {
+  const { sk, first, total } = tally();
   const mins = Math.max(1, Math.round((Date.now() - R.t0) / 60000));
   const fixed = R.fq === null && Object.values(R.res).filter(r => r.fix === 1).length;
-  S.done[A.id] = { at: Date.now(), mins, first, total, skills: sk, round: A.round, times: ((S.done[A.id] && S.done[A.id].times) || 0) + 1 };
-  logTask("done", A.id, { first, total, mins, sk: Object.fromEntries(Object.entries(sk).map(([k, [r, t]]) => [k, r + "/" + t])) });
+  S.done[A.id] = { at: Date.now(), mins, first, total, skills: sk, round: A.round, test: A.test ? 1 : 0, times: ((S.done[A.id] && S.done[A.id].times) || 0) + 1 };
+  logTask("done", A.id, { first, total, mins, test: A.test ? 1 : 0, sk: Object.fromEntries(Object.entries(sk).map(([k, [r, t]]) => [k, r + "/" + t])) });
   S.run = null; commit(); flush();
   const a = A;
-  screen(h("div", { class: "center" }, H("div", "spic", "🎉"), h("h2", {}, "Done!"),
-    h("p", { class: "big" }, `${first} of ${total} right first time`), h("p", { class: "muted" }, `${mins} minute${mins > 1 ? "s" : ""}` + (fixed ? ` · fixed ${fixed} in the fix-up` : ""))),
+  const pc = total ? Math.round(100 * first / total) : 0;
+  const notes = a.test ? a.steps.map((s, i) => s.t === "write" && S.writing[a.id + ":" + i] && S.writing[a.id + ":" + i].coach).filter(Boolean) : [];
+  screen(h("div", { class: "center" }, H("div", "spic", "🎉"), h("h2", {}, a.test ? "Test done!" : "Done!"),
+    h("p", { class: "big" }, a.test ? `Your mark: ${first} of ${total} (${pc}%)` : `${first} of ${total} right first time`), h("p", { class: "muted" }, `${mins} minute${mins > 1 ? "s" : ""}` + (fixed ? ` · fixed ${fixed} in the fix-up` : ""))),
     h("ul", { class: "skills" }, ...Object.entries(sk).map(([k, [r, t]]) => h("li", {}, dot(light(r, t)), " ", a.skills[k] || k))),
+    ...notes.map(c => h("ul", { class: "rubric" }, ...c.lines.map(l => h("li", { class: l.met ? "right" : "todo" }, h("b", {}, (l.met ? "✓ " : "○ ") + l.name), l.note ? " · " + l.note : "")))),
     h("p", { class: "muted small" }, "Green: got it. Amber: nearly. Red: we'll practise it again soon."),
     h("div", { class: "actions" }, btn("Back to today ▸", () => { A = null; home(); }, "btn go")));
 }

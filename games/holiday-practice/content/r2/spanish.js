@@ -261,7 +261,7 @@ export default [
         ],
       },
       { t: "check" },
-      { t: "learn", pic: "🎉", text: "Well done! Es la una, son las dos. After half past: next hour + menos.", more: "And 'at' = a las (a la una). Tomorrow: endings that match." },
+      { t: "learn", pic: "🎉", text: "Well done! Es la una, son las dos. After half past: next hour + menos.", more: "And 'at' = a las (a la una). Next time: endings that match." },
     ],
   },
 
@@ -269,7 +269,7 @@ export default [
   {
     id: "spa-5",
     subject: "spanish",
-    day: "2026-12-18",
+    day: "2026-12-21",
     title: "Endings that match",
     pic: "🎭",
     goal: "Make describing words match, and use one verb only",
@@ -495,7 +495,7 @@ export default [
   {
     id: "spa-6",
     subject: "spanish",
-    day: "2026-12-21",
+    day: "2026-12-22",
     title: "Comparing subjects and schools",
     pic: "⚖️",
     goal: "Compare with más … que, menos … que and tan … como",
