@@ -506,8 +506,35 @@ export default [
       "lat-chain": "I can put the steps of the latitude chain in order",
       "lat-zones": "I can sort places into tropical, temperate and polar zones",
       "lat-explain": "I can explain why the equator is hotter than the poles",
+      "wc-sort": "I can tell a weather fact from a climate fact",
+      "c-factors": "I can name the factors that affect climate",
     },
+    wait: 5,   // answers wait 5 seconds on each new screen (on Rudi's yes, 16 Dec)
     steps: [
+      // Warm-up (moved here on Rudi's yes, 16 Dec): hum-2 was done before its warm-up went live.
+      { t: "learn", pic: "🔁", text: "Quick warm-up from Monday.", more: "Weather = one time, like today or this morning. Climate = the usual pattern, year after year. A fact about Dubai can be either, so ask: is it one time, or every year?" },
+      {
+        t: "sort", skill: "wc-sort", q: "Weather or climate?", bins: ["Weather", "Climate"],
+        items: [
+          { x: "Dubai is hot every summer", b: 1, why: "'Every summer' is a pattern, year after year. That is climate." },
+          { x: "It is 38 °C in Dubai today", b: 0, why: "Today = one time. That is weather." },
+          { x: "Dubai gets very little rain in a normal year", b: 1, why: "'In a normal year' is the usual pattern. That is climate." },
+          { x: "It rained in Dubai last Tuesday", b: 0, why: "Last Tuesday = one time. That is weather." },
+          { x: "Winters in Dubai are usually mild", b: 1, why: "'Usually' means the long-term pattern. That is climate." },
+        ],
+      },
+      { t: "learn", pic: "🌬️", text: "Prevailing winds = the wind that blows MOST often, year after year.", more: "Because it is the usual wind over many years, it is a factor that affects climate. Today's wind is weather." },
+      {
+        t: "mcq", skill: "c-factors", q: "Which one is a factor that affects climate?",
+        c: ["Prevailing winds", "Today's wind speed", "This morning's cloud cover", "Yesterday's rainfall"],
+        a: 0,
+        why: "Prevailing winds blow the same way year after year, so they shape the climate.",
+        notes: {
+          "Today's wind speed": "Today = one time. That is an element of weather.",
+          "This morning's cloud cover": "This morning = one time. That is an element of weather.",
+          "Yesterday's rainfall": "Yesterday = one time. That is an element of weather.",
+        },
+      },
       { t: "learn", pic: "🌍☀️", text: "Big question: why is it hot at the equator and freezing at the poles?", more: "The answer is the angle of the Sun's rays." },
       { t: "learn", pic: ZONES, text: "Latitude = how far north or south of the equator a place is.", more: "It is measured in degrees (°). The equator is 0°. The poles are 90°." },
       {

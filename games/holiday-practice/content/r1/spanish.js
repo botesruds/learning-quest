@@ -390,8 +390,45 @@ export default [
       "v-el": "I can use 'he/she' verbs: estudia, aprende, tiene, es, va",
       "v-endings": "I can make describing words end in -o or -a",
       "v-links": "I can link ideas in Spanish: y, pero, también, porque, a veces",
+      "s-time": "I can read and say the time in Spanish",
+      "s-endings": "I can match -o and -a endings",
     },
     steps: [
+      // Warm-up (moved here on Rudi's yes, 16 Dec): spa-2 was done before its warm-up went live. Time 1/4 and endings 0/2 on Monday.
+      { t: "learn", pic: "🕐", text: "Quick warm-up: time and endings from Monday.", more: "1:00 = Es la una. Other hours: Son las dos, son las tres… · y cuarto = quarter past · y media = half past" },
+      {
+        t: "mcq", skill: "s-time",
+        q: "How do you say <b>4:00</b>?",
+        c: ["Son las cuatro", "Es la cuatro", "Son las catorce", "Es las cuatro"], a: 0,
+        why: "Four o'clock is more than one, so we use son las: Son las cuatro.",
+        notes: { "Es la cuatro": "Es la is only for one o'clock: Es la una.", "Son las catorce": "catorce is 14, not 4.", "Es las cuatro": "Use son with las: Son las cuatro." },
+      },
+      {
+        t: "mcq", skill: "s-time",
+        q: "What time is <b>Son las seis y media</b>?",
+        c: ["6:30", "6:15", "5:30", "7:30"], a: 0,
+        why: "seis = 6 and y media = half past, so 6:30.",
+        notes: { "6:15": "6:15 is las seis y cuarto. Y media is half past.", "5:30": "The hour is seis, which is 6.", "7:30": "seis is 6, not 7." },
+      },
+      {
+        t: "type", skill: "s-time",
+        q: "Write <b>5:15</b> in Spanish. Start with <i>Son las…</i>",
+        ans: { es: ["son las cinco y cuarto", "son las cinco y quince"] },
+        hint: "Quarter past = y cuarto.",
+        why: "5:15 = Son las cinco y cuarto.",
+        notes: { "son las cinco y media": "y media is half past (5:30). Quarter past is y cuarto.", "es la cinco y cuarto": "Only one o'clock uses es la. For 5:15 say son las cinco y cuarto." },
+      },
+      {
+        t: "mcq", skill: "s-endings",
+        q: "<i>My sister is fun.</i> Pick the correct sentence.",
+        c: ["Mi hermana es divertida.", "Mi hermana es divertido.", "Mi hermana soy divertida.", "Mi hermana es soy divertida."], a: 0,
+        why: "Hermana is a girl, so the ending is -a: divertida. She is = es.",
+        notes: {
+          "Mi hermana es divertido.": "Hermana is a girl, so the ending is -a: divertida.",
+          "Mi hermana soy divertida.": "Soy means I am. For she is, use es.",
+          "Mi hermana es soy divertida.": "Use one verb only. es = she is, soy = I am. Never es soy together.",
+        },
+      },
       { t: "learn", pic: "🔑", text: "Big idea: in Spanish, the END of the verb tells you WHO.", more: "estudio = I study · estudia = he or she studies" },
       { t: "learn", pic: "🙋", text: "Verbs for <b>yo</b> (I) usually end in <b>-o</b>.", more: "estudio, aprendo, necesito, como. Special ones: tengo, soy, voy, estoy." },
       {
