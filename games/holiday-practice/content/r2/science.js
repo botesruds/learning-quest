@@ -37,7 +37,9 @@ export default [
     "b-lack": "I can explain what happens to bones without enough vitamin D",
     "h-rate": "I can explain heart rate, measure a pulse and say why it rises in exercise",
     "h-sensor": "I can explain how a tracker's optical sensor measures heart rate",
-    "d-how": "I can summarise how science is used to solve a problem"
+    "d-how": "I can summarise how science is used to solve a problem",
+    "f-pros-cons": "I can give benefits and drawbacks of fortified foods",
+    "f-types": "I can name the type of each effect"
   },
   steps: [
     { t: "learn", pic: "🔁", text: "Quick warm-up: the vitamin D chain from Tuesday.", more: "Each link causes the next one. Always start with the cause: vitamin D." },
@@ -58,6 +60,20 @@ export default [
     { t: "type", skill: "b-lack", q: "Finish the chain: less vitamin D → less calcium taken in → bones become s_____.", ans: { words: ["softer", "soft", "weaker", "weak"] },
       why: "Without enough calcium, bones become softer and weaker, so they bend or break more easily.", hint: "The opposite of hard.",
       notes: { "harder": "It's the opposite: less calcium makes bones softer.", "stronger": "Less calcium makes bones softer and weaker, not stronger." } },
+
+    { t: "learn", pic: "🥛", text: "Second warm-up: fortified foods from Wednesday.", more: "Fortified means a nutrient was added on purpose, like iodine in salt or vitamin D in milk. Read each card carefully: some look good but hide a problem." },
+    { t: "sort", skill: "f-pros-cons", q: "Fortified foods: benefit or drawback?", bins: ["Benefit ✅", "Drawback ❌"], items: [
+      { x: "Many people get the vitamin without changing what they eat", b: 0 },
+      { x: "A box of sweets says \"with added vitamins\"", b: 1, why: "The label makes a sugary food look healthy. That misleads buyers." },
+      { x: "Fewer children get rickets", b: 0 },
+      { x: "Someone who never eats bread misses the added iron", b: 1, why: "If you don't eat the food, you don't get the nutrient." }
+    ] },
+    { t: "sort", skill: "f-types", q: "Which type of effect is it?", bins: ["Social 👥", "Economic 💰", "Ethical ⚖️"], items: [
+      { x: "A fizzy drink says \"added vitamin C\" to look healthy", b: 2, why: "Is it fair to make a sugary drink look healthy? A question of right and wrong: ethical." },
+      { x: "Adding vitamin D costs the dairy a little more per carton", b: 1, why: "Cost = money: economic." },
+      { x: "Families who can't afford supplements still get vitamin D", b: 0, why: "It reaches people whatever their income: social." },
+      { x: "People are not asked before a nutrient is added to their food", b: 2, why: "Choice and fairness are about right and wrong: ethical." }
+    ] },
 
     { t: "learn", pic: "❤️", text: "Your heart is a pump. Each beat pushes blood around your body.", more: "Heart rate is how many times it beats in one minute: beats per minute (bpm)." },
     { t: "type", skill: "h-rate", q: "Heart rate is counted in beats per ______.", ans: { words: ["minute"] },

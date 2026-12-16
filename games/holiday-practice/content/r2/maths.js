@@ -85,6 +85,8 @@ export default [
     "m-power": "I can keep x, x² and x³ apart",
     "m-simp": "I can simplify by collecting like terms",
     "m-whylike": "I can explain why two terms are or aren't like terms",
+    "m-neg": "I can expand a bracket with negatives",
+    "m-letter": "I can expand with a letter outside the bracket",
   },
   passages: {
     p1: `<b>Question:</b> Simplify 9a − 4 + 2a − 3<br><br><b>Amy's working</b><br>Line 1: 9a + 2a − 4 − 3<br>Line 2: = 11a − 4 − 3<br>Line 3: = 11a − 1`,
@@ -104,6 +106,19 @@ export default [
       hint: "Line 1: move the m terms together. Keep the minus with the 3m.",
       why: "8m − 3m = 5m. 5 − 2 = 3. So 5m + 3.",
       notes: { "11m+3": "That's Raj's slip. The 3m has a minus in front of it.", "5m+7": "The 2 has a minus in front of it: 5 − 2.", "8m": "5m and 3 are not like terms, so they stay apart." } },
+
+    { t: "learn", pic: "➖", text: "Second warm-up: negatives and letters outside a bracket were tricky yesterday.", more: "Negative × negative = positive. Negative × positive = negative. And x × x = x²." },
+    { t: "mcq", skill: "m-neg", q: "What is −3 × (−4)?", c: ["−12", "12", "−7"], a: 1,
+      why: "Two negatives multiplied give a positive: −3 × −4 = +12.",
+      notes: { "−12": "Both numbers are negative. Negative × negative = positive.", "−7": "That is −3 + (−4). Here we multiply." } },
+    { t: "type", skill: "m-neg", q: "Expand −2(x − 3)", ans: { expr: "-2x+6", simp: true },
+      hint: "Multiply −2 by x, then −2 by −3. Negative × negative = positive.",
+      why: "−2 × x = −2x. −2 × −3 = +6. So −2x + 6.",
+      notes: { "-2x-6": "−2 × −3 is positive: +6.", "2x+6": "−2 × x is negative: −2x.", "-2x-3": "Multiply the 3 by −2 as well." } },
+    { t: "type", skill: "m-letter", q: "Expand x(x + 5)", ans: { expr: "x^2+5x", simp: true },
+      hint: "Multiply x by x, then x by 5. Type x² as x^2.",
+      why: "x × x = x². x × 5 = 5x. So x² + 5x.",
+      notes: { "x^2+5": "Multiply the 5 by x too: x × 5 = 5x.", "2x+5x": "x × x is x², not 2x.", "x+5x": "x × x is x², not x.", "7x": "x² and 5x are not like terms, so they stay apart." } },
 
     { t: "learn", pic: "🍎", text: "The rule: like terms have the same letters AND the same powers.", more: "Only like terms can be added or taken away." },
     { t: "learn", pic: "🏷️", text: "The number in front does NOT decide it. Look only at the letters and powers.", more: "4a and 9a ARE like. 4a and 4b are NOT like: the letters differ." },
