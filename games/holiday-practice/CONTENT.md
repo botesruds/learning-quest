@@ -60,3 +60,15 @@ export default [{
 - Mix question types: no more than 4 mcq in a row.
 - Facts must be accurate. If unsure of a fact, leave it out.
 - British spelling. No mention of TLAG or GEMS anywhere.
+
+## Tests (`test: true`)
+
+A test is an activity with `test: true`, set for a test day (the first is Friday 18 December, files in `content/t1/`).
+The engine runs it differently on the first pass: one go per question, no right/wrong, no notes, no hints and no AI nudge
+("Answer saved." instead), a clock in the bar, and a written answer is handed in with one coach check whose lines show on the
+end screen. Then the mark, then every question he missed comes back once with the usual feedback (two tries, `why`, `notes`, `hint`).
+- Id `<subject short>-t<n>` (sci-t1). Title starts "Week 1 test:". About 20 minutes: 15 to 20 questions, at most one `write`.
+- Start with one `learn` card that says how the test works. `learn` cards inside a test are section headings only: no teaching.
+- New questions on the same skills as the week's activities (reuse their skill keys so results compare), never copies.
+- Still give every question its `why`, `notes` and (for typed answers) `hint`: the fix-up uses them.
+- End with `{t:"check"}` and one last `learn` card.
